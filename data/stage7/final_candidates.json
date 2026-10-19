@@ -1,0 +1,7 @@
+[
+  {"name": "offset_5", "settings": {"grasp_x_offset_m": -0.005, "grip_fraction": 1.0}},
+  {"name": "grip_95", "settings": {"grasp_x_offset_m": -0.01, "grip_fraction": 0.95}},
+  {"name": "combined", "settings": {"grasp_x_offset_m": -0.005, "grip_fraction": 0.95}},
+  {"name": "original_dt1", "scene": {"timestep": 0.001}, "settings": {"grasp_x_offset_m": -0.01, "grip_fraction": 1.0}},
+  {"name": "original_dt05", "scene": {"timestep": 0.0005}, "settings": {"grasp_x_offset_m": -0.01, "grip_fraction": 1.0}}
+]

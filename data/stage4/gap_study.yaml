@@ -1,0 +1,7 @@
+# Diagnostic experiment, not controller settings. Gap lengths are measured from
+# the source; two neighboring anchors per side support local cubic derivatives.
+schema_version: 1
+trajectory: data/demonstration/reconstruction/trajectory.json
+observations: data/demonstration/tracking/observations.json
+inputs: data/demonstration/reconstruction/inputs.json
+output: outputs/gap_study

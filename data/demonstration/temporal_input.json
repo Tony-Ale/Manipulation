@@ -1,0 +1,7553 @@
+{
+  "status": "diagnostic_complete",
+  "ready_for_robot_execution": false,
+  "source_sha256": {
+    "trajectory": "42819d85eb028bcb3c964df0aacb66cc7dcb4b2a5f59932ca12de96be3e52c6c",
+    "observations": "ed1d7cc2f55edd2bbc0753eb539848e67d938050c01567c151a3803c97027c6c",
+    "inputs": "9df7a2bf62fc35c5e655b7d87e176a022ca4089c5ade67bb679aac7223fab1c7"
+  },
+  "configuration": {
+    "schema_version": 1,
+    "trajectory": "outputs/stage4/final/trajectory.json",
+    "observations": "outputs/stage3/final_verified/observations.json",
+    "inputs": "outputs/stage4/final/inputs.json",
+    "output": "outputs/stage4/temporal_study_convergence",
+    "solver": {
+      "max_nfev": 1000,
+      "ftol": 1e-06,
+      "xtol": 1e-06,
+      "gtol": 1e-06,
+      "robust_scale_px": 5.0
+    },
+    "validation": {
+      "weights_s3": [
+        0.001,
+        0.1,
+        10.0
+      ],
+      "holdout_block_frames": 3,
+      "initializations": [
+        "pchip_slerp",
+        "linear_slerp"
+      ],
+      "robust_scale_factors": [
+        0.5,
+        2.0
+      ]
+    }
+  },
+  "versions": {
+    "python": "3.12.1 (tags/v3.12.1:2305ca5, Dec  7 2023, 22:03:25) [MSC v.1937 64 bit (AMD64)]",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "opencv": "4.13.0"
+  },
+  "development": [
+    {
+      "start": 197,
+      "stop": 222,
+      "weight_s3": 0.001,
+      "split": {
+        "development": [
+          197,
+          198,
+          199,
+          206,
+          207,
+          208,
+          215,
+          216,
+          217
+        ],
+        "audit": [
+          200,
+          201,
+          202,
+          209,
+          210,
+          211,
+          218,
+          219,
+          220
+        ],
+        "fit": [
+          203,
+          204,
+          205,
+          212,
+          213,
+          214,
+          221
+        ]
+      },
+      "solver": {
+        "converged": true,
+        "positive_depth": true,
+        "usable_solver_result": true,
+        "termination_status": 2,
+        "message": "`ftol` termination condition is satisfied.",
+        "function_evaluations": 9,
+        "cost": 0.0010384666788331492,
+        "optimality": 5.376990894371517e-06,
+        "fitted_corner_observations": 0,
+        "weight_s3": 0.001,
+        "initialization": "pchip_slerp",
+        "fitting_frames": [
+          203,
+          204,
+          205,
+          212,
+          213,
+          214,
+          221
+        ],
+        "anchors": [
+          195,
+          196,
+          222,
+          223
+        ]
+      },
+      "development": {
+        "corners": 0,
+        "rms_px": null
+      }
+    },
+    {
+      "start": 232,
+      "stop": 252,
+      "weight_s3": 0.001,
+      "split": {
+        "development": [
+          232,
+          233,
+          234,
+          241,
+          242,
+          243,
+          250,
+          251
+        ],
+        "audit": [
+          235,
+          236,
+          237,
+          244,
+          245,
+          246
+        ],
+        "fit": [
+          238,
+          239,
+          240,
+          247,
+          248,
+          249
+        ]
+      },
+      "solver": {
+        "converged": true,
+        "positive_depth": true,
+        "usable_solver_result": true,
+        "termination_status": 2,
+        "message": "`ftol` termination condition is satisfied.",
+        "function_evaluations": 9,
+        "cost": 0.006737859990856498,
+        "optimality": 5.854075775600653e-06,
+        "fitted_corner_observations": 0,
+        "weight_s3": 0.001,
+        "initialization": "pchip_slerp",
+        "fitting_frames": [
+          238,
+          239,
+          240,
+          247,
+          248,
+          249
+        ],
+        "anchors": [
+          230,
+          231,
+          252,
+          253
+        ]
+      },
+      "development": {
+        "corners": 6,
+        "rms_px": 8.11106714724513
+      }
+    },
+    {
+      "start": 305,
+      "stop": 387,
+      "weight_s3": 0.001,
+      "split": {
+        "development": [
+          305,
+          306,
+          307,
+          314,
+          315,
+          316,
+          323,
+          324,
+          325,
+          332,
+          333,
+          334,
+          341,
+          342,
+          343,
+          350,
+          351,
+          352,
+          359,
+          360,
+          361,
+          368,
+          369,
+          370,
+          377,
+          378,
+          379,
+          386
+        ],
+        "audit": [
+          308,
+          309,
+          310,
+          317,
+          318,
+          319,
+          326,
+          327,
+          328,
+          335,
+          336,
+          337,
+          344,
+          345,
+          346,
+          353,
+          354,
+          355,
+          362,
+          363,
+          364,
+          371,
+          372,
+          373,
+          380,
+          381,
+          382
+        ],
+        "fit": [
+          311,
+          312,
+          313,
+          320,
+          321,
+          322,
+          329,
+          330,
+          331,
+          338,
+          339,
+          340,
+          347,
+          348,
+          349,
+          356,
+          357,
+          358,
+          365,
+          366,
+          367,
+          374,
+          375,
+          376,
+          383,
+          384,
+          385
+        ]
+      },
+      "solver": {
+        "converged": true,
+        "positive_depth": true,
+        "usable_solver_result": true,
+        "termination_status": 2,
+        "message": "`ftol` termination condition is satisfied.",
+        "function_evaluations": 185,
+        "cost": 0.024891949483939236,
+        "optimality": 2.6940020982948922e-05,
+        "fitted_corner_observations": 54,
+        "weight_s3": 0.001,
+        "initialization": "pchip_slerp",
+        "fitting_frames": [
+          311,
+          312,
+          313,
+          320,
+          321,
+          322,
+          329,
+          330,
+          331,
+          338,
+          339,
+          340,
+          347,
+          348,
+          349,
+          356,
+          357,
+          358,
+          365,
+          366,
+          367,
+          374,
+          375,
+          376,
+          383,
+          384,
+          385
+        ],
+        "anchors": [
+          303,
+          304,
+          387,
+          388
+        ]
+      },
+      "development": {
+        "corners": 56,
+        "rms_px": 4.222019779730294
+      }
+    },
+    {
+      "start": 197,
+      "stop": 222,
+      "weight_s3": 0.1,
+      "split": {
+        "development": [
+          197,
+          198,
+          199,
+          206,
+          207,
+          208,
+          215,
+          216,
+          217
+        ],
+        "audit": [
+          200,
+          201,
+          202,
+          209,
+          210,
+          211,
+          218,
+          219,
+          220
+        ],
+        "fit": [
+          203,
+          204,
+          205,
+          212,
+          213,
+          214,
+          221
+        ]
+      },
+      "solver": {
+        "converged": true,
+        "positive_depth": true,
+        "usable_solver_result": true,
+        "termination_status": 2,
+        "message": "`ftol` termination condition is satisfied.",
+        "function_evaluations": 8,
+        "cost": 0.1038466335659322,
+        "optimality": 0.00038577487976444724,
+        "fitted_corner_observations": 0,
+        "weight_s3": 0.1,
+        "initialization": "pchip_slerp",
+        "fitting_frames": [
+          203,
+          204,
+          205,
+          212,
+          213,
+          214,
+          221
+        ],
+        "anchors": [
+          195,
+          196,
+          222,
+          223
+        ]
+      },
+      "development": {
+        "corners": 0,
+        "rms_px": null
+      }
+    },
+    {
+      "start": 232,
+      "stop": 252,
+      "weight_s3": 0.1,
+      "split": {
+        "development": [
+          232,
+          233,
+          234,
+          241,
+          242,
+          243,
+          250,
+          251
+        ],
+        "audit": [
+          235,
+          236,
+          237,
+          244,
+          245,
+          246
+        ],
+        "fit": [
+          238,
+          239,
+          240,
+          247,
+          248,
+          249
+        ]
+      },
+      "solver": {
+        "converged": true,
+        "positive_depth": true,
+        "usable_solver_result": true,
+        "termination_status": 2,
+        "message": "`ftol` termination condition is satisfied.",
+        "function_evaluations": 11,
+        "cost": 0.6737857306649037,
+        "optimality": 0.0012145736343336377,
+        "fitted_corner_observations": 0,
+        "weight_s3": 0.1,
+        "initialization": "pchip_slerp",
+        "fitting_frames": [
+          238,
+          239,
+          240,
+          247,
+          248,
+          249
+        ],
+        "anchors": [
+          230,
+          231,
+          252,
+          253
+        ]
+      },
+      "development": {
+        "corners": 6,
+        "rms_px": 8.110655485802901
+      }
+    },
+    {
+      "start": 305,
+      "stop": 387,
+      "weight_s3": 0.1,
+      "split": {
+        "development": [
+          305,
+          306,
+          307,
+          314,
+          315,
+          316,
+          323,
+          324,
+          325,
+          332,
+          333,
+          334,
+          341,
+          342,
+          343,
+          350,
+          351,
+          352,
+          359,
+          360,
+          361,
+          368,
+          369,
+          370,
+          377,
+          378,
+          379,
+          386
+        ],
+        "audit": [
+          308,
+          309,
+          310,
+          317,
+          318,
+          319,
+          326,
+          327,
+          328,
+          335,
+          336,
+          337,
+          344,
+          345,
+          346,
+          353,
+          354,
+          355,
+          362,
+          363,
+          364,
+          371,
+          372,
+          373,
+          380,
+          381,
+          382
+        ],
+        "fit": [
+          311,
+          312,
+          313,
+          320,
+          321,
+          322,
+          329,
+          330,
+          331,
+          338,
+          339,
+          340,
+          347,
+          348,
+          349,
+          356,
+          357,
+          358,
+          365,
+          366,
+          367,
+          374,
+          375,
+          376,
+          383,
+          384,
+          385
+        ]
+      },
+      "solver": {
+        "converged": true,
+        "positive_depth": true,
+        "usable_solver_result": true,
+        "termination_status": 2,
+        "message": "`ftol` termination condition is satisfied.",
+        "function_evaluations": 25,
+        "cost": 1.4603485192570844,
+        "optimality": 0.003962800823183919,
+        "fitted_corner_observations": 54,
+        "weight_s3": 0.1,
+        "initialization": "pchip_slerp",
+        "fitting_frames": [
+          311,
+          312,
+          313,
+          320,
+          321,
+          322,
+          329,
+          330,
+          331,
+          338,
+          339,
+          340,
+          347,
+          348,
+          349,
+          356,
+          357,
+          358,
+          365,
+          366,
+          367,
+          374,
+          375,
+          376,
+          383,
+          384,
+          385
+        ],
+        "anchors": [
+          303,
+          304,
+          387,
+          388
+        ]
+      },
+      "development": {
+        "corners": 56,
+        "rms_px": 4.413106482321345
+      }
+    },
+    {
+      "start": 197,
+      "stop": 222,
+      "weight_s3": 10.0,
+      "split": {
+        "development": [
+          197,
+          198,
+          199,
+          206,
+          207,
+          208,
+          215,
+          216,
+          217
+        ],
+        "audit": [
+          200,
+          201,
+          202,
+          209,
+          210,
+          211,
+          218,
+          219,
+          220
+        ],
+        "fit": [
+          203,
+          204,
+          205,
+          212,
+          213,
+          214,
+          221
+        ]
+      },
+      "solver": {
+        "converged": true,
+        "positive_depth": true,
+        "usable_solver_result": true,
+        "termination_status": 2,
+        "message": "`ftol` termination condition is satisfied.",
+        "function_evaluations": 11,
+        "cost": 10.384665009097265,
+        "optimality": 0.025234638106118368,
+        "fitted_corner_observations": 0,
+        "weight_s3": 10.0,
+        "initialization": "pchip_slerp",
+        "fitting_frames": [
+          203,
+          204,
+          205,
+          212,
+          213,
+          214,
+          221
+        ],
+        "anchors": [
+          195,
+          196,
+          222,
+          223
+        ]
+      },
+      "development": {
+        "corners": 0,
+        "rms_px": null
+      }
+    },
+    {
+      "start": 232,
+      "stop": 252,
+      "weight_s3": 10.0,
+      "split": {
+        "development": [
+          232,
+          233,
+          234,
+          241,
+          242,
+          243,
+          250,
+          251
+        ],
+        "audit": [
+          235,
+          236,
+          237,
+          244,
+          245,
+          246
+        ],
+        "fit": [
+          238,
+          239,
+          240,
+          247,
+          248,
+          249
+        ]
+      },
+      "solver": {
+        "converged": true,
+        "positive_depth": true,
+        "usable_solver_result": true,
+        "termination_status": 2,
+        "message": "`ftol` termination condition is satisfied.",
+        "function_evaluations": 14,
+        "cost": 67.3786064247956,
+        "optimality": 0.0604169882029737,
+        "fitted_corner_observations": 0,
+        "weight_s3": 10.0,
+        "initialization": "pchip_slerp",
+        "fitting_frames": [
+          238,
+          239,
+          240,
+          247,
+          248,
+          249
+        ],
+        "anchors": [
+          230,
+          231,
+          252,
+          253
+        ]
+      },
+      "development": {
+        "corners": 6,
+        "rms_px": 8.111008645074977
+      }
+    },
+    {
+      "start": 305,
+      "stop": 387,
+      "weight_s3": 10.0,
+      "split": {
+        "development": [
+          305,
+          306,
+          307,
+          314,
+          315,
+          316,
+          323,
+          324,
+          325,
+          332,
+          333,
+          334,
+          341,
+          342,
+          343,
+          350,
+          351,
+          352,
+          359,
+          360,
+          361,
+          368,
+          369,
+          370,
+          377,
+          378,
+          379,
+          386
+        ],
+        "audit": [
+          308,
+          309,
+          310,
+          317,
+          318,
+          319,
+          326,
+          327,
+          328,
+          335,
+          336,
+          337,
+          344,
+          345,
+          346,
+          353,
+          354,
+          355,
+          362,
+          363,
+          364,
+          371,
+          372,
+          373,
+          380,
+          381,
+          382
+        ],
+        "fit": [
+          311,
+          312,
+          313,
+          320,
+          321,
+          322,
+          329,
+          330,
+          331,
+          338,
+          339,
+          340,
+          347,
+          348,
+          349,
+          356,
+          357,
+          358,
+          365,
+          366,
+          367,
+          374,
+          375,
+          376,
+          383,
+          384,
+          385
+        ]
+      },
+      "solver": {
+        "converged": true,
+        "positive_depth": true,
+        "usable_solver_result": true,
+        "termination_status": 2,
+        "message": "`ftol` termination condition is satisfied.",
+        "function_evaluations": 26,
+        "cost": 16.454797755788938,
+        "optimality": 0.030452254843645,
+        "fitted_corner_observations": 54,
+        "weight_s3": 10.0,
+        "initialization": "pchip_slerp",
+        "fitting_frames": [
+          311,
+          312,
+          313,
+          320,
+          321,
+          322,
+          329,
+          330,
+          331,
+          338,
+          339,
+          340,
+          347,
+          348,
+          349,
+          356,
+          357,
+          358,
+          365,
+          366,
+          367,
+          374,
+          375,
+          376,
+          383,
+          384,
+          385
+        ],
+        "anchors": [
+          303,
+          304,
+          387,
+          388
+        ]
+      },
+      "development": {
+        "corners": 56,
+        "rms_px": 4.925374816078011
+      }
+    }
+  ],
+  "audit": [
+    {
+      "start": 197,
+      "stop": 222,
+      "temporal": {
+        "corners": 0,
+        "rms_px": null
+      },
+      "interpolation": {
+        "corners": 0,
+        "rms_px": null
+      }
+    },
+    {
+      "start": 232,
+      "stop": 252,
+      "temporal": {
+        "corners": 0,
+        "rms_px": null
+      },
+      "interpolation": {
+        "corners": 0,
+        "rms_px": null
+      }
+    },
+    {
+      "start": 305,
+      "stop": 387,
+      "temporal": {
+        "corners": 54,
+        "rms_px": 4.795856634518949
+      },
+      "interpolation": {
+        "corners": 54,
+        "rms_px": 24.241104938114436
+      }
+    }
+  ],
+  "blocked_checks": [
+    {
+      "split": "development",
+      "length": 20,
+      "start": 2,
+      "stop": 22,
+      "anchors": [
+        0,
+        1,
+        22,
+        23
+      ],
+      "solver": {
+        "converged": true,
+        "positive_depth": true,
+        "usable_solver_result": true,
+        "termination_status": 1,
+        "message": "`gtol` termination condition is satisfied.",
+        "function_evaluations": 4,
+        "cost": 2.0720954273793377e-07,
+        "optimality": 8.195196796946562e-07,
+        "fitted_corner_observations": 0,
+        "weight_s3": 0.001,
+        "initialization": "pchip_slerp",
+        "fitting_frames": [],
+        "anchors": [
+          0,
+          1,
+          22,
+          23
+        ]
+      },
+      "temporal": {
+        "corners": 120,
+        "rms_px": 4.561442727916731
+      },
+      "interpolation": {
+        "corners": 120,
+        "rms_px": 4.5607043137346
+      }
+    },
+    {
+      "split": "development",
+      "length": 20,
+      "start": 26,
+      "stop": 46,
+      "anchors": [
+        24,
+        25,
+        46,
+        47
+      ],
+      "solver": {
+        "converged": true,
+        "positive_depth": true,
+        "usable_solver_result": true,
+        "termination_status": 1,
+        "message": "`gtol` termination condition is satisfied.",
+        "function_evaluations": 5,
+        "cost": 1.1471621507495093e-06,
+        "optimality": 7.899377146882287e-07,
+        "fitted_corner_observations": 0,
+        "weight_s3": 0.001,
+        "initialization": "pchip_slerp",
+        "fitting_frames": [],
+        "anchors": [
+          24,
+          25,
+          46,
+          47
+        ]
+      },
+      "temporal": {
+        "corners": 120,
+        "rms_px": 4.537107456294855
+      },
+      "interpolation": {
+        "corners": 120,
+        "rms_px": 4.534664649298134
+      }
+    },
+    {
+      "split": "development",
+      "length": 20,
+      "start": 50,
+      "stop": 70,
+      "anchors": [
+        48,
+        49,
+        70,
+        71
+      ],
+      "solver": {
+        "converged": true,
+        "positive_depth": true,
+        "usable_solver_result": true,
+        "termination_status": 1,
+        "message": "`gtol` termination condition is satisfied.",
+        "function_evaluations": 4,
+        "cost": 3.370180552023112e-08,
+        "optimality": 6.552451685946947e-07,
+        "fitted_corner_observations": 0,
+        "weight_s3": 0.001,
+        "initialization": "pchip_slerp",
+        "fitting_frames": [],
+        "anchors": [
+          48,
+          49,
+          70,
+          71
+        ]
+      },
+      "temporal": {
+        "corners": 120,
+        "rms_px": 4.527050456532143
+      },
+      "interpolation": {
+        "corners": 120,
+        "rms_px": 4.525952085689281
+      }
+    },
+    {
+      "split": "development",
+      "length": 20,
+      "start": 74,
+      "stop": 94,
+      "anchors": [
+        72,
+        73,
+        94,
+        95
+      ],
+      "solver": {
+        "converged": true,
+        "positive_depth": true,
+        "usable_solver_result": true,
+        "termination_status": 1,
+        "message": "`gtol` termination condition is satisfied.",
+        "function_evaluations": 6,
+        "cost": 6.365390637815502e-07,
+        "optimality": 3.6042606404689055e-07,
+        "fitted_corner_observations": 0,
+        "weight_s3": 0.001,
+        "initialization": "pchip_slerp",
+        "fitting_frames": [],
+        "anchors": [
+          72,
+          73,
+          94,
+          95
+        ]
+      },
+      "temporal": {
+        "corners": 120,
+        "rms_px": 4.580676694426514
+      },
+      "interpolation": {
+        "corners": 120,
+        "rms_px": 4.580179692391184
+      }
+    },
+    {
+      "split": "development",
+      "length": 25,
+      "start": 2,
+      "stop": 27,
+      "anchors": [
+        0,
+        1,
+        27,
+        28
+      ],
+      "solver": {
+        "converged": true,
+        "positive_depth": true,
+        "usable_solver_result": true,
+        "termination_status": 1,
+        "message": "`gtol` termination condition is satisfied.",
+        "function_evaluations": 5,
+        "cost": 4.210461028956671e-07,
+        "optimality": 6.278329602881253e-07,
+        "fitted_corner_observations": 0,
+        "weight_s3": 0.001,
+        "initialization": "pchip_slerp",
+        "fitting_frames": [],
+        "anchors": [
+          0,
+          1,
+          27,
+          28
+        ]
+      },
+      "temporal": {
+        "corners": 150,
+        "rms_px": 4.560049163376381
+      },
+      "interpolation": {
+        "corners": 150,
+        "rms_px": 4.557522432533058
+      }
+    },
+    {
+      "split": "development",
+      "length": 25,
+      "start": 31,
+      "stop": 56,
+      "anchors": [
+        29,
+        30,
+        56,
+        57
+      ],
+      "solver": {
+        "converged": true,
+        "positive_depth": true,
+        "usable_solver_result": true,
+        "termination_status": 1,
+        "message": "`gtol` termination condition is satisfied.",
+        "function_evaluations": 5,
+        "cost": 1.8785297694728034e-06,
+        "optimality": 9.36460746039675e-07,
+        "fitted_corner_observations": 0,
+        "weight_s3": 0.001,
+        "initialization": "pchip_slerp",
+        "fitting_frames": [],
+        "anchors": [
+          29,
+          30,
+          56,
+          57
+        ]
+      },
+      "temporal": {
+        "corners": 150,
+        "rms_px": 4.528119498752023
+      },
+      "interpolation": {
+        "corners": 150,
+        "rms_px": 4.52327581023914
+      }
+    },
+    {
+      "split": "development",
+      "length": 25,
+      "start": 60,
+      "stop": 85,
+      "anchors": [
+        58,
+        59,
+        85,
+        86
+      ],
+      "solver": {
+        "converged": true,
+        "positive_depth": true,
+        "usable_solver_result": true,
+        "termination_status": 1,
+        "message": "`gtol` termination condition is satisfied.",
+        "function_evaluations": 6,
+        "cost": 4.781841899420769e-07,
+        "optimality": 7.050153015853374e-07,
+        "fitted_corner_observations": 0,
+        "weight_s3": 0.001,
+        "initialization": "pchip_slerp",
+        "fitting_frames": [],
+        "anchors": [
+          58,
+          59,
+          85,
+          86
+        ]
+      },
+      "temporal": {
+        "corners": 150,
+        "rms_px": 4.578250060778491
+      },
+      "interpolation": {
+        "corners": 150,
+        "rms_px": 4.567780979891261
+      }
+    },
+    {
+      "split": "development",
+      "length": 82,
+      "start": 2,
+      "stop": 84,
+      "anchors": [
+        0,
+        1,
+        84,
+        85
+      ],
+      "solver": {
+        "converged": true,
+        "positive_depth": true,
+        "usable_solver_result": true,
+        "termination_status": 1,
+        "message": "`gtol` termination condition is satisfied.",
+        "function_evaluations": 5,
+        "cost": 4.0139596282981573e-07,
+        "optimality": 9.241550982825786e-07,
+        "fitted_corner_observations": 0,
+        "weight_s3": 0.001,
+        "initialization": "pchip_slerp",
+        "fitting_frames": [],
+        "anchors": [
+          0,
+          1,
+          84,
+          85
+        ]
+      },
+      "temporal": {
+        "corners": 492,
+        "rms_px": 4.545106140659122
+      },
+      "interpolation": {
+        "corners": 492,
+        "rms_px": 4.545177892561906
+      }
+    },
+    {
+      "split": "audit",
+      "length": 20,
+      "start": 100,
+      "stop": 120,
+      "anchors": [
+        98,
+        99,
+        120,
+        121
+      ],
+      "solver": {
+        "converged": true,
+        "positive_depth": true,
+        "usable_solver_result": true,
+        "termination_status": 1,
+        "message": "`gtol` termination condition is satisfied.",
+        "function_evaluations": 5,
+        "cost": 7.249609805114461e-05,
+        "optimality": 4.2805472158903915e-07,
+        "fitted_corner_observations": 0,
+        "weight_s3": 0.001,
+        "initialization": "pchip_slerp",
+        "fitting_frames": [],
+        "anchors": [
+          98,
+          99,
+          120,
+          121
+        ]
+      },
+      "temporal": {
+        "corners": 103,
+        "rms_px": 5.432719475706241
+      },
+      "interpolation": {
+        "corners": 103,
+        "rms_px": 5.464570172491391
+      }
+    },
+    {
+      "split": "audit",
+      "length": 20,
+      "start": 124,
+      "stop": 144,
+      "anchors": [
+        122,
+        123,
+        144,
+        145
+      ],
+      "solver": {
+        "converged": true,
+        "positive_depth": true,
+        "usable_solver_result": true,
+        "termination_status": 1,
+        "message": "`gtol` termination condition is satisfied.",
+        "function_evaluations": 4,
+        "cost": 1.942055304391495e-07,
+        "optimality": 9.340312290540114e-07,
+        "fitted_corner_observations": 0,
+        "weight_s3": 0.001,
+        "initialization": "pchip_slerp",
+        "fitting_frames": [],
+        "anchors": [
+          122,
+          123,
+          144,
+          145
+        ]
+      },
+      "temporal": {
+        "corners": 80,
+        "rms_px": 3.5868955243349747
+      },
+      "interpolation": {
+        "corners": 80,
+        "rms_px": 3.586400018512641
+      }
+    },
+    {
+      "split": "audit",
+      "length": 20,
+      "start": 148,
+      "stop": 168,
+      "anchors": [
+        146,
+        147,
+        168,
+        169
+      ],
+      "solver": {
+        "converged": true,
+        "positive_depth": true,
+        "usable_solver_result": true,
+        "termination_status": 1,
+        "message": "`gtol` termination condition is satisfied.",
+        "function_evaluations": 6,
+        "cost": 1.039259072197696e-06,
+        "optimality": 5.310908657440796e-07,
+        "fitted_corner_observations": 0,
+        "weight_s3": 0.001,
+        "initialization": "pchip_slerp",
+        "fitting_frames": [],
+        "anchors": [
+          146,
+          147,
+          168,
+          169
+        ]
+      },
+      "temporal": {
+        "corners": 80,
+        "rms_px": 3.8132514429791557
+      },
+      "interpolation": {
+        "corners": 80,
+        "rms_px": 3.8685948851018597
+      }
+    },
+    {
+      "split": "audit",
+      "length": 20,
+      "start": 172,
+      "stop": 192,
+      "anchors": [
+        170,
+        171,
+        192,
+        193
+      ],
+      "solver": {
+        "converged": true,
+        "positive_depth": true,
+        "usable_solver_result": true,
+        "termination_status": 1,
+        "message": "`gtol` termination condition is satisfied.",
+        "function_evaluations": 8,
+        "cost": 3.7806948403421684e-05,
+        "optimality": 4.957786710722161e-07,
+        "fitted_corner_observations": 0,
+        "weight_s3": 0.001,
+        "initialization": "pchip_slerp",
+        "fitting_frames": [],
+        "anchors": [
+          170,
+          171,
+          192,
+          193
+        ]
+      },
+      "temporal": {
+        "corners": 80,
+        "rms_px": 4.296174978479345
+      },
+      "interpolation": {
+        "corners": 80,
+        "rms_px": 3.6843635409181976
+      }
+    },
+    {
+      "split": "audit",
+      "length": 25,
+      "start": 100,
+      "stop": 125,
+      "anchors": [
+        98,
+        99,
+        125,
+        126
+      ],
+      "solver": {
+        "converged": true,
+        "positive_depth": true,
+        "usable_solver_result": true,
+        "termination_status": 1,
+        "message": "`gtol` termination condition is satisfied.",
+        "function_evaluations": 5,
+        "cost": 3.7845433000640796e-05,
+        "optimality": 4.5619767089637197e-07,
+        "fitted_corner_observations": 0,
+        "weight_s3": 0.001,
+        "initialization": "pchip_slerp",
+        "fitting_frames": [],
+        "anchors": [
+          98,
+          99,
+          125,
+          126
+        ]
+      },
+      "temporal": {
+        "corners": 123,
+        "rms_px": 5.063393852106356
+      },
+      "interpolation": {
+        "corners": 123,
+        "rms_px": 5.085146533682467
+      }
+    },
+    {
+      "split": "audit",
+      "length": 25,
+      "start": 129,
+      "stop": 154,
+      "anchors": [
+        127,
+        128,
+        154,
+        155
+      ],
+      "solver": {
+        "converged": true,
+        "positive_depth": true,
+        "usable_solver_result": true,
+        "termination_status": 1,
+        "message": "`gtol` termination condition is satisfied.",
+        "function_evaluations": 13,
+        "cost": 3.8824223765017386e-05,
+        "optimality": 4.309205453938939e-07,
+        "fitted_corner_observations": 0,
+        "weight_s3": 0.001,
+        "initialization": "pchip_slerp",
+        "fitting_frames": [],
+        "anchors": [
+          127,
+          128,
+          154,
+          155
+        ]
+      },
+      "temporal": {
+        "corners": 100,
+        "rms_px": 4.280426892790486
+      },
+      "interpolation": {
+        "corners": 100,
+        "rms_px": 3.601359322163853
+      }
+    },
+    {
+      "split": "audit",
+      "length": 25,
+      "start": 158,
+      "stop": 183,
+      "anchors": [
+        156,
+        157,
+        183,
+        184
+      ],
+      "solver": {
+        "converged": true,
+        "positive_depth": true,
+        "usable_solver_result": true,
+        "termination_status": 1,
+        "message": "`gtol` termination condition is satisfied.",
+        "function_evaluations": 10,
+        "cost": 1.3063088243402641e-05,
+        "optimality": 2.760459285230828e-07,
+        "fitted_corner_observations": 0,
+        "weight_s3": 0.001,
+        "initialization": "pchip_slerp",
+        "fitting_frames": [],
+        "anchors": [
+          156,
+          157,
+          183,
+          184
+        ]
+      },
+      "temporal": {
+        "corners": 100,
+        "rms_px": 4.936364539014267
+      },
+      "interpolation": {
+        "corners": 100,
+        "rms_px": 4.240698508211808
+      }
+    },
+    {
+      "split": "audit",
+      "length": 82,
+      "start": 100,
+      "stop": 182,
+      "anchors": [
+        98,
+        99,
+        182,
+        183
+      ],
+      "solver": {
+        "converged": true,
+        "positive_depth": true,
+        "usable_solver_result": true,
+        "termination_status": 1,
+        "message": "`gtol` termination condition is satisfied.",
+        "function_evaluations": 11,
+        "cost": 1.429097891685585e-06,
+        "optimality": 4.847910270264644e-07,
+        "fitted_corner_observations": 0,
+        "weight_s3": 0.001,
+        "initialization": "pchip_slerp",
+        "fitting_frames": [],
+        "anchors": [
+          98,
+          99,
+          182,
+          183
+        ]
+      },
+      "temporal": {
+        "corners": 351,
+        "rms_px": 5.823704673320378
+      },
+      "interpolation": {
+        "corners": 351,
+        "rms_px": 4.643718168852123
+      }
+    },
+    {
+      "split": "development",
+      "length": 20,
+      "start": 254,
+      "stop": 274,
+      "anchors": [
+        252,
+        253,
+        274,
+        275
+      ],
+      "solver": {
+        "converged": true,
+        "positive_depth": true,
+        "usable_solver_result": true,
+        "termination_status": 2,
+        "message": "`ftol` termination condition is satisfied.",
+        "function_evaluations": 11,
+        "cost": 0.0015989743553132736,
+        "optimality": 3.822903473375654e-06,
+        "fitted_corner_observations": 0,
+        "weight_s3": 0.001,
+        "initialization": "pchip_slerp",
+        "fitting_frames": [],
+        "anchors": [
+          252,
+          253,
+          274,
+          275
+        ]
+      },
+      "temporal": {
+        "corners": 80,
+        "rms_px": 6.545587393193073
+      },
+      "interpolation": {
+        "corners": 80,
+        "rms_px": 17.317879945615488
+      }
+    },
+    {
+      "split": "audit",
+      "length": 20,
+      "start": 280,
+      "stop": 300,
+      "anchors": [
+        278,
+        279,
+        300,
+        301
+      ],
+      "solver": {
+        "converged": true,
+        "positive_depth": true,
+        "usable_solver_result": true,
+        "termination_status": 2,
+        "message": "`ftol` termination condition is satisfied.",
+        "function_evaluations": 9,
+        "cost": 0.0018922383861743374,
+        "optimality": 2.1556598865622723e-06,
+        "fitted_corner_observations": 0,
+        "weight_s3": 0.001,
+        "initialization": "pchip_slerp",
+        "fitting_frames": [],
+        "anchors": [
+          278,
+          279,
+          300,
+          301
+        ]
+      },
+      "temporal": {
+        "corners": 80,
+        "rms_px": 7.452571005314928
+      },
+      "interpolation": {
+        "corners": 80,
+        "rms_px": 9.762670923598282
+      }
+    },
+    {
+      "split": "development",
+      "length": 20,
+      "start": 389,
+      "stop": 409,
+      "anchors": [
+        387,
+        388,
+        409,
+        410
+      ],
+      "solver": {
+        "converged": true,
+        "positive_depth": true,
+        "usable_solver_result": true,
+        "termination_status": 1,
+        "message": "`gtol` termination condition is satisfied.",
+        "function_evaluations": 6,
+        "cost": 5.510455766959716e-06,
+        "optimality": 8.523218906551197e-07,
+        "fitted_corner_observations": 0,
+        "weight_s3": 0.001,
+        "initialization": "pchip_slerp",
+        "fitting_frames": [],
+        "anchors": [
+          387,
+          388,
+          409,
+          410
+        ]
+      },
+      "temporal": {
+        "corners": 80,
+        "rms_px": 1.208227388881469
+      },
+      "interpolation": {
+        "corners": 80,
+        "rms_px": 1.2105114762511988
+      }
+    },
+    {
+      "split": "development",
+      "length": 25,
+      "start": 389,
+      "stop": 414,
+      "anchors": [
+        387,
+        388,
+        414,
+        415
+      ],
+      "solver": {
+        "converged": true,
+        "positive_depth": true,
+        "usable_solver_result": true,
+        "termination_status": 1,
+        "message": "`gtol` termination condition is satisfied.",
+        "function_evaluations": 11,
+        "cost": 2.527042373054098e-05,
+        "optimality": 3.9954576881449434e-07,
+        "fitted_corner_observations": 0,
+        "weight_s3": 0.001,
+        "initialization": "pchip_slerp",
+        "fitting_frames": [],
+        "anchors": [
+          387,
+          388,
+          414,
+          415
+        ]
+      },
+      "temporal": {
+        "corners": 100,
+        "rms_px": 1.213030549384663
+      },
+      "interpolation": {
+        "corners": 100,
+        "rms_px": 1.2345352388957918
+      }
+    },
+    {
+      "split": "audit",
+      "length": 20,
+      "start": 421,
+      "stop": 441,
+      "anchors": [
+        419,
+        420,
+        441,
+        442
+      ],
+      "solver": {
+        "converged": true,
+        "positive_depth": true,
+        "usable_solver_result": true,
+        "termination_status": 1,
+        "message": "`gtol` termination condition is satisfied.",
+        "function_evaluations": 8,
+        "cost": 2.5646298944736876e-05,
+        "optimality": 9.958379540164503e-07,
+        "fitted_corner_observations": 0,
+        "weight_s3": 0.001,
+        "initialization": "pchip_slerp",
+        "fitting_frames": [],
+        "anchors": [
+          419,
+          420,
+          441,
+          442
+        ]
+      },
+      "temporal": {
+        "corners": 80,
+        "rms_px": 1.3609797774471788
+      },
+      "interpolation": {
+        "corners": 80,
+        "rms_px": 1.3485374258158536
+      }
+    },
+    {
+      "split": "audit",
+      "length": 25,
+      "start": 421,
+      "stop": 446,
+      "anchors": [
+        419,
+        420,
+        446,
+        447
+      ],
+      "solver": {
+        "converged": true,
+        "positive_depth": true,
+        "usable_solver_result": true,
+        "termination_status": 1,
+        "message": "`gtol` termination condition is satisfied.",
+        "function_evaluations": 7,
+        "cost": 3.833647678535371e-06,
+        "optimality": 9.346703849760622e-07,
+        "fitted_corner_observations": 0,
+        "weight_s3": 0.001,
+        "initialization": "pchip_slerp",
+        "fitting_frames": [],
+        "anchors": [
+          419,
+          420,
+          446,
+          447
+        ]
+      },
+      "temporal": {
+        "corners": 100,
+        "rms_px": 1.4869566739706506
+      },
+      "interpolation": {
+        "corners": 100,
+        "rms_px": 1.4050246567100189
+      }
+    }
+  ],
+  "reconstruction": [
+    {
+      "start": 197,
+      "stop": 222,
+      "solver": {
+        "converged": true,
+        "positive_depth": true,
+        "usable_solver_result": true,
+        "termination_status": 2,
+        "message": "`ftol` termination condition is satisfied.",
+        "function_evaluations": 9,
+        "cost": 0.0010384666788331492,
+        "optimality": 5.376990894371517e-06,
+        "fitted_corner_observations": 0,
+        "weight_s3": 0.001,
+        "initialization": "pchip_slerp",
+        "fitting_frames": [
+          197,
+          198,
+          199,
+          200,
+          201,
+          202,
+          203,
+          204,
+          205,
+          206,
+          207,
+          208,
+          209,
+          210,
+          211,
+          212,
+          213,
+          214,
+          215,
+          216,
+          217,
+          218,
+          219,
+          220,
+          221
+        ],
+        "anchors": [
+          195,
+          196,
+          222,
+          223
+        ]
+      },
+      "fit_residual": {
+        "corners": 0,
+        "rms_px": null
+      },
+      "sensitivity": [
+        {
+          "solver": {
+            "converged": true,
+            "positive_depth": true,
+            "usable_solver_result": true,
+            "termination_status": 2,
+            "message": "`ftol` termination condition is satisfied.",
+            "function_evaluations": 8,
+            "cost": 0.1038466335659322,
+            "optimality": 0.00038577487976444724,
+            "fitted_corner_observations": 0,
+            "weight_s3": 0.1,
+            "initialization": "pchip_slerp",
+            "fitting_frames": [
+              197,
+              198,
+              199,
+              200,
+              201,
+              202,
+              203,
+              204,
+              205,
+              206,
+              207,
+              208,
+              209,
+              210,
+              211,
+              212,
+              213,
+              214,
+              215,
+              216,
+              217,
+              218,
+              219,
+              220,
+              221
+            ],
+            "anchors": [
+              195,
+              196,
+              222,
+              223
+            ]
+          },
+          "robust_scale_px": 5.0,
+          "max_origin_translation_difference_m": 6.992271570518574e-06,
+          "max_rotation_difference_deg": 0.004296396636422218
+        },
+        {
+          "solver": {
+            "converged": true,
+            "positive_depth": true,
+            "usable_solver_result": true,
+            "termination_status": 2,
+            "message": "`ftol` termination condition is satisfied.",
+            "function_evaluations": 11,
+            "cost": 10.384665009097265,
+            "optimality": 0.025234638106118368,
+            "fitted_corner_observations": 0,
+            "weight_s3": 10.0,
+            "initialization": "pchip_slerp",
+            "fitting_frames": [
+              197,
+              198,
+              199,
+              200,
+              201,
+              202,
+              203,
+              204,
+              205,
+              206,
+              207,
+              208,
+              209,
+              210,
+              211,
+              212,
+              213,
+              214,
+              215,
+              216,
+              217,
+              218,
+              219,
+              220,
+              221
+            ],
+            "anchors": [
+              195,
+              196,
+              222,
+              223
+            ]
+          },
+          "robust_scale_px": 5.0,
+          "max_origin_translation_difference_m": 8.175487973872835e-06,
+          "max_rotation_difference_deg": 0.0048384974966231556
+        },
+        {
+          "solver": {
+            "converged": true,
+            "positive_depth": true,
+            "usable_solver_result": true,
+            "termination_status": 2,
+            "message": "`ftol` termination condition is satisfied.",
+            "function_evaluations": 16,
+            "cost": 0.0010384681698061698,
+            "optimality": 4.423342738592317e-06,
+            "fitted_corner_observations": 0,
+            "weight_s3": 0.001,
+            "initialization": "linear_slerp",
+            "fitting_frames": [
+              197,
+              198,
+              199,
+              200,
+              201,
+              202,
+              203,
+              204,
+              205,
+              206,
+              207,
+              208,
+              209,
+              210,
+              211,
+              212,
+              213,
+              214,
+              215,
+              216,
+              217,
+              218,
+              219,
+              220,
+              221
+            ],
+            "anchors": [
+              195,
+              196,
+              222,
+              223
+            ]
+          },
+          "robust_scale_px": 5.0,
+          "max_origin_translation_difference_m": 2.3814953061499535e-05,
+          "max_rotation_difference_deg": 0.014161116890409114
+        },
+        {
+          "solver": {
+            "converged": true,
+            "positive_depth": true,
+            "usable_solver_result": true,
+            "termination_status": 2,
+            "message": "`ftol` termination condition is satisfied.",
+            "function_evaluations": 9,
+            "cost": 0.0010384666788331492,
+            "optimality": 5.376990894371517e-06,
+            "fitted_corner_observations": 0,
+            "weight_s3": 0.001,
+            "initialization": "pchip_slerp",
+            "fitting_frames": [
+              197,
+              198,
+              199,
+              200,
+              201,
+              202,
+              203,
+              204,
+              205,
+              206,
+              207,
+              208,
+              209,
+              210,
+              211,
+              212,
+              213,
+              214,
+              215,
+              216,
+              217,
+              218,
+              219,
+              220,
+              221
+            ],
+            "anchors": [
+              195,
+              196,
+              222,
+              223
+            ]
+          },
+          "robust_scale_px": 2.5,
+          "max_origin_translation_difference_m": 0.0,
+          "max_rotation_difference_deg": 0.0
+        },
+        {
+          "solver": {
+            "converged": true,
+            "positive_depth": true,
+            "usable_solver_result": true,
+            "termination_status": 2,
+            "message": "`ftol` termination condition is satisfied.",
+            "function_evaluations": 9,
+            "cost": 0.0010384666788331492,
+            "optimality": 5.376990894371517e-06,
+            "fitted_corner_observations": 0,
+            "weight_s3": 0.001,
+            "initialization": "pchip_slerp",
+            "fitting_frames": [
+              197,
+              198,
+              199,
+              200,
+              201,
+              202,
+              203,
+              204,
+              205,
+              206,
+              207,
+              208,
+              209,
+              210,
+              211,
+              212,
+              213,
+              214,
+              215,
+              216,
+              217,
+              218,
+              219,
+              220,
+              221
+            ],
+            "anchors": [
+              195,
+              196,
+              222,
+              223
+            ]
+          },
+          "robust_scale_px": 10.0,
+          "max_origin_translation_difference_m": 0.0,
+          "max_rotation_difference_deg": 0.0
+        }
+      ],
+      "frames": [
+        {
+          "frame": 197,
+          "timestamp_seconds": 6.657833333333334,
+          "T_camera_carton_inferred": [
+            [
+              0.7878850401864473,
+              -0.5673186577687048,
+              -0.23955522118692266,
+              0.04639171733972631
+            ],
+            [
+              0.4006305673484739,
+              0.17676917397987163,
+              0.899026032791328,
+              0.19790239510267538
+            ],
+            [
+              -0.46768826365052196,
+              -0.8043023061498638,
+              0.36655898347410704,
+              0.9475288623302305
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 198,
+          "timestamp_seconds": 6.691166666666667,
+          "T_camera_carton_inferred": [
+            [
+              0.7874012353101472,
+              -0.5669036536232365,
+              -0.2421147292931185,
+              0.046684451092217895
+            ],
+            [
+              0.4035367727890568,
+              0.17711923041119898,
+              0.897656310190898,
+              0.19464829578462814
+            ],
+            [
+              -0.46600146742156046,
+              -0.8045178840319028,
+              0.3682303716884067,
+              0.9462521038384993
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 199,
+          "timestamp_seconds": 6.7245333333333335,
+          "T_camera_carton_inferred": [
+            [
+              0.7870940154506167,
+              -0.5662713223549212,
+              -0.2445808666274482,
+              0.046985156047548125
+            ],
+            [
+              0.4062625172071642,
+              0.1775452144807919,
+              0.8963417115851903,
+              0.19111940595824736
+            ],
+            [
+              -0.4641484438779506,
+              -0.8048692355242427,
+              0.3697995886318672,
+              0.9448931967308609
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 200,
+          "timestamp_seconds": 6.757822222222223,
+          "T_camera_carton_inferred": [
+            [
+              0.7869487017627105,
+              -0.5654452150620891,
+              -0.24694827303986738,
+              0.047294477845120364
+            ],
+            [
+              0.40880884215376856,
+              0.17804006963266145,
+              0.8950849480256566,
+              0.18735884643292147
+            ],
+            [
+              -0.46215481320752266,
+              -0.8053405753894343,
+              0.3712674053300866,
+              0.9434684582546587
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 201,
+          "timestamp_seconds": 6.791144444444445,
+          "T_camera_carton_inferred": [
+            [
+              0.7869493177929306,
+              -0.5644433866446212,
+              -0.249227676028149,
+              0.04761506948640955
+            ],
+            [
+              0.41119420608479,
+              0.17859958910771298,
+              0.8938800320249107,
+              0.18338531558499474
+            ],
+            [
+              -0.46003271199724544,
+              -0.8059192577694783,
+              0.3726446750575576,
+              0.9419848554006656
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 202,
+          "timestamp_seconds": 6.824477777777778,
+          "T_camera_carton_inferred": [
+            [
+              0.7870809938868721,
+              -0.5632863252073554,
+              -0.2514200168969181,
+              0.04794833411744126
+            ],
+            [
+              0.41342633031585296,
+              0.17921759260995407,
+              0.8927260071828644,
+              0.17923189282286267
+            ],
+            [
+              -0.4578014618408513,
+              -0.8065913279557906,
+              0.3739361592610344,
+              0.9404548448431493
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 203,
+          "timestamp_seconds": 6.857811111111111,
+          "T_camera_carton_inferred": [
+            [
+              0.7873287795710107,
+              -0.5619942371148982,
+              -0.2535268630912061,
+              0.048295741161948305
+            ],
+            [
+              0.41551380317671577,
+              0.17988799742370307,
+              0.8916213253127764,
+              0.17493075178391637
+            ],
+            [
+              -0.45547960681993765,
+              -0.8073430409884846,
+              0.37514736029808543,
+              0.9388904866195144
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 204,
+          "timestamp_seconds": 6.891133333333333,
+          "T_camera_carton_inferred": [
+            [
+              0.7876774936191988,
+              -0.5605876417058824,
+              -0.2555497251268613,
+              0.0486587282859079
+            ],
+            [
+              0.4174654699049578,
+              0.180604632694071,
+              0.8905641740416425,
+              0.17051427019689186
+            ],
+            [
+              -0.45308580587214364,
+              -0.8081605426003408,
+              0.3762841876841401,
+              0.9373038781803696
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 205,
+          "timestamp_seconds": 6.924455555555556,
+          "T_camera_carton_inferred": [
+            [
+              0.7881122616051722,
+              -0.5590862129361737,
+              -0.257491105889636,
+              0.049038969642217475
+            ],
+            [
+              0.419291382236881,
+              0.18136197304702323,
+              0.8895518936601599,
+              0.16601188826182284
+            ],
+            [
+              -0.45063710443045635,
+              -0.8090305564298409,
+              0.37735362575885717,
+              0.9357060544049883
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 206,
+          "timestamp_seconds": 6.9577888888888895,
+          "T_camera_carton_inferred": [
+            [
+              0.7886182773000405,
+              -0.5575097307345277,
+              -0.259353258789304,
+              0.04943816859244694
+            ],
+            [
+              0.42100149080396515,
+              0.18215449596633687,
+              0.8885817263145183,
+              0.16145293356271712
+            ],
+            [
+              -0.44815059684123604,
+              -0.8099398988416147,
+              0.3783627925883829,
+              0.9341080454404076
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 207,
+          "timestamp_seconds": 6.9911111111111115,
+          "T_camera_carton_inferred": [
+            [
+              0.7891800798763533,
+              -0.5558798459765262,
+              -0.2611367426530897,
+              0.0498576707921672
+            ],
+            [
+              0.4226043206350869,
+              0.18297558592699872,
+              0.8876516902114411,
+              0.15687131267251092
+            ],
+            [
+              -0.44564603634152206,
+              -0.8108745475052135,
+              0.37931791218093813,
+              0.9325225038680612
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 208,
+          "timestamp_seconds": 7.024444444444445,
+          "T_camera_carton_inferred": [
+            [
+              0.7897827189964782,
+              -0.5542163409689184,
+              -0.26284501931281473,
+              0.050299418008507235
+            ],
+            [
+              0.42411100491347625,
+              0.18381904921281114,
+              0.8867583733226203,
+              0.15229484419048675
+            ],
+            [
+              -0.443140059446008,
+              -0.8118219044528929,
+              0.38022635779843916,
+              0.9309599857672567
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 209,
+          "timestamp_seconds": 7.057766666666667,
+          "T_camera_carton_inferred": [
+            [
+              0.7904103107686957,
+              -0.552541503016496,
+              -0.2644795418833104,
+              0.0507648256622656
+            ],
+            [
+              0.42553084631701754,
+              0.18467694036493287,
+              0.8858995013714421,
+              0.1477574700340268
+            ],
+            [
+              -0.44065296942521204,
+              -0.8127683034799764,
+              0.38109401122954484,
+              0.9294331842934523
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 210,
+          "timestamp_seconds": 7.091122222222222,
+          "T_camera_carton_inferred": [
+            [
+              0.7910481563228967,
+              -0.5508745111540663,
+              -0.266045273100114,
+              0.051256281368341684
+            ],
+            [
+              0.4268760505011273,
+              0.18554230068135635,
+              0.8850711226598843,
+              0.14328412779846839
+            ],
+            [
+              -0.43820046997544954,
+              -0.8137022352302085,
+              0.3819280305170826,
+              0.9279518119469398
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 211,
+          "timestamp_seconds": 7.124422222222223,
+          "T_camera_carton_inferred": [
+            [
+              0.7916790623378225,
+              -0.5492413535422871,
+              -0.2675410208079174,
+              0.05177420122213874
+            ],
+            [
+              0.4281533931203515,
+              0.18640413954306606,
+              0.8842726778097006,
+              0.13891762898772564
+            ],
+            [
+              -0.43580836868448936,
+              -0.8146087602771317,
+              0.38273180357048797,
+              0.926531522656911
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 212,
+          "timestamp_seconds": 7.157755555555556,
+          "T_camera_carton_inferred": [
+            [
+              0.7922894008977787,
+              -0.5476592288886166,
+              -0.2689737426556076,
+              0.052321684398565244
+            ],
+            [
+              0.42937647860614864,
+              0.18725567490092912,
+              0.8834993785154472,
+              0.1346771806016396
+            ],
+            [
+              -0.43348972864973717,
+              -0.8154781917565446,
+              0.3835126776583193,
+              0.9251802472631441
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 213,
+          "timestamp_seconds": 7.191077777777778,
+          "T_camera_carton_inferred": [
+            [
+              0.7928631939938796,
+              -0.5461518731623184,
+              -0.27034438601738087,
+              0.052899762035453324
+            ],
+            [
+              0.43055364194150353,
+              0.18808632854917784,
+              0.8827497348760851,
+              0.13059959048235933
+            ],
+            [
+              -0.4312673382262229,
+              -0.8162975342693262,
+              0.3842744052432936,
+              0.92391168265151
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 214,
+          "timestamp_seconds": 7.224411111111111,
+          "T_camera_carton_inferred": [
+            [
+              0.7933858667623168,
+              -0.5447398512316212,
+              -0.27165669677362797,
+              0.053510528303229964
+            ],
+            [
+              0.43169559883287395,
+              0.18888713555019931,
+              0.8820207253641874,
+              0.12671317744792038
+            ],
+            [
+              -0.4291593834114942,
+              -0.8170557780860448,
+              0.38502218004431144,
+              0.92273682372112
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 215,
+          "timestamp_seconds": 7.257733333333333,
+          "T_camera_carton_inferred": [
+            [
+              0.7938422961535314,
+              -0.5434456997985212,
+              -0.2729124039104577,
+              0.05415526112223441
+            ],
+            [
+              0.4328113763033271,
+              0.18964811978562043,
+              0.8813103330860239,
+              0.12305157890330287
+            ],
+            [
+              -0.42718698643581005,
+              -0.8177410115875774,
+              0.3857601801477396,
+              0.92166830571229
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 216,
+          "timestamp_seconds": 7.291066666666667,
+          "T_camera_carton_inferred": [
+            [
+              0.7942181501394029,
+              -0.5422901770055336,
+              -0.27411474588655727,
+              0.054836049353559235
+            ],
+            [
+              0.43391144673848464,
+              0.19036052325097622,
+              0.8806155390276337,
+              0.11964339662823627
+            ],
+            [
+              -0.4253685300753454,
+              -0.8183423703505285,
+              0.38649369789249916,
+              0.9207172648515421
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 217,
+          "timestamp_seconds": 7.3243888888888895,
+          "T_camera_carton_inferred": [
+            [
+              0.7944985115791601,
+              -0.5412958295776078,
+              -0.27526521752736655,
+              0.05555410716401211
+            ],
+            [
+              0.43500486016284395,
+              0.19101466005213472,
+              0.8799341857661127,
+              0.11652193831010296
+            ],
+            [
+              -0.423725013107798,
+              -0.8188481083369838,
+              0.3872271797533583,
+              0.9198961908007017
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 218,
+          "timestamp_seconds": 7.357733333333334,
+          "T_camera_carton_inferred": [
+            [
+              0.7946686883418366,
+              -0.5404838210836461,
+              -0.27636735501119974,
+              0.05631187807823997
+            ],
+            [
+              0.43610273916608083,
+              0.1916017413008633,
+              0.8792628580932544,
+              0.11371526799134211
+            ],
+            [
+              -0.42227488282031006,
+              -0.8192472226851297,
+              0.38796637929309696,
+              0.9192162015480103
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 219,
+          "timestamp_seconds": 7.391044444444445,
+          "T_camera_carton_inferred": [
+            [
+              0.7947133403941641,
+              -0.5398777170652574,
+              -0.277421623555115,
+              0.05710981841968197
+            ],
+            [
+              0.4372132772856507,
+              0.19211130212705002,
+              0.8785999076713988,
+              0.11125893910556789
+            ],
+            [
+              -0.4210406830280072,
+              -0.819527484719979,
+              0.3887151206524567,
+              0.9186902403627705
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 220,
+          "timestamp_seconds": 7.424377777777778,
+          "T_camera_carton_inferred": [
+            [
+              0.7946173138653699,
+              -0.5394989354821432,
+              -0.2784317207485861,
+              0.05795099447301972
+            ],
+            [
+              0.4383481231040411,
+              0.19253464636406545,
+              0.877941531607105,
+              0.10917972078516455
+            ],
+            [
+              -0.4200407688267282,
+              -0.8196775637792575,
+              0.38947970930505815,
+              0.9183292442780695
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 221,
+          "timestamp_seconds": 7.4577,
+          "T_camera_carton_inferred": [
+            [
+              0.7943651438142769,
+              -0.5393707291515136,
+              -0.27939798644136293,
+              0.05883636742813195
+            ],
+            [
+              0.43951558174020816,
+              0.19286172010816657,
+              0.8772858202002847,
+              0.10751096019947658
+            ],
+            [
+              -0.4192971162558716,
+              -0.8196850452774431,
+              0.3902644678266603,
+              0.9181455718757021
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        }
+      ]
+    },
+    {
+      "start": 232,
+      "stop": 252,
+      "solver": {
+        "converged": true,
+        "positive_depth": true,
+        "usable_solver_result": true,
+        "termination_status": 2,
+        "message": "`ftol` termination condition is satisfied.",
+        "function_evaluations": 13,
+        "cost": 1.4762187361140675,
+        "optimality": 0.001981726675310356,
+        "fitted_corner_observations": 6,
+        "weight_s3": 0.001,
+        "initialization": "pchip_slerp",
+        "fitting_frames": [
+          232,
+          233,
+          234,
+          235,
+          236,
+          237,
+          238,
+          239,
+          240,
+          241,
+          242,
+          243,
+          244,
+          245,
+          246,
+          247,
+          248,
+          249,
+          250,
+          251
+        ],
+        "anchors": [
+          230,
+          231,
+          252,
+          253
+        ]
+      },
+      "fit_residual": {
+        "corners": 6,
+        "rms_px": 2.520042096972407
+      },
+      "sensitivity": [
+        {
+          "solver": {
+            "converged": true,
+            "positive_depth": true,
+            "usable_solver_result": true,
+            "termination_status": 2,
+            "message": "`ftol` termination condition is satisfied.",
+            "function_evaluations": 11,
+            "cost": 4.591773546066115,
+            "optimality": 0.015084727880779539,
+            "fitted_corner_observations": 6,
+            "weight_s3": 0.1,
+            "initialization": "pchip_slerp",
+            "fitting_frames": [
+              232,
+              233,
+              234,
+              235,
+              236,
+              237,
+              238,
+              239,
+              240,
+              241,
+              242,
+              243,
+              244,
+              245,
+              246,
+              247,
+              248,
+              249,
+              250,
+              251
+            ],
+            "anchors": [
+              230,
+              231,
+              252,
+              253
+            ]
+          },
+          "robust_scale_px": 5.0,
+          "max_origin_translation_difference_m": 0.13499922186147104,
+          "max_rotation_difference_deg": 9.831230173201668
+        },
+        {
+          "solver": {
+            "converged": true,
+            "positive_depth": true,
+            "usable_solver_result": true,
+            "termination_status": 2,
+            "message": "`ftol` termination condition is satisfied.",
+            "function_evaluations": 15,
+            "cost": 72.33986134067061,
+            "optimality": 0.27540115555841815,
+            "fitted_corner_observations": 6,
+            "weight_s3": 10.0,
+            "initialization": "pchip_slerp",
+            "fitting_frames": [
+              232,
+              233,
+              234,
+              235,
+              236,
+              237,
+              238,
+              239,
+              240,
+              241,
+              242,
+              243,
+              244,
+              245,
+              246,
+              247,
+              248,
+              249,
+              250,
+              251
+            ],
+            "anchors": [
+              230,
+              231,
+              252,
+              253
+            ]
+          },
+          "robust_scale_px": 5.0,
+          "max_origin_translation_difference_m": 0.13923903936297005,
+          "max_rotation_difference_deg": 11.474528476588125
+        },
+        {
+          "solver": {
+            "converged": true,
+            "positive_depth": true,
+            "usable_solver_result": true,
+            "termination_status": 2,
+            "message": "`ftol` termination condition is satisfied.",
+            "function_evaluations": 13,
+            "cost": 1.476218998750387,
+            "optimality": 0.0017757719263760234,
+            "fitted_corner_observations": 6,
+            "weight_s3": 0.001,
+            "initialization": "linear_slerp",
+            "fitting_frames": [
+              232,
+              233,
+              234,
+              235,
+              236,
+              237,
+              238,
+              239,
+              240,
+              241,
+              242,
+              243,
+              244,
+              245,
+              246,
+              247,
+              248,
+              249,
+              250,
+              251
+            ],
+            "anchors": [
+              230,
+              231,
+              252,
+              253
+            ]
+          },
+          "robust_scale_px": 5.0,
+          "max_origin_translation_difference_m": 2.2329806806910925e-05,
+          "max_rotation_difference_deg": 0.04232463218428119
+        },
+        {
+          "solver": {
+            "converged": true,
+            "positive_depth": true,
+            "usable_solver_result": true,
+            "termination_status": 2,
+            "message": "`ftol` termination condition is satisfied.",
+            "function_evaluations": 13,
+            "cost": 2.4750569317989446,
+            "optimality": 0.05947197289310354,
+            "fitted_corner_observations": 6,
+            "weight_s3": 0.001,
+            "initialization": "pchip_slerp",
+            "fitting_frames": [
+              232,
+              233,
+              234,
+              235,
+              236,
+              237,
+              238,
+              239,
+              240,
+              241,
+              242,
+              243,
+              244,
+              245,
+              246,
+              247,
+              248,
+              249,
+              250,
+              251
+            ],
+            "anchors": [
+              230,
+              231,
+              252,
+              253
+            ]
+          },
+          "robust_scale_px": 2.5,
+          "max_origin_translation_difference_m": 0.011079562953582122,
+          "max_rotation_difference_deg": 0.6182338681377124
+        },
+        {
+          "solver": {
+            "converged": true,
+            "positive_depth": true,
+            "usable_solver_result": true,
+            "termination_status": 2,
+            "message": "`ftol` termination condition is satisfied.",
+            "function_evaluations": 12,
+            "cost": 0.7772126618855322,
+            "optimality": 0.00042854499092411305,
+            "fitted_corner_observations": 6,
+            "weight_s3": 0.001,
+            "initialization": "pchip_slerp",
+            "fitting_frames": [
+              232,
+              233,
+              234,
+              235,
+              236,
+              237,
+              238,
+              239,
+              240,
+              241,
+              242,
+              243,
+              244,
+              245,
+              246,
+              247,
+              248,
+              249,
+              250,
+              251
+            ],
+            "anchors": [
+              230,
+              231,
+              252,
+              253
+            ]
+          },
+          "robust_scale_px": 10.0,
+          "max_origin_translation_difference_m": 0.05057119072009516,
+          "max_rotation_difference_deg": 2.9691875551461866
+        }
+      ],
+      "frames": [
+        {
+          "frame": 232,
+          "timestamp_seconds": 7.824311111111111,
+          "T_camera_carton_inferred": [
+            [
+              0.7919426975070395,
+              -0.543532981795059,
+              -0.2782061494040814,
+              0.08147280639278479
+            ],
+            [
+              0.44697533283622815,
+              0.20564734461319495,
+              0.8705872853938802,
+              0.07923055758776633
+            ],
+            [
+              -0.41598054726299055,
+              -0.8138065294371348,
+              0.40580674827344726,
+              0.9047539322937542
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 3,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 233,
+          "timestamp_seconds": 7.857644444444444,
+          "T_camera_carton_inferred": [
+            [
+              0.8102300670981792,
+              -0.5298348330507878,
+              -0.250603846850212,
+              0.08327894658206261
+            ],
+            [
+              0.4038022411734051,
+              0.19470445459051675,
+              0.8938869757334792,
+              0.07201459574262724
+            ],
+            [
+              -0.42481877123476547,
+              -0.8254484993315173,
+              0.37170389634483364,
+              0.8767772224230599
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 3,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 234,
+          "timestamp_seconds": 7.8909777777777785,
+          "T_camera_carton_inferred": [
+            [
+              0.8222597811779725,
+              -0.521558214674885,
+              -0.2277408197102565,
+              0.08645546480436873
+            ],
+            [
+              0.3694110903413374,
+              0.184722415560395,
+              0.9107211842942696,
+              0.06567845471094627
+            ],
+            [
+              -0.432925280608533,
+              -0.8329793862363459,
+              0.3445592017568875,
+              0.8566734396219547
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 235,
+          "timestamp_seconds": 7.924300000000001,
+          "T_camera_carton_inferred": [
+            [
+              0.829245745219135,
+              -0.5179558190173793,
+              -0.20993633221050143,
+              0.09081929095243121
+            ],
+            [
+              0.343457135972018,
+              0.17595318377034003,
+              0.922538710770979,
+              0.06011842346849277
+            ],
+            [
+              -0.44089532747111393,
+              -0.8371154321042691,
+              0.3238040511590649,
+              0.8438341980672872
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 236,
+          "timestamp_seconds": 7.957622222222223,
+          "T_camera_carton_inferred": [
+            [
+              0.8321271111527369,
+              -0.5183550262009615,
+              -0.1971611972392181,
+              0.09620451947621589
+            ],
+            [
+              0.32541841956021017,
+              0.1685017607071666,
+              0.9304353867139409,
+              0.05525051031484284
+            ],
+            [
+              -0.44907385038046516,
+              -0.838400395664736,
+              0.3088971567588126,
+              0.8376156973687943
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 237,
+          "timestamp_seconds": 7.990955555555556,
+          "T_camera_carton_inferred": [
+            [
+              0.8316108894635944,
+              -0.5221571553963689,
+              -0.1891434206995898,
+              0.1024589729097735
+            ],
+            [
+              0.3146687210342017,
+              0.16239099589296538,
+              0.9352073355441515,
+              0.051008581574438855
+            ],
+            [
+              -0.457610013579543,
+              -0.8372461224283237,
+              0.2993526448028601,
+              0.8373636167083965
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 238,
+          "timestamp_seconds": 8.02428888888889,
+          "T_camera_carton_inferred": [
+            [
+              0.828230143014802,
+              -0.5288182396401895,
+              -0.18543489322544543,
+              0.10943624576684083
+            ],
+            [
+              0.3105054304853758,
+              0.1575971474565588,
+              0.9374164052077646,
+              0.04734177583313316
+            ],
+            [
+              -0.46649888300056264,
+              -0.8339750646976248,
+              0.2947276431246662,
+              0.8424110660717562
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 239,
+          "timestamp_seconds": 8.057611111111111,
+          "T_camera_carton_inferred": [
+            [
+              0.8223974743278714,
+              -0.5378379436851506,
+              -0.18545279871618714,
+              0.11699632827307584
+            ],
+            [
+              0.31215195685021657,
+              0.15405909253588213,
+              0.9374577066948678,
+              0.04420763811405394
+            ],
+            [
+              -0.47562963538210934,
+              -0.8288523042976651,
+              0.2945849751883696,
+              0.8520748833402819
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 240,
+          "timestamp_seconds": 8.090933333333334,
+          "T_camera_carton_inferred": [
+            [
+              0.8144431643679223,
+              -0.5487589016686772,
+              -0.18853646823294612,
+              0.1250094194677479
+            ],
+            [
+              0.318786576940491,
+              0.1516818702779441,
+              0.9356108852463988,
+              0.0415681682568648
+            ],
+            [
+              -0.48482723765990104,
+              -0.8221047853335803,
+              0.29847323423499456,
+              0.8656722404070585
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 241,
+          "timestamp_seconds": 8.124266666666667,
+          "T_camera_carton_inferred": [
+            [
+              0.804655389409343,
+              -0.561156403462572,
+              -0.19399277086389025,
+              0.13334966157747677
+            ],
+            [
+              0.32956804830877146,
+              0.15035257956732662,
+              0.9320831525949809,
+              0.03938996607767832
+            ],
+            [
+              -0.49387711612145596,
+              -0.8139395509928253,
+              0.30592123414557576,
+              0.8825231514001315
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 242,
+          "timestamp_seconds": 8.15758888888889,
+          "T_camera_carton_inferred": [
+            [
+              0.7933246925920522,
+              -0.5746167263105374,
+              -0.20112570687977066,
+              0.14188470706655593
+            ],
+            [
+              0.34363536227797364,
+              0.14994295702650529,
+              0.9270554716036327,
+              0.03764352141938213
+            ],
+            [
+              -0.5025441969775517,
+              -0.8045699021727751,
+              0.31641207720610026,
+              0.9019300746119759
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 243,
+          "timestamp_seconds": 8.190922222222223,
+          "T_camera_carton_inferred": [
+            [
+              0.7807472639721047,
+              -0.5887558016174566,
+              -0.2092852499863734,
+              0.15049363456130496
+            ],
+            [
+              0.36014912265415294,
+              0.15030887316576963,
+              0.9207061703383335,
+              0.03629702236135431
+            ],
+            [
+              -0.5106136692760158,
+              -0.7942127225809359,
+              0.32939312688497424,
+              0.9232217650163165
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 244,
+          "timestamp_seconds": 8.224255555555557,
+          "T_camera_carton_inferred": [
+            [
+              0.7672692997759861,
+              -0.603181355249934,
+              -0.21787628209633397,
+              0.15904579203292196
+            ],
+            [
+              0.37826768752360296,
+              0.1512943058609467,
+              0.9132489198403689,
+              0.035319859647748926
+            ],
+            [
+              -0.5178912802865232,
+              -0.7831234166419159,
+              0.3442474925257678,
+              0.9457115943441325
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 245,
+          "timestamp_seconds": 8.257577777777778,
+          "T_camera_carton_inferred": [
+            [
+              0.7532886757670127,
+              -0.6174991598499863,
+              -0.22638674551691784,
+              0.167408729399004
+            ],
+            [
+              0.3971676145026197,
+              0.1527350376714419,
+              0.9049474538655832,
+              0.03467922397253483
+            ],
+            [
+              -0.5242271043655402,
+              -0.7716001528331009,
+              0.3603042425457362,
+              0.9687166429813122
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 246,
+          "timestamp_seconds": 8.290911111111111,
+          "T_camera_carton_inferred": [
+            [
+              0.7392449187708933,
+              -0.6313240802411224,
+              -0.2344074567481095,
+              0.17545614226115258
+            ],
+            [
+              0.41606814737500114,
+              0.15446838006524116,
+              0.8961176353023943,
+              0.03433942375945639
+            ],
+            [
+              -0.5295321017760399,
+              -0.7599798847783549,
+              0.37686380553315096,
+              0.9915837068345077
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 247,
+          "timestamp_seconds": 8.324233333333334,
+          "T_camera_carton_inferred": [
+            [
+              0.7256501485426858,
+              -0.6442466589654339,
+              -0.24161561276509952,
+              0.18304889397446003
+            ],
+            [
+              0.4341889978011884,
+              0.1563369147437395,
+              0.8871520068606106,
+              0.034262516401420626
+            ],
+            [
+              -0.5337712769608142,
+              -0.7486688263179423,
+              0.3931707165994654,
+              1.0136358182359206
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 248,
+          "timestamp_seconds": 8.357555555555557,
+          "T_camera_carton_inferred": [
+            [
+              0.7130491320004689,
+              -0.6558695910783787,
+              -0.24778219236268445,
+              0.1900545846830613
+            ],
+            [
+              0.4507969834638296,
+              0.15821017184523087,
+              0.8784939505907907,
+              0.03440627748279484
+            ],
+            [
+              -0.5369758049049228,
+              -0.7381088138095787,
+              0.40847565891167537,
+              1.0342255490948515
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 249,
+          "timestamp_seconds": 8.39088888888889,
+          "T_camera_carton_inferred": [
+            [
+              0.7020235844949676,
+              -0.6657963428791928,
+              -0.2527412048351621,
+              0.19633922213324592
+            ],
+            [
+              0.46518286046747453,
+              0.15999457984485801,
+              0.8706357681301439,
+              0.03472431329769934
+            ],
+            [
+              -0.5392288875237816,
+              -0.7287777193554696,
+              0.4220370157117798,
+              1.0527086169231927
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 250,
+          "timestamp_seconds": 8.424222222222223,
+          "T_camera_carton_inferred": [
+            [
+              0.6931873054371984,
+              -0.6736236871320733,
+              -0.2563639750731493,
+              0.201763674781958
+            ],
+            [
+              0.476645615676802,
+              0.16163067992383917,
+              0.8641090674003137,
+              0.03516600661716002
+            ],
+            [
+              -0.5406480524674053,
+              -0.7211842007711676,
+              0.433120112579933,
+              1.0684306629858968
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 251,
+          "timestamp_seconds": 8.457555555555556,
+          "T_camera_carton_inferred": [
+            [
+              0.6871573736970726,
+              -0.6789506377757322,
+              -0.25853582969806777,
+              0.20619094433016807
+            ],
+            [
+              0.4844932476613946,
+              0.16307789854719418,
+              0.859460232922935,
+              0.03567889265364848
+            ],
+            [
+              -0.5413695934795899,
+              -0.7158433002196484,
+              0.44100717997146716,
+              1.080746557131167
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 0,
+          "evidence": "smoothness_prior_only",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        }
+      ]
+    },
+    {
+      "start": 305,
+      "stop": 387,
+      "solver": {
+        "converged": true,
+        "positive_depth": true,
+        "usable_solver_result": true,
+        "termination_status": 2,
+        "message": "`ftol` termination condition is satisfied.",
+        "function_evaluations": 381,
+        "cost": 0.13903498231000053,
+        "optimality": 0.0002832314762509641,
+        "fitted_corner_observations": 164,
+        "weight_s3": 0.001,
+        "initialization": "pchip_slerp",
+        "fitting_frames": [
+          305,
+          306,
+          307,
+          308,
+          309,
+          310,
+          311,
+          312,
+          313,
+          314,
+          315,
+          316,
+          317,
+          318,
+          319,
+          320,
+          321,
+          322,
+          323,
+          324,
+          325,
+          326,
+          327,
+          328,
+          329,
+          330,
+          331,
+          332,
+          333,
+          334,
+          335,
+          336,
+          337,
+          338,
+          339,
+          340,
+          341,
+          342,
+          343,
+          344,
+          345,
+          346,
+          347,
+          348,
+          349,
+          350,
+          351,
+          352,
+          353,
+          354,
+          355,
+          356,
+          357,
+          358,
+          359,
+          360,
+          361,
+          362,
+          363,
+          364,
+          365,
+          366,
+          367,
+          368,
+          369,
+          370,
+          371,
+          372,
+          373,
+          374,
+          375,
+          376,
+          377,
+          378,
+          379,
+          380,
+          381,
+          382,
+          383,
+          384,
+          385,
+          386
+        ],
+        "anchors": [
+          303,
+          304,
+          387,
+          388
+        ]
+      },
+      "fit_residual": {
+        "corners": 164,
+        "rms_px": 0.03488840857563328
+      },
+      "sensitivity": [
+        {
+          "solver": {
+            "converged": true,
+            "positive_depth": true,
+            "usable_solver_result": true,
+            "termination_status": 2,
+            "message": "`ftol` termination condition is satisfied.",
+            "function_evaluations": 69,
+            "cost": 5.412389947980851,
+            "optimality": 0.010553084810980273,
+            "fitted_corner_observations": 164,
+            "weight_s3": 0.1,
+            "initialization": "pchip_slerp",
+            "fitting_frames": [
+              305,
+              306,
+              307,
+              308,
+              309,
+              310,
+              311,
+              312,
+              313,
+              314,
+              315,
+              316,
+              317,
+              318,
+              319,
+              320,
+              321,
+              322,
+              323,
+              324,
+              325,
+              326,
+              327,
+              328,
+              329,
+              330,
+              331,
+              332,
+              333,
+              334,
+              335,
+              336,
+              337,
+              338,
+              339,
+              340,
+              341,
+              342,
+              343,
+              344,
+              345,
+              346,
+              347,
+              348,
+              349,
+              350,
+              351,
+              352,
+              353,
+              354,
+              355,
+              356,
+              357,
+              358,
+              359,
+              360,
+              361,
+              362,
+              363,
+              364,
+              365,
+              366,
+              367,
+              368,
+              369,
+              370,
+              371,
+              372,
+              373,
+              374,
+              375,
+              376,
+              377,
+              378,
+              379,
+              380,
+              381,
+              382,
+              383,
+              384,
+              385,
+              386
+            ],
+            "anchors": [
+              303,
+              304,
+              387,
+              388
+            ]
+          },
+          "robust_scale_px": 5.0,
+          "max_origin_translation_difference_m": 0.13868716528299305,
+          "max_rotation_difference_deg": 22.069617852916053
+        },
+        {
+          "solver": {
+            "converged": true,
+            "positive_depth": true,
+            "usable_solver_result": true,
+            "termination_status": 2,
+            "message": "`ftol` termination condition is satisfied.",
+            "function_evaluations": 90,
+            "cost": 36.99833700407503,
+            "optimality": 0.13106124661113117,
+            "fitted_corner_observations": 164,
+            "weight_s3": 10.0,
+            "initialization": "pchip_slerp",
+            "fitting_frames": [
+              305,
+              306,
+              307,
+              308,
+              309,
+              310,
+              311,
+              312,
+              313,
+              314,
+              315,
+              316,
+              317,
+              318,
+              319,
+              320,
+              321,
+              322,
+              323,
+              324,
+              325,
+              326,
+              327,
+              328,
+              329,
+              330,
+              331,
+              332,
+              333,
+              334,
+              335,
+              336,
+              337,
+              338,
+              339,
+              340,
+              341,
+              342,
+              343,
+              344,
+              345,
+              346,
+              347,
+              348,
+              349,
+              350,
+              351,
+              352,
+              353,
+              354,
+              355,
+              356,
+              357,
+              358,
+              359,
+              360,
+              361,
+              362,
+              363,
+              364,
+              365,
+              366,
+              367,
+              368,
+              369,
+              370,
+              371,
+              372,
+              373,
+              374,
+              375,
+              376,
+              377,
+              378,
+              379,
+              380,
+              381,
+              382,
+              383,
+              384,
+              385,
+              386
+            ],
+            "anchors": [
+              303,
+              304,
+              387,
+              388
+            ]
+          },
+          "robust_scale_px": 5.0,
+          "max_origin_translation_difference_m": 0.19966065485535825,
+          "max_rotation_difference_deg": 55.91257645159206
+        },
+        {
+          "solver": {
+            "converged": true,
+            "positive_depth": true,
+            "usable_solver_result": true,
+            "termination_status": 2,
+            "message": "`ftol` termination condition is satisfied.",
+            "function_evaluations": 366,
+            "cost": 0.13903514996979455,
+            "optimality": 0.00035595703005721676,
+            "fitted_corner_observations": 164,
+            "weight_s3": 0.001,
+            "initialization": "linear_slerp",
+            "fitting_frames": [
+              305,
+              306,
+              307,
+              308,
+              309,
+              310,
+              311,
+              312,
+              313,
+              314,
+              315,
+              316,
+              317,
+              318,
+              319,
+              320,
+              321,
+              322,
+              323,
+              324,
+              325,
+              326,
+              327,
+              328,
+              329,
+              330,
+              331,
+              332,
+              333,
+              334,
+              335,
+              336,
+              337,
+              338,
+              339,
+              340,
+              341,
+              342,
+              343,
+              344,
+              345,
+              346,
+              347,
+              348,
+              349,
+              350,
+              351,
+              352,
+              353,
+              354,
+              355,
+              356,
+              357,
+              358,
+              359,
+              360,
+              361,
+              362,
+              363,
+              364,
+              365,
+              366,
+              367,
+              368,
+              369,
+              370,
+              371,
+              372,
+              373,
+              374,
+              375,
+              376,
+              377,
+              378,
+              379,
+              380,
+              381,
+              382,
+              383,
+              384,
+              385,
+              386
+            ],
+            "anchors": [
+              303,
+              304,
+              387,
+              388
+            ]
+          },
+          "robust_scale_px": 5.0,
+          "max_origin_translation_difference_m": 1.3755306072580546e-05,
+          "max_rotation_difference_deg": 0.01068874677153224
+        },
+        {
+          "solver": {
+            "converged": true,
+            "positive_depth": true,
+            "usable_solver_result": true,
+            "termination_status": 2,
+            "message": "`ftol` termination condition is satisfied.",
+            "function_evaluations": 804,
+            "cost": 0.1423105562042503,
+            "optimality": 0.0024169789191819807,
+            "fitted_corner_observations": 164,
+            "weight_s3": 0.001,
+            "initialization": "pchip_slerp",
+            "fitting_frames": [
+              305,
+              306,
+              307,
+              308,
+              309,
+              310,
+              311,
+              312,
+              313,
+              314,
+              315,
+              316,
+              317,
+              318,
+              319,
+              320,
+              321,
+              322,
+              323,
+              324,
+              325,
+              326,
+              327,
+              328,
+              329,
+              330,
+              331,
+              332,
+              333,
+              334,
+              335,
+              336,
+              337,
+              338,
+              339,
+              340,
+              341,
+              342,
+              343,
+              344,
+              345,
+              346,
+              347,
+              348,
+              349,
+              350,
+              351,
+              352,
+              353,
+              354,
+              355,
+              356,
+              357,
+              358,
+              359,
+              360,
+              361,
+              362,
+              363,
+              364,
+              365,
+              366,
+              367,
+              368,
+              369,
+              370,
+              371,
+              372,
+              373,
+              374,
+              375,
+              376,
+              377,
+              378,
+              379,
+              380,
+              381,
+              382,
+              383,
+              384,
+              385,
+              386
+            ],
+            "anchors": [
+              303,
+              304,
+              387,
+              388
+            ]
+          },
+          "robust_scale_px": 2.5,
+          "max_origin_translation_difference_m": 0.009461864036554395,
+          "max_rotation_difference_deg": 2.7843753100848843
+        },
+        {
+          "solver": {
+            "converged": true,
+            "positive_depth": true,
+            "usable_solver_result": true,
+            "termination_status": 2,
+            "message": "`ftol` termination condition is satisfied.",
+            "function_evaluations": 138,
+            "cost": 0.1288743860430121,
+            "optimality": 0.0001926665351104839,
+            "fitted_corner_observations": 164,
+            "weight_s3": 0.001,
+            "initialization": "pchip_slerp",
+            "fitting_frames": [
+              305,
+              306,
+              307,
+              308,
+              309,
+              310,
+              311,
+              312,
+              313,
+              314,
+              315,
+              316,
+              317,
+              318,
+              319,
+              320,
+              321,
+              322,
+              323,
+              324,
+              325,
+              326,
+              327,
+              328,
+              329,
+              330,
+              331,
+              332,
+              333,
+              334,
+              335,
+              336,
+              337,
+              338,
+              339,
+              340,
+              341,
+              342,
+              343,
+              344,
+              345,
+              346,
+              347,
+              348,
+              349,
+              350,
+              351,
+              352,
+              353,
+              354,
+              355,
+              356,
+              357,
+              358,
+              359,
+              360,
+              361,
+              362,
+              363,
+              364,
+              365,
+              366,
+              367,
+              368,
+              369,
+              370,
+              371,
+              372,
+              373,
+              374,
+              375,
+              376,
+              377,
+              378,
+              379,
+              380,
+              381,
+              382,
+              383,
+              384,
+              385,
+              386
+            ],
+            "anchors": [
+              303,
+              304,
+              387,
+              388
+            ]
+          },
+          "robust_scale_px": 10.0,
+          "max_origin_translation_difference_m": 0.010190792143406936,
+          "max_rotation_difference_deg": 1.273523076514304
+        }
+      ],
+      "frames": [
+        {
+          "frame": 305,
+          "timestamp_seconds": 10.257255555555556,
+          "T_camera_carton_inferred": [
+            [
+              0.7550226218001269,
+              -0.6260199056823168,
+              -0.1950382481965159,
+              0.1835233618086833
+            ],
+            [
+              0.3722008559014184,
+              0.16429770965849963,
+              0.9134948196170698,
+              0.14633982422365846
+            ],
+            [
+              -0.5398216033434695,
+              -0.7623026566203706,
+              0.3570536322083999,
+              1.226426569777529
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 306,
+          "timestamp_seconds": 10.29058888888889,
+          "T_camera_carton_inferred": [
+            [
+              0.754347195498447,
+              -0.6245709734483189,
+              -0.2021667820623527,
+              0.18272899230688305
+            ],
+            [
+              0.38107300842622144,
+              0.16584304779263848,
+              0.9095490342734895,
+              0.14662674252415758
+            ],
+            [
+              -0.5345499704355211,
+              -0.7631560670168768,
+              0.3631103778229364,
+              1.2250451340738513
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 307,
+          "timestamp_seconds": 10.323911111111112,
+          "T_camera_carton_inferred": [
+            [
+              0.7518682688461772,
+              -0.6229320787804438,
+              -0.215985489161953,
+              0.18191200815301925
+            ],
+            [
+              0.39682815562788354,
+              0.16595407560527653,
+              0.9027661157193324,
+              0.14659553444167217
+            ],
+            [
+              -0.5265183009195648,
+              -0.7644703199054059,
+              0.3719725914371938,
+              1.2224807652054042
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 308,
+          "timestamp_seconds": 10.357244444444445,
+          "T_camera_carton_inferred": [
+            [
+              0.7478679000224907,
+              -0.6207228397481539,
+              -0.23536516380071526,
+              0.181063114867819
+            ],
+            [
+              0.41835519078241423,
+              0.16540520065121392,
+              0.8930957697486541,
+              0.14632102613700865
+            ],
+            [
+              -0.515434320220685,
+              -0.7663838958462784,
+              0.3833838621096629,
+              1.2187918627327776
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 309,
+          "timestamp_seconds": 10.390566666666667,
+          "T_camera_carton_inferred": [
+            [
+              0.7426732381570376,
+              -0.6184595606294339,
+              -0.2567960926326329,
+              0.18007655431735903
+            ],
+            [
+              0.4421174991298003,
+              0.16482236944930076,
+              0.8816834485756946,
+              0.14624110760342593
+            ],
+            [
+              -0.5029598177673353,
+              -0.7683367480442191,
+              0.3958409570980281,
+              1.2141362099440123
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 310,
+          "timestamp_seconds": 10.4239,
+          "T_camera_carton_inferred": [
+            [
+              0.7350953702457832,
+              -0.6159591438126051,
+              -0.28324747094521,
+              0.17912293813613292
+            ],
+            [
+              0.470081177126387,
+              0.16202745692956233,
+              0.8676236454318251,
+              0.14605047748151798
+            ],
+            [
+              -0.48852685039277566,
+              -0.7709354294326999,
+              0.4086564328268101,
+              1.208628149168406
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 311,
+          "timestamp_seconds": 10.457222222222223,
+          "T_camera_carton_inferred": [
+            [
+              0.7260454479891755,
+              -0.6125211572809743,
+              -0.3125313413681472,
+              0.1780187231527086
+            ],
+            [
+              0.5011187339143718,
+              0.16006608071811598,
+              0.8504462736255588,
+              0.1456312455531014
+            ],
+            [
+              -0.4708906688120445,
+              -0.77407795582016,
+              0.4231610761152637,
+              1.2022522654344974
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 312,
+          "timestamp_seconds": 10.490555555555556,
+          "T_camera_carton_inferred": [
+            [
+              0.7153211917422618,
+              -0.6079109097937468,
+              -0.34461560962639104,
+              0.17665465553274057
+            ],
+            [
+              0.5348445429428071,
+              0.15890147350954834,
+              0.8298744703874159,
+              0.14484165919021522
+            ],
+            [
+              -0.4497298161437929,
+              -0.7779425733755887,
+              0.43880342409903417,
+              1.1951180399877641
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 313,
+          "timestamp_seconds": 10.523877777777779,
+          "T_camera_carton_inferred": [
+            [
+              0.701746213889181,
+              -0.6038900015128821,
+              -0.37798031346218397,
+              0.1752186876529613
+            ],
+            [
+              0.5701712630829712,
+              0.15795720760496015,
+              0.8061974022037114,
+              0.14391448455121553
+            ],
+            [
+              -0.4271498355923467,
+              -0.7812594873909786,
+              0.45516659731906545,
+              1.1873609745612206
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 314,
+          "timestamp_seconds": 10.557211111111112,
+          "T_camera_carton_inferred": [
+            [
+              0.6857094383396112,
+              -0.5998420783661547,
+              -0.4123009182543097,
+              0.1736697251515043
+            ],
+            [
+              0.6057243240713779,
+              0.15616455318481393,
+              0.7801991255806813,
+              0.1430714932383518
+            ],
+            [
+              -0.40360947635089967,
+              -0.7847305992185848,
+              0.4704224455208247,
+              1.1791371744860688
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 315,
+          "timestamp_seconds": 10.590533333333333,
+          "T_camera_carton_inferred": [
+            [
+              0.6678617771062585,
+              -0.5941803723713655,
+              -0.4482302218381708,
+              0.1719922931324235
+            ],
+            [
+              0.6415394324667877,
+              0.15424516107770259,
+              0.7514223758142324,
+              0.1421923860924348
+            ],
+            [
+              -0.37734308430215385,
+              -0.7894036454012225,
+              0.484204586261426,
+              1.1704751289861184
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 316,
+          "timestamp_seconds": 10.623866666666666,
+          "T_camera_carton_inferred": [
+            [
+              0.6474750528247537,
+              -0.5897768048843033,
+              -0.4826379350921816,
+              0.17024819749331474
+            ],
+            [
+              0.6762223966357185,
+              0.1525808232731962,
+              0.7207234994486574,
+              0.14147094037274033
+            ],
+            [
+              -0.3514247092306225,
+              -0.7930210670529101,
+              0.4976125610878772,
+              1.1615021058838457
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 317,
+          "timestamp_seconds": 10.65718888888889,
+          "T_camera_carton_inferred": [
+            [
+              0.6241953102217014,
+              -0.5854743357107935,
+              -0.5173007026104248,
+              0.16858177773432098
+            ],
+            [
+              0.7097974597552866,
+              0.14830812986229622,
+              0.6886161955267178,
+              0.141112011905907
+            ],
+            [
+              -0.32644720985509507,
+              -0.7970097244329917,
+              0.5081414353672314,
+              1.152425750411759
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 318,
+          "timestamp_seconds": 10.690522222222222,
+          "T_camera_carton_inferred": [
+            [
+              0.601215417244171,
+              -0.5780491124702645,
+              -0.5517238853269425,
+              0.16663775509049097
+            ],
+            [
+              0.73887606848838,
+              0.13920847863368466,
+              0.6593050545018218,
+              0.1420044070035075
+            ],
+            [
+              -0.30430605889970824,
+              -0.8040399387150087,
+              0.5108009391809033,
+              1.1435773272011944
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 319,
+          "timestamp_seconds": 10.723844444444445,
+          "T_camera_carton_inferred": [
+            [
+              0.5845491183005869,
+              -0.5640911497569084,
+              -0.5831839358726674,
+              0.1636911460583298
+            ],
+            [
+              0.7601901724494702,
+              0.1295598412318454,
+              0.6366515131932253,
+              0.1443939274092585
+            ],
+            [
+              -0.28357226593101664,
+              -0.8154847774826381,
+              0.5045506393701634,
+              1.1350108597174067
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 320,
+          "timestamp_seconds": 10.757177777777779,
+          "T_camera_carton_inferred": [
+            [
+              0.5649334820083736,
+              -0.5556939925856179,
+              -0.6099625787785269,
+              0.16119941040796737
+            ],
+            [
+              0.7818689551328364,
+              0.12427510385681503,
+              0.6109309580966291,
+              0.14613434930808986
+            ],
+            [
+              -0.2636875004724004,
+              -0.8220461575639373,
+              0.5046870485052939,
+              1.1261872148460288
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 321,
+          "timestamp_seconds": 10.7905,
+          "T_camera_carton_inferred": [
+            [
+              0.5375562482618061,
+              -0.5501498463679881,
+              -0.639037108856732,
+              0.15965431722290552
+            ],
+            [
+              0.80856871949328,
+              0.12126178839565797,
+              0.5757709653430645,
+              0.14546054743127854
+            ],
+            [
+              -0.23926952545547694,
+              -0.8262146968048717,
+              0.5100189888346757,
+              1.117189363193451
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 322,
+          "timestamp_seconds": 10.823833333333333,
+          "T_camera_carton_inferred": [
+            [
+              0.5087318080897071,
+              -0.5460826616712191,
+              -0.6655716896472197,
+              0.15821411454544787
+            ],
+            [
+              0.8335365102933164,
+              0.11897361466096375,
+              0.5395017748094487,
+              0.14440629015224965
+            ],
+            [
+              -0.21542709543095556,
+              -0.8292400169049863,
+              0.5157054982425539,
+              1.1083635941022383
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 323,
+          "timestamp_seconds": 10.857155555555556,
+          "T_camera_carton_inferred": [
+            [
+              0.47920741098433256,
+              -0.5427590978400003,
+              -0.6897628715505076,
+              0.15695798066090472
+            ],
+            [
+              0.8563594487120468,
+              0.11688022754729449,
+              0.5029786347451471,
+              0.14345037764023855
+            ],
+            [
+              -0.19237658864657248,
+              -0.8317160417596873,
+              0.5208067530479091,
+              1.0997629965294557
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 324,
+          "timestamp_seconds": 10.890488888888889,
+          "T_camera_carton_inferred": [
+            [
+              0.45024754716378496,
+              -0.5410359295703102,
+              -0.7103219475610942,
+              0.1557786872465878
+            ],
+            [
+              0.8764194565683905,
+              0.11562668742441914,
+              0.4674605922466865,
+              0.14244570357068048
+            ],
+            [
+              -0.17078080226232242,
+              -0.8330129603248957,
+              0.5262350477775036,
+              1.091469346041162
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 325,
+          "timestamp_seconds": 10.923822222222222,
+          "T_camera_carton_inferred": [
+            [
+              0.4224243891838485,
+              -0.5374685959233265,
+              -0.7298528233958271,
+              0.1546377649169683
+            ],
+            [
+              0.89383328390637,
+              0.11340291408214603,
+              0.4338223595653318,
+              0.141464868406869
+            ],
+            [
+              -0.15039845745155467,
+              -0.835623891157909,
+              0.5283114768035118,
+              1.0837142782638842
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 326,
+          "timestamp_seconds": 10.957144444444445,
+          "T_camera_carton_inferred": [
+            [
+              0.39614456887161,
+              -0.5361823537187881,
+              -0.745371024466411,
+              0.15369500848370768
+            ],
+            [
+              0.908612989222998,
+              0.11198846941334986,
+              0.40234440288601425,
+              0.14057850847551479
+            ],
+            [
+              -0.13225700876994956,
+              -0.8366403446398194,
+              0.5315458751153939,
+              1.0763791489054761
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 327,
+          "timestamp_seconds": 10.990466666666666,
+          "T_camera_carton_inferred": [
+            [
+              0.35302617407090314,
+              -0.6166867044261489,
+              -0.7036121296601389,
+              0.1581563683191132
+            ],
+            [
+              0.9289373561376963,
+              0.14134965216522388,
+              0.3421924373867382,
+              0.1394234522850069
+            ],
+            [
+              -0.11157019670488572,
+              -0.7744144784395406,
+              0.6227634436850377,
+              1.0642927362064232
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 328,
+          "timestamp_seconds": 11.023800000000001,
+          "T_camera_carton_inferred": [
+            [
+              0.33425675271415073,
+              -0.6160016288724202,
+              -0.7133122853922512,
+              0.15741341662009906
+            ],
+            [
+              0.9374714664122735,
+              0.13936871531558548,
+              0.3189413909390014,
+              0.13868960557773613
+            ],
+            [
+              -0.09705499949931792,
+              -0.7753182278379688,
+              0.6240688845427073,
+              1.058160430039903
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 329,
+          "timestamp_seconds": 11.057122222222223,
+          "T_camera_carton_inferred": [
+            [
+              0.3192987776378571,
+              -0.6122774487365241,
+              -0.7233011933957134,
+              0.15656758460759876
+            ],
+            [
+              0.9438128849924263,
+              0.1368101184598085,
+              0.3008325607531308,
+              0.13805949491490443
+            ],
+            [
+              -0.08523807084421386,
+              -0.7787164549794141,
+              0.6215586489005286,
+              1.0528465687591573
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 330,
+          "timestamp_seconds": 11.090466666666668,
+          "T_camera_carton_inferred": [
+            [
+              0.3069254209236494,
+              -0.6101257723882371,
+              -0.730440502613661,
+              0.15586992079598208
+            ],
+            [
+              0.9486635937457499,
+              0.1345305831325543,
+              0.286249730311513,
+              0.1374943580793811
+            ],
+            [
+              -0.07638175104198454,
+              -0.7807996311920696,
+              0.6200949637257895,
+              1.0480670507659882
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 331,
+          "timestamp_seconds": 11.123788888888889,
+          "T_camera_carton_inferred": [
+            [
+              0.29825899442455595,
+              -0.6074427115602076,
+              -0.7362437941451425,
+              0.15512644842623002
+            ],
+            [
+              0.9519299862383144,
+              0.13290556051605315,
+              0.27598082050069395,
+              0.13698475520953785
+            ],
+            [
+              -0.06979164380622682,
+              -0.7831663068316309,
+              0.6178832108890228,
+              1.0438848041626856
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 332,
+          "timestamp_seconds": 11.157111111111112,
+          "T_camera_carton_inferred": [
+            [
+              0.2921060947295238,
+              -0.6048924427122756,
+              -0.7407963027522768,
+              0.1544949683280724
+            ],
+            [
+              0.9541479461307567,
+              0.1313594583425516,
+              0.2689728417487725,
+              0.13653966962820105
+            ],
+            [
+              -0.06538903819697328,
+              -0.7853978771638791,
+              0.6155277802261625,
+              1.0402397884527537
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 333,
+          "timestamp_seconds": 11.190444444444445,
+          "T_camera_carton_inferred": [
+            [
+              0.287687416917287,
+              -0.604242056495334,
+              -0.7430528159624651,
+              0.1540794568540525
+            ],
+            [
+              0.9556134318443762,
+              0.12962219423502103,
+              0.2645771260716098,
+              0.136196986438713
+            ],
+            [
+              -0.06355249032156893,
+              -0.7861867614784596,
+              0.6147124995068335,
+              1.037042725114039
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 334,
+          "timestamp_seconds": 11.223766666666668,
+          "T_camera_carton_inferred": [
+            [
+              0.2864657189042385,
+              -0.6028273697382593,
+              -0.7446721118634223,
+              0.15365931641994365
+            ],
+            [
+              0.9560252360974394,
+              0.1288485339273614,
+              0.26346499435333837,
+              0.13584310529307825
+            ],
+            [
+              -0.06287399969393437,
+              -0.7873990205729374,
+              0.6132288663812766,
+              1.0343366230901694
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 335,
+          "timestamp_seconds": 11.257100000000001,
+          "T_camera_carton_inferred": [
+            [
+              0.2881876389895334,
+              -0.6012049920080266,
+              -0.7453190204994553,
+              0.15324605125569365
+            ],
+            [
+              0.95546988371476,
+              0.1289694695645112,
+              0.26541321978068844,
+              0.1355041505609822
+            ],
+            [
+              -0.06344435394691754,
+              -0.7886186870122198,
+              0.6116006707381713,
+              1.0320814005955636
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 336,
+          "timestamp_seconds": 11.290422222222222,
+          "T_camera_carton_inferred": [
+            [
+              0.29113448916111995,
+              -0.5997156398388368,
+              -0.7453736382201804,
+              0.1529813467375475
+            ],
+            [
+              0.9543541264229463,
+              0.12773874078160796,
+              0.2699833614929335,
+              0.13527370549376258
+            ],
+            [
+              -0.06670015442552298,
+              -0.7899518753925606,
+              0.6095302486041095,
+              1.0303671687168419
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 337,
+          "timestamp_seconds": 11.323755555555556,
+          "T_camera_carton_inferred": [
+            [
+              0.29650639931291534,
+              -0.5989690192610547,
+              -0.7438548710144615,
+              0.15275751733817863
+            ],
+            [
+              0.9523779894005551,
+              0.12742994073229325,
+              0.2770158398184507,
+              0.13509412211541105
+            ],
+            [
+              -0.07113452376903434,
+              -0.7905679756797738,
+              0.6082287031682557,
+              1.0290198649567681
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 338,
+          "timestamp_seconds": 11.357077777777778,
+          "T_camera_carton_inferred": [
+            [
+              0.3037990863401486,
+              -0.599124258029457,
+              -0.7407808303267194,
+              0.1526137705053708
+            ],
+            [
+              0.9496317073715423,
+              0.12770387954806914,
+              0.28616662891221634,
+              0.13496828171161246
+            ],
+            [
+              -0.07684878329226064,
+              -0.7904061250958428,
+              0.6077437140090174,
+              1.0280323601696582
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 339,
+          "timestamp_seconds": 11.390411111111112,
+          "T_camera_carton_inferred": [
+            [
+              0.31209072351694334,
+              -0.5993631983898104,
+              -0.7371316956355951,
+              0.15259188940601479
+            ],
+            [
+              0.9462808308298268,
+              0.12704251264723873,
+              0.29734288150935917,
+              0.1349429027632824
+            ],
+            [
+              -0.08456931771442622,
+              -0.7903315483999187,
+              0.6068146950306194,
+              1.027506025720094
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 340,
+          "timestamp_seconds": 11.423733333333335,
+          "T_camera_carton_inferred": [
+            [
+              0.3224295408859104,
+              -0.5992421410996102,
+              -0.7327673897591626,
+              0.1525633023832753
+            ],
+            [
+              0.941998198815698,
+              0.1269395654577123,
+              0.31068591881414276,
+              0.13493468729346475
+            ],
+            [
+              -0.09315892116207634,
+              -0.7904398794669727,
+              0.605414083381082,
+              1.02736972958168
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 341,
+          "timestamp_seconds": 11.457066666666668,
+          "T_camera_carton_inferred": [
+            [
+              0.3341035837279532,
+              -0.5992638599103549,
+              -0.7275009426423314,
+              0.15259771827149587
+            ],
+            [
+              0.9369081988594153,
+              0.12693042718240619,
+              0.3257171987557577,
+              0.13496507978869882
+            ],
+            [
+              -0.1028485403403692,
+              -0.7904248812256823,
+              0.6038631342359135,
+              1.0276041587728653
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 342,
+          "timestamp_seconds": 11.490388888888889,
+          "T_camera_carton_inferred": [
+            [
+              0.3469480677223685,
+              -0.5996024016181586,
+              -0.7211823613188633,
+              0.15268994537345318
+            ],
+            [
+              0.930978415449294,
+              0.12703330602290946,
+              0.3422597392747378,
+              0.13504376481077887
+            ],
+            [
+              -0.11360558204259386,
+              -0.7901515671911473,
+              0.6022908538190971,
+              1.0281880348982235
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 343,
+          "timestamp_seconds": 11.523722222222222,
+          "T_camera_carton_inferred": [
+            [
+              0.36085099411147575,
+              -0.6001577690149649,
+              -0.713860779381905,
+              0.15284076438352961
+            ],
+            [
+              0.9241978875641367,
+              0.12745892945689621,
+              0.3600173411430209,
+              0.135148844770227
+            ],
+            [
+              -0.1250792735458116,
+              -0.7896612397684738,
+              0.6006582237317407,
+              1.0290921483854258
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 344,
+          "timestamp_seconds": 11.557055555555555,
+          "T_camera_carton_inferred": [
+            [
+              0.3756478890981078,
+              -0.6007593822371442,
+              -0.7056747324867039,
+              0.15302935637746312
+            ],
+            [
+              0.9165141765534203,
+              0.12789055644942657,
+              0.37900629249085377,
+              0.13530439712594686
+            ],
+            [
+              -0.1374424519307709,
+              -0.7891338100886955,
+              0.598646308083627,
+              1.0303332156363314
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 345,
+          "timestamp_seconds": 11.590377777777778,
+          "T_camera_carton_inferred": [
+            [
+              0.39111599019892007,
+              -0.6016350381289752,
+              -0.6964650480148055,
+              0.153272300471016
+            ],
+            [
+              0.907947821987093,
+              0.12846094757635965,
+              0.39890918452284096,
+              0.13550213731365895
+            ],
+            [
+              -0.150529182418601,
+              -0.7883736841392733,
+              0.5964963532135441,
+              1.0318762768405079
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 346,
+          "timestamp_seconds": 11.623711111111112,
+          "T_camera_carton_inferred": [
+            [
+              0.4076843843891619,
+              -0.602074589931126,
+              -0.6865126589397291,
+              0.15350508600037538
+            ],
+            [
+              0.8983568612999001,
+              0.12980282482938396,
+              0.41965006424603885,
+              0.1356800217493928
+            ],
+            [
+              -0.16354935793399636,
+              -0.7878181356287624,
+              0.5937964236114922,
+              1.0336959805399626
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 347,
+          "timestamp_seconds": 11.657033333333334,
+          "T_camera_carton_inferred": [
+            [
+              0.4235152622091163,
+              -0.6031682788962105,
+              -0.6758867138872662,
+              0.15391801942791397
+            ],
+            [
+              0.8882298658226052,
+              0.12989229658931212,
+              0.44065371523171265,
+              0.13595081108615886
+            ],
+            [
+              -0.17799586550451268,
+              -0.7869663389371478,
+              0.5907634494813994,
+              1.0358404889384818
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 348,
+          "timestamp_seconds": 11.690366666666666,
+          "T_camera_carton_inferred": [
+            [
+              0.4398884448752187,
+              -0.6054009822509672,
+              -0.6633157670030361,
+              0.15436679196866665
+            ],
+            [
+              0.8771048266073199,
+              0.131023761980959,
+              0.46208213224328487,
+              0.13625828151939287
+            ],
+            [
+              -0.1928348495666829,
+              -0.785062051360223,
+              0.5886359624646406,
+              1.0381774269416668
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 349,
+          "timestamp_seconds": 11.723688888888889,
+          "T_camera_carton_inferred": [
+            [
+              0.4565953323530325,
+              -0.6071980799083659,
+              -0.6502547148841116,
+              0.15480505354914054
+            ],
+            [
+              0.8649935734922958,
+              0.13201703476665042,
+              0.48410496831622063,
+              0.1365988494913022
+            ],
+            [
+              -0.20810290793367545,
+              -0.7835062184099206,
+              0.5855007988231389,
+              1.0408114332181884
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 350,
+          "timestamp_seconds": 11.757022222222222,
+          "T_camera_carton_inferred": [
+            [
+              0.4742199510591388,
+              -0.6078006755642614,
+              -0.636940952366148,
+              0.1551628730907782
+            ],
+            [
+              0.8517916063828949,
+              0.13379601032698937,
+              0.5065073414238214,
+              0.13690318640791715
+            ],
+            [
+              -0.22263534605519325,
+              -0.7827368436481112,
+              0.5811682512686639,
+              1.0436886638416216
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 351,
+          "timestamp_seconds": 11.790344444444445,
+          "T_camera_carton_inferred": [
+            [
+              0.4915489532758243,
+              -0.6086810149276687,
+              -0.6228057872242879,
+              0.15557468270437774
+            ],
+            [
+              0.8378108870326956,
+              0.13541112289876925,
+              0.5289014514678346,
+              0.13724547255554004
+            ],
+            [
+              -0.2375974412802659,
+              -0.7817744238985551,
+              0.5765207767593055,
+              1.0468022569046966
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 352,
+          "timestamp_seconds": 11.823666666666668,
+          "T_camera_carton_inferred": [
+            [
+              0.5078087337102152,
+              -0.6104469228552964,
+              -0.6078526501909225,
+              0.15613457999071245
+            ],
+            [
+              0.8233510607682516,
+              0.1363464875403359,
+              0.5509107605295148,
+              0.13766994714138836
+            ],
+            [
+              -0.2534232047374967,
+              -0.7802334200173133,
+              0.5718500586593168,
+              1.0501400405388406
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 353,
+          "timestamp_seconds": 11.857000000000001,
+          "T_camera_carton_inferred": [
+            [
+              0.5236831796261012,
+              -0.6129883323829084,
+              -0.5916090193186023,
+              0.15674269359880283
+            ],
+            [
+              0.8081660579634672,
+              0.1377866341237965,
+              0.5726102218897471,
+              0.13811029659707502
+            ],
+            [
+              -0.26948756953241265,
+              -0.7779846706839774,
+              0.5675529068274224,
+              1.0536482940385472
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 354,
+          "timestamp_seconds": 11.890333333333334,
+          "T_camera_carton_inferred": [
+            [
+              0.539568063513484,
+              -0.6146835109684746,
+              -0.5753524886361217,
+              0.15730375497460283
+            ],
+            [
+              0.7921391766806538,
+              0.1390812887748016,
+              0.5942826935730474,
+              0.13857730600836288
+            ],
+            [
+              -0.28527500697398167,
+              -0.7764152088001688,
+              0.5619587119529205,
+              1.0573884249281098
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 355,
+          "timestamp_seconds": 11.923655555555555,
+          "T_camera_carton_inferred": [
+            [
+              0.5555707395524866,
+              -0.6158195008377269,
+              -0.5586658175878276,
+              0.1578197144418643
+            ],
+            [
+              0.7753810720949472,
+              0.14112528139093053,
+              0.6155224187543625,
+              0.1390223807420724
+            ],
+            [
+              -0.30020883796116526,
+              -0.7751451459825465,
+              0.555899861728444,
+              1.061279376330236
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 356,
+          "timestamp_seconds": 11.956988888888889,
+          "T_camera_carton_inferred": [
+            [
+              0.570305408987467,
+              -0.6177681507090125,
+              -0.5414002700860105,
+              0.1584428995318859
+            ],
+            [
+              0.7581907780284659,
+              0.14228086166857415,
+              0.6363198099347828,
+              0.13957853012809923
+            ],
+            [
+              -0.3160672153074847,
+              -0.7733813214530173,
+              0.549529659832258,
+              1.0653757742214127
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 357,
+          "timestamp_seconds": 11.990311111111112,
+          "T_camera_carton_inferred": [
+            [
+              0.5842783107946842,
+              -0.6199518201064868,
+              -0.5237161409404574,
+              0.15909694245929595
+            ],
+            [
+              0.740561935806325,
+              0.14333803100182832,
+              0.6565228313648414,
+              0.14016317243606152
+            ],
+            [
+              -0.3319440837998164,
+              -0.7714362900558759,
+              0.5428620226310987,
+              1.06963334988139
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 358,
+          "timestamp_seconds": 12.023644444444445,
+          "T_camera_carton_inferred": [
+            [
+              0.5981673564912583,
+              -0.6210228125853319,
+              -0.5064844320182644,
+              0.1596674803861934
+            ],
+            [
+              0.7223133953023492,
+              0.14409167883696,
+              0.6763881630075579,
+              0.1407674134194804
+            ],
+            [
+              -0.34707228727608375,
+              -0.7704338091871036,
+              0.5347640349410172,
+              1.074079840398102
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 359,
+          "timestamp_seconds": 12.056966666666668,
+          "T_camera_carton_inferred": [
+            [
+              0.6101721947163585,
+              -0.6239534863982426,
+              -0.4882334888211789,
+              0.16040236824952275
+            ],
+            [
+              0.7040536452857743,
+              0.14444029943565448,
+              0.69530242661647,
+              0.1414340012439131
+            ],
+            [
+              -0.36331578186865926,
+              -0.7679967751953237,
+              0.5274301810995918,
+              1.0786538665043668
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 360,
+          "timestamp_seconds": 12.090300000000001,
+          "T_camera_carton_inferred": [
+            [
+              0.6216409550833123,
+              -0.626770628581593,
+              -0.4698096445482385,
+              0.1611047498375042
+            ],
+            [
+              0.6858031407093863,
+              0.14570629090166023,
+              0.7130524026919921,
+              0.14195034323578495
+            ],
+            [
+              -0.37846608190992387,
+              -0.765459506400643,
+              0.5204182634234078,
+              1.0833083099422551
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 361,
+          "timestamp_seconds": 12.123622222222222,
+          "T_camera_carton_inferred": [
+            [
+              0.6319011297446538,
+              -0.6295990961960443,
+              -0.45200214634065,
+              0.161963926930977
+            ],
+            [
+              0.6693337300250792,
+              0.14926950871248676,
+              0.7278124563508427,
+              0.14200403101206524
+            ],
+            [
+              -0.390759926397455,
+              -0.762445795999858,
+              0.5157354826691668,
+              1.0878709873169217
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 362,
+          "timestamp_seconds": 12.156955555555557,
+          "T_camera_carton_inferred": [
+            [
+              0.636305052254943,
+              -0.6364754032650627,
+              -0.43590703310844936,
+              0.1636521528405966
+            ],
+            [
+              0.6577521438043027,
+              0.15236838987886964,
+              0.7376625184232728,
+              0.1414055356994893
+            ],
+            [
+              -0.40308559611536465,
+              -0.7560971728582889,
+              0.5155958372601785,
+              1.0923400095646987
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 363,
+          "timestamp_seconds": 12.190277777777778,
+          "T_camera_carton_inferred": [
+            [
+              0.634432766172852,
+              -0.645330677511491,
+              -0.4254919292640269,
+              0.16677378803955736
+            ],
+            [
+              0.6563471504378744,
+              0.15898944437248475,
+              0.7375166267211954,
+              0.13948951864010925
+            ],
+            [
+              -0.4082933789793142,
+              -0.7471751288959562,
+              0.5244290642603302,
+              1.0961595979336949
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 364,
+          "timestamp_seconds": 12.223611111111111,
+          "T_camera_carton_inferred": [
+            [
+              0.6336437055112346,
+              -0.6492349878825753,
+              -0.42070130137082334,
+              0.17010896349839133
+            ],
+            [
+              0.6572290767202457,
+              0.1648886021696076,
+              0.7354329946283388,
+              0.13764696797100381
+            ],
+            [
+              -0.40809998184200563,
+              -0.7424996157464765,
+              0.5311767365358626,
+              1.0999154404478249
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 365,
+          "timestamp_seconds": 12.256944444444445,
+          "T_camera_carton_inferred": [
+            [
+              0.6404634218899595,
+              -0.6518208594312713,
+              -0.4061233463263138,
+              0.17112882390189318
+            ],
+            [
+              0.6426684485256139,
+              0.1653691882419916,
+              0.7480844182643196,
+              0.13781580376275648
+            ],
+            [
+              -0.42045674033208763,
+              -0.7401233672776885,
+              0.524817616623958,
+              1.1049881107651407
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 366,
+          "timestamp_seconds": 12.290266666666668,
+          "T_camera_carton_inferred": [
+            [
+              0.6529468155475866,
+              -0.6534947554085195,
+              -0.38289040301348043,
+              0.17039658923266482
+            ],
+            [
+              0.6161789971390972,
+              0.1643536609200236,
+              0.7702670430615883,
+              0.13939301340568844
+            ],
+            [
+              -0.4404360334383674,
+              -0.7388724374313507,
+              0.5099839425445983,
+              1.1108867469242074
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 367,
+          "timestamp_seconds": 12.323588888888889,
+          "T_camera_carton_inferred": [
+            [
+              0.663997629575614,
+              -0.6539584847963841,
+              -0.3625540622869689,
+              0.1699379802159136
+            ],
+            [
+              0.5900466524432837,
+              0.1604250150875096,
+              0.7912703472737034,
+              0.14135609139027439
+            ],
+            [
+              -0.4592952164549948,
+              -0.7393254457253516,
+              0.4923878445337269,
+              1.116845947020831
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 368,
+          "timestamp_seconds": 12.356922222222224,
+          "T_camera_carton_inferred": [
+            [
+              0.6690717988694493,
+              -0.6564320133255968,
+              -0.34848233791528505,
+              0.17096747456628125
+            ],
+            [
+              0.5746120335486561,
+              0.15952966968599644,
+              0.8027274103897012,
+              0.14215377566398898
+            ],
+            [
+              -0.47134269789472477,
+              -0.7373244173165437,
+              0.48393053713331824,
+              1.122065582820921
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 369,
+          "timestamp_seconds": 12.390244444444445,
+          "T_camera_carton_inferred": [
+            [
+              0.6722667449864691,
+              -0.6600382828968948,
+              -0.3352713657558853,
+              0.1726600449944524
+            ],
+            [
+              0.5658265038609204,
+              0.16606937168714253,
+              0.8076269753518427,
+              0.141973902571584
+            ],
+            [
+              -0.47738641697667306,
+              -0.732646182613379,
+              0.48511006997197836,
+              1.1265772821319118
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 370,
+          "timestamp_seconds": 12.423577777777778,
+          "T_camera_carton_inferred": [
+            [
+              0.67640389138937,
+              -0.662536504313756,
+              -0.3217501455555631,
+              0.17375100368081128
+            ],
+            [
+              0.5541012676781405,
+              0.16994780973511014,
+              0.8149168835677149,
+              0.14218868315944347
+            ],
+            [
+              -0.485231450826093,
+              -0.7294951147320642,
+              0.4820656767612247,
+              1.131385983112286
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 371,
+          "timestamp_seconds": 12.456900000000001,
+          "T_camera_carton_inferred": [
+            [
+              0.6814910418859623,
+              -0.6638354553267656,
+              -0.30804617848675164,
+              0.17423522836051003
+            ],
+            [
+              0.5382900659531022,
+              0.16952633546883886,
+              0.8255329348237487,
+              0.1430951210810707
+            ],
+            [
+              -0.4957960918819253,
+              -0.7284114975984473,
+              0.4728667100156203,
+              1.1365637429011313
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 372,
+          "timestamp_seconds": 12.490233333333334,
+          "T_camera_carton_inferred": [
+            [
+              0.6854752328382325,
+              -0.6661885114633322,
+              -0.29379682156150155,
+              0.17467895288249657
+            ],
+            [
+              0.5224120128941159,
+              0.16894355360620542,
+              0.8357893062721165,
+              0.1440916092608588
+            ],
+            [
+              -0.5071581547695839,
+              -0.7263958582544211,
+              0.46383150298522624,
+              1.1416868916127734
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 373,
+          "timestamp_seconds": 12.523555555555555,
+          "T_camera_carton_inferred": [
+            [
+              0.6873540773882371,
+              -0.6699539612733183,
+              -0.28054600705045607,
+              0.17555187233171005
+            ],
+            [
+              0.510179043640893,
+              0.17041280356871194,
+              0.8430165003186565,
+              0.14472253455561487
+            ],
+            [
+              -0.5169736122157776,
+              -0.7225795223738635,
+              0.45893040661796414,
+              1.1464374791312382
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 374,
+          "timestamp_seconds": 12.55688888888889,
+          "T_camera_carton_inferred": [
+            [
+              0.6906455008117475,
+              -0.6713090978553392,
+              -0.26898492029320314,
+              0.17623916714957946
+            ],
+            [
+              0.4993614493632659,
+              0.17363534267709535,
+              0.8488161819046723,
+              0.14509320015178975
+            ],
+            [
+              -0.5231127365093577,
+              -0.7205517767031444,
+              0.4551463522776307,
+              1.1509231085813412
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 375,
+          "timestamp_seconds": 12.590222222222222,
+          "T_camera_carton_inferred": [
+            [
+              0.6929024831444653,
+              -0.6732471149452847,
+              -0.25811716539216284,
+              0.1769091521710822
+            ],
+            [
+              0.4885385995659093,
+              0.17507977148933296,
+              0.8547965315497154,
+              0.14564900451471083
+            ],
+            [
+              -0.5302982043967475,
+              -0.7183908377986833,
+              0.4502204111104824,
+              1.1553488728955592
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 376,
+          "timestamp_seconds": 12.623544444444445,
+          "T_camera_carton_inferred": [
+            [
+              0.6947115368744208,
+              -0.6751756696574228,
+              -0.24801954688336736,
+              0.17755458651330885
+            ],
+            [
+              0.4785471697003239,
+              0.17642354202374608,
+              0.8601554163008013,
+              0.14618167851617736
+            ],
+            [
+              -0.5369995222580646,
+              -0.7162489434005791,
+              0.44566687578522624,
+              1.1595756706512852
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 377,
+          "timestamp_seconds": 12.656877777777778,
+          "T_camera_carton_inferred": [
+            [
+              0.6961474623003148,
+              -0.6770914195865543,
+              -0.238591534332417,
+              0.1781686729295218
+            ],
+            [
+              0.46936912965020045,
+              0.17780258857543552,
+              0.8649155216709247,
+              0.14668619357775486
+            ],
+            [
+              -0.5432046859741229,
+              -0.7140962463268794,
+              0.44158263113217605,
+              1.1635770920575523
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 378,
+          "timestamp_seconds": 12.6902,
+          "T_camera_carton_inferred": [
+            [
+              0.6973435339335108,
+              -0.678812251680392,
+              -0.2300563466842826,
+              0.1787447103279223
+            ],
+            [
+              0.4611265809544057,
+              0.17918382339699748,
+              0.8690543330368555,
+              0.1471407408242138
+            ],
+            [
+              -0.5487023528457141,
+              -0.7121145163535356,
+              0.4379710533587209,
+              1.1673226937243952
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 379,
+          "timestamp_seconds": 12.723522222222222,
+          "T_camera_carton_inferred": [
+            [
+              0.698175979681901,
+              -0.6803046385138387,
+              -0.22301547079019657,
+              0.17929330999790738
+            ],
+            [
+              0.45378996800335186,
+              0.1795837642775438,
+              0.8728254903171793,
+              0.14758680418957149
+            ],
+            [
+              -0.5537372719392607,
+              -0.710587975147668,
+              0.43409649070316453,
+              1.1708335582318383
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 380,
+          "timestamp_seconds": 12.756855555555557,
+          "T_camera_carton_inferred": [
+            [
+              0.6991199911932706,
+              -0.6814052866372051,
+              -0.21660580153077708,
+              0.17977444630330058
+            ],
+            [
+              0.4472318947747115,
+              0.18038227919763347,
+              0.8760398767451681,
+              0.14798664698044484
+            ],
+            [
+              -0.557866355151611,
+              -0.7093300139528401,
+              0.4308550348963341,
+              1.1740279201133401
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 381,
+          "timestamp_seconds": 12.79018888888889,
+          "T_camera_carton_inferred": [
+            [
+              0.6997069203820047,
+              -0.6826873316075528,
+              -0.21059020117776103,
+              0.18020629232131347
+            ],
+            [
+              0.44142937249875763,
+              0.18135566632717895,
+              0.878777691675419,
+              0.1483464094494303
+            ],
+            [
+              -0.5617386711495692,
+              -0.7078475327029004,
+              0.42825405518399023,
+              1.176901398949229
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 382,
+          "timestamp_seconds": 12.823511111111111,
+          "T_camera_carton_inferred": [
+            [
+              0.7000114634282575,
+              -0.6839547039164202,
+              -0.20540183557999542,
+              0.18060599695694513
+            ],
+            [
+              0.43653262317529007,
+              0.18218875101423193,
+              0.8810485389055331,
+              0.14866401454590644
+            ],
+            [
+              -0.5651753886827786,
+              -0.7064086791613452,
+              0.42610275525135266,
+              1.1794321577522053
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 383,
+          "timestamp_seconds": 12.856844444444445,
+          "T_camera_carton_inferred": [
+            [
+              0.700197022811633,
+              -0.6851215519243627,
+              -0.20082974962509556,
+              0.18092940477907304
+            ],
+            [
+              0.43237896940692394,
+              0.18308592237755883,
+              0.8829088128690105,
+              0.1489345297431305
+            ],
+            [
+              -0.5681307561295483,
+              -0.7050446823541835,
+              0.42442836830701686,
+              1.1815990873022815
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 384,
+          "timestamp_seconds": 12.890166666666667,
+          "T_camera_carton_inferred": [
+            [
+              0.7004236383003878,
+              -0.685795407424875,
+              -0.1977154168622095,
+              0.1811966306451241
+            ],
+            [
+              0.4292856699880704,
+              0.18348832727945405,
+              0.8843335611041129,
+              0.14913791933817133
+            ],
+            [
+              -0.5701934237194788,
+              -0.7042845255343452,
+              0.42292170272985663,
+              1.1833815326605994
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 385,
+          "timestamp_seconds": 12.9235,
+          "T_camera_carton_inferred": [
+            [
+              0.6999577392280195,
+              -0.6871700464015832,
+              -0.1945674449214109,
+              0.18142974882971102
+            ],
+            [
+              0.4269013882478068,
+              0.18416600365024724,
+              0.885346309537456,
+              0.14929984396263446
+            ],
+            [
+              -0.572550755834708,
+              -0.7027661136024869,
+              0.4222622663288318,
+              1.1847522203029746
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        },
+        {
+          "frame": 386,
+          "timestamp_seconds": 12.956822222222224,
+          "T_camera_carton_inferred": [
+            [
+              0.7020974465778594,
+              -0.6850167706515515,
+              -0.1944510206580805,
+              0.18142168552150578
+            ],
+            [
+              0.4253103242433445,
+              0.18439430823025627,
+              0.8860642568032558,
+              0.1493989858375357
+            ],
+            [
+              -0.5711132143462193,
+              -0.7048054788510124,
+              0.4208074778098938,
+              1.1856594237851283
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "visible_corner_count": 2,
+          "evidence": "image_constrained_inference",
+          "solver_usable": true,
+          "metric_valid": false,
+          "ready_for_robot_execution": false
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Same recording and correlated tracking; not independent 3D ground truth.",
+    "Previously exposed audit windows are reused comparative checks, not a fresh test set.",
+    "Outside raw poses and camera stay fixed; anchor and calibration uncertainty remain.",
+    "Smoothness is a prior, not evidence of the actual hidden motion.",
+    "No observed endpoint is changed; the final support discrepancy remains.",
+    "No floor, desired goal, grasp or success constraint is included.",
+    "Sensitivity spreads are not calibrated confidence intervals."
+  ],
+  "selected_weight_s3": 0.001,
+  "development_ranking": [
+    {
+      "weight_s3": 0.001,
+      "eligible": true,
+      "mean_development_gap_rms_px": 6.166543463487712
+    },
+    {
+      "weight_s3": 0.1,
+      "eligible": true,
+      "mean_development_gap_rms_px": 6.261880984062123
+    },
+    {
+      "weight_s3": 10.0,
+      "eligible": true,
+      "mean_development_gap_rms_px": 6.518191730576493
+    }
+  ],
+  "selection_at_grid_boundary": true,
+  "solver_summary": {
+    "fits": 49,
+    "unusable_fits": 0
+  },
+  "snapshot_sha256": {
+    "inputs.json": "9df7a2bf62fc35c5e655b7d87e176a022ca4089c5ade67bb679aac7223fab1c7",
+    "observations.json": "ed1d7cc2f55edd2bbc0753eb539848e67d938050c01567c151a3803c97027c6c",
+    "trajectory.json": "42819d85eb028bcb3c964df0aacb66cc7dcb4b2a5f59932ca12de96be3e52c6c",
+    "stage2\\extract.py": "ff9166e9619a9e0fd0e4274177ba7265465b8cdb95476d5935333611bb09e066",
+    "stage3\\data.py": "354be0da849c6a7c77febb4b8a7faf6ebe3d66526f72dcccb9f6626aa00f641e",
+    "stage4\\gap_study.py": "8bb8e8a1005dff4878bb846d54f96b400365364b39e601932b64c3691093e9ee",
+    "stage4\\pose.py": "f4a8fe2dcd6d09d711433376d5048a557309bc50142afa036c475edd8728d01a",
+    "stage4\\temporal_pose.py": "91e95fbc2505108147161f4e668bc5644af912d9fa5a3553db9e341cad6ca416",
+    "stage4\\temporal_study.py": "d98e48dd3b7026e6aad4afc6a78eacc8d9981bd2a558290d9ed1178b5795f513",
+    "stage6\\demo_transfer.py": "e89c758cf4533ea3d4cea33ffa635eb829253d03bf9172b9fcae284b0e5c37f3",
+    "tests\\test_temporal_pose.py": "c9a3f5eba2c83bf016b9067cb380b43e310b5253252061af6f8966f7647b6b5c"
+  }
+}

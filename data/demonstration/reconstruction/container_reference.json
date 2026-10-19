@@ -1,0 +1,146 @@
+{
+  "valid": true,
+  "reason": "provisional_pose",
+  "rms_px": 5.483839265230292,
+  "max_px": 6.759094374250461,
+  "all_point_errors_px": [
+    6.759094374250461,
+    5.013727803089345,
+    4.105470585075521,
+    5.710714524392752
+  ],
+  "inliers": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "geometry_rank": 2,
+  "candidate_count": 2,
+  "ambiguous": false,
+  "T_camera_container": {
+    "matrix": [
+      [
+        -0.5493739021926237,
+        0.7935199589483832,
+        0.2617525364541965,
+        0.16949940328733293
+      ],
+      [
+        0.17135953507939633,
+        0.4135960622192736,
+        -0.8941891338268899,
+        0.17194272784352624
+      ],
+      [
+        -0.8178167431197668,
+        -0.4463903807960768,
+        -0.36319609387452234,
+        1.3094164819679406
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "translation_m": [
+      0.16949940328733293,
+      0.17194272784352624,
+      1.3094164819679406
+    ],
+    "quaternion_xyzw": [
+      0.31631713890596597,
+      0.7625886929214234,
+      -0.4394831470314952,
+      0.3539159738384691
+    ]
+  },
+  "metric_reference_accepted": false,
+  "hypothesis": {
+    "schema_version": 1,
+    "video_sha256": "f5a53343283cdf23cd99d8aefd342d9796101f1c9d87da7fb2032b7951f0416a",
+    "frame": 0,
+    "source_seconds": 0.0,
+    "status": "approximate_geometry_hypothesis_not_metric_reference",
+    "image_size": [
+      3840,
+      2160
+    ],
+    "inside_dimensions_m": [
+      0.207,
+      0.205,
+      0.052
+    ],
+    "wall_floor_thickness_m": 0.0015,
+    "axis_convention": "Origin on interior floor under back hinge corner. X toward left rim (207 mm), Y toward right rim (205 mm), Z upward. X/Y assignment is an explicit near-square-container convention, not a verified edge identity.",
+    "policy": "Approximate frame-0 rim junctions inspected in the native crop. We hypothesise a rectangular level opening at the measured interior height; folded walls, thickness, perspective and uncertain junctions violate exact geometry. This does not promote Stage 3 R0-R3 into measured 3D landmarks. No independent floor/corner checks are available; never use this frame as accepted robot/world calibration.",
+    "support_checks": [
+      {
+        "name": "initial_floor_rest",
+        "start_frame": 0,
+        "end_frame": 30,
+        "expected_lowest_z_m": -0.0015,
+        "evidence": "Carton visibly rests on the external floor before grasp; support is visually inferred, not measured."
+      },
+      {
+        "name": "final_container_rest",
+        "start_frame": 418,
+        "end_frame": 450,
+        "expected_lowest_z_m": 0.0,
+        "evidence": "Released carton appears supported inside container; actual bottom contact is hidden by the wall."
+      }
+    ],
+    "points": [
+      {
+        "id": "back",
+        "xyz_m": [
+          0,
+          0,
+          0.052
+        ],
+        "uv_px": [
+          2502,
+          1283
+        ]
+      },
+      {
+        "id": "left",
+        "xyz_m": [
+          0.207,
+          0,
+          0.052
+        ],
+        "uv_px": [
+          2259,
+          1421
+        ]
+      },
+      {
+        "id": "front",
+        "xyz_m": [
+          0.207,
+          0.205,
+          0.052
+        ],
+        "uv_px": [
+          2741,
+          1712
+        ]
+      },
+      {
+        "id": "right",
+        "xyz_m": [
+          0,
+          0.205,
+          0.052
+        ],
+        "uv_px": [
+          2914,
+          1517
+        ]
+      }
+    ]
+  }
+}

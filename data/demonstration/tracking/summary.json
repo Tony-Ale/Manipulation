@@ -1,0 +1,257 @@
+{
+  "frame_count": 451,
+  "backend": "lucas_kanade",
+  "valid_fraction": {
+    "A": 0.9046563192904656,
+    "B": 0.3924611973392461,
+    "C": 0.3858093126385809,
+    "D": 0.9046563192904656,
+    "E": 0.5809312638580931,
+    "F": 0.5764966740576497,
+    "R0": 0.5787139689578714,
+    "R1": 0.6385809312638581,
+    "R2": 0.3858093126385809,
+    "R3": 0.3858093126385809
+  },
+  "frames_with_four_carton_points": 324,
+  "frames_with_noncoplanar_carton_points": 260,
+  "checks": {
+    "observations": [
+      {
+        "frame": 177,
+        "point": "A",
+        "uv_px": [
+          2228,
+          1646
+        ],
+        "source_seconds": 5.991277777777778,
+        "error_px": 1.586945053336978,
+        "usable": true
+      },
+      {
+        "frame": 177,
+        "point": "D",
+        "uv_px": [
+          2078,
+          1751
+        ],
+        "source_seconds": 5.991277777777778,
+        "error_px": 2.562539999499947,
+        "usable": true
+      },
+      {
+        "frame": 177,
+        "point": "E",
+        "uv_px": [
+          2041,
+          1866
+        ],
+        "source_seconds": 5.991277777777778,
+        "error_px": 3.7128570548812423,
+        "usable": true
+      },
+      {
+        "frame": 177,
+        "point": "F",
+        "uv_px": [
+          2383,
+          2106
+        ],
+        "source_seconds": 5.991277777777778,
+        "error_px": 5.190724110179833,
+        "usable": true
+      },
+      {
+        "frame": 297,
+        "point": "A",
+        "uv_px": [
+          2529,
+          1319
+        ],
+        "source_seconds": 9.990633333333333,
+        "error_px": 1.9762816247972983,
+        "usable": true
+      },
+      {
+        "frame": 297,
+        "point": "D",
+        "uv_px": [
+          2411,
+          1386
+        ],
+        "source_seconds": 9.990633333333333,
+        "error_px": 4.350106798200691,
+        "usable": true
+      },
+      {
+        "frame": 267,
+        "point": "A",
+        "uv_px": [
+          2620,
+          1132
+        ],
+        "source_seconds": 8.99078888888889,
+        "error_px": 3.8633972874782874,
+        "usable": true
+      },
+      {
+        "frame": 267,
+        "point": "D",
+        "uv_px": [
+          2490,
+          1187
+        ],
+        "source_seconds": 8.99078888888889,
+        "error_px": 6.51624835166202,
+        "usable": true
+      },
+      {
+        "frame": 267,
+        "point": "E",
+        "uv_px": [
+          2446,
+          1280
+        ],
+        "source_seconds": 8.99078888888889,
+        "error_px": 3.133589405800341,
+        "usable": true
+      },
+      {
+        "frame": 267,
+        "point": "F",
+        "uv_px": [
+          2732,
+          1483
+        ],
+        "source_seconds": 8.99078888888889,
+        "error_px": 4.034386052615469,
+        "usable": true
+      },
+      {
+        "frame": 30,
+        "point": "A",
+        "uv_px": [
+          2228,
+          1645
+        ],
+        "source_seconds": 1.0920555555555556,
+        "error_px": 1.0934829298092263,
+        "usable": true
+      },
+      {
+        "frame": 30,
+        "point": "B",
+        "uv_px": [
+          2546,
+          1869
+        ],
+        "source_seconds": 1.0920555555555556,
+        "error_px": 4.600299745424079,
+        "usable": true
+      },
+      {
+        "frame": 30,
+        "point": "C",
+        "uv_px": [
+          2427,
+          1992
+        ],
+        "source_seconds": 1.0920555555555556,
+        "error_px": 2.199013387307528,
+        "usable": true
+      },
+      {
+        "frame": 30,
+        "point": "D",
+        "uv_px": [
+          2080,
+          1748
+        ],
+        "source_seconds": 1.0920555555555556,
+        "error_px": 1.8314217833581155,
+        "usable": true
+      },
+      {
+        "frame": 30,
+        "point": "E",
+        "uv_px": [
+          2040,
+          1863
+        ],
+        "source_seconds": 1.0920555555555556,
+        "error_px": 1.1614339282332569,
+        "usable": true
+      },
+      {
+        "frame": 30,
+        "point": "F",
+        "uv_px": [
+          2389,
+          2103
+        ],
+        "source_seconds": 1.0920555555555556,
+        "error_px": 2.5470352074608567,
+        "usable": true
+      },
+      {
+        "frame": 418,
+        "point": "A",
+        "uv_px": [
+          2511,
+          1368
+        ],
+        "source_seconds": 14.023322222222223,
+        "error_px": 1.0052572749005981,
+        "usable": true
+      },
+      {
+        "frame": 418,
+        "point": "B",
+        "uv_px": [
+          2785,
+          1532
+        ],
+        "source_seconds": 14.023322222222223,
+        "error_px": 3.0137293328042483,
+        "usable": true
+      },
+      {
+        "frame": 418,
+        "point": "C",
+        "uv_px": [
+          2690,
+          1608
+        ],
+        "source_seconds": 14.023322222222223,
+        "error_px": 3.084246216051084,
+        "usable": true
+      },
+      {
+        "frame": 418,
+        "point": "D",
+        "uv_px": [
+          2399,
+          1431
+        ],
+        "source_seconds": 14.023322222222223,
+        "error_px": 1.1433803330846024,
+        "usable": true
+      }
+    ],
+    "total": 20,
+    "usable": 20,
+    "rms_px": 3.281947427439317,
+    "max_px": 6.51624835166202,
+    "scope": "Approximate manual development checks, not independent physical ground truth."
+  },
+  "metric_reconstruction_accepted": false,
+  "review_video": {
+    "encoded_frames": 451,
+    "fps": 29.82144684824123,
+    "encoded_size": [
+      960,
+      812
+    ],
+    "timing": "CFR review only; source timestamps in observations.json are authoritative."
+  }
+}

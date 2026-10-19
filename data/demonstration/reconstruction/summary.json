@@ -1,0 +1,63 @@
+{
+  "frames": 451,
+  "diagnostic_valid_frames": 324,
+  "rejection_reasons": {
+    "insufficient_points": 127
+  },
+  "segments": 4,
+  "camera_variants": 23,
+  "median_fit_rms_px": 3.6177238026788805,
+  "reserved_checks": 20,
+  "usable_reserved_checks": 20,
+  "reserved_projection_rms_px": 4.68455330506853,
+  "reserved_projection_max_px": 9.602857635221184,
+  "maximum_camera_centre_sensitivity_m": 0.0833572022149783,
+  "metric_calibration_accepted": false,
+  "metric_trajectory_accepted": false,
+  "container_reference_accepted": false,
+  "ready_for_robot_execution": false,
+  "gates": {
+    "inlier_px": 10.0,
+    "rms_px": 10.0,
+    "max_px": 20.0,
+    "ambiguity_margin_px": 1.0,
+    "ambiguity_angle_deg": 10.0,
+    "ambiguity_translation_m": 0.02,
+    "max_speed_m_s": 2.0,
+    "max_angular_speed_deg_s": 720.0,
+    "smoothing_window": 5
+  },
+  "support_checks": [
+    {
+      "name": "initial_floor_rest",
+      "start_frame": 0,
+      "end_frame": 30,
+      "expected_lowest_z_m": -0.0015,
+      "evidence": "Carton visibly rests on the external floor before grasp; support is visually inferred, not measured.",
+      "usable_frames": 31,
+      "median_lowest_corner_z_m": 0.01644387739963485,
+      "median_offset_from_inferred_support_m": 0.01794387739963485,
+      "interpretation": "Diagnostic consistency only: neither the reference plane nor hidden contact is ground truth. No support constraint was used to fit poses."
+    },
+    {
+      "name": "final_container_rest",
+      "start_frame": 418,
+      "end_frame": 450,
+      "expected_lowest_z_m": 0.0,
+      "evidence": "Released carton appears supported inside container; actual bottom contact is hidden by the wall.",
+      "usable_frames": 33,
+      "median_lowest_corner_z_m": 0.023398745531425763,
+      "median_offset_from_inferred_support_m": 0.023398745531425763,
+      "interpretation": "Diagnostic consistency only: neither the reference plane nor hidden contact is ground truth. No support constraint was used to fit poses."
+    }
+  ],
+  "visualization": {
+    "decoded_frames": 451,
+    "size": [
+      1460,
+      812
+    ],
+    "fps": 29.82144684824123,
+    "timing": "CFR review movie; JSON source timestamps remain authoritative."
+  }
+}

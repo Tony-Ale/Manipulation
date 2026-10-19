@@ -1,0 +1,5 @@
+[
+  {"name": "right_40_full", "acquisition_only": true, "settings": {"grasp_x_offset_m": 0.04, "grip_fraction": 1.0}},
+  {"name": "right_40_80", "acquisition_only": true, "settings": {"grasp_x_offset_m": 0.04, "grip_fraction": 0.8}},
+  {"name": "right_60_80", "acquisition_only": true, "settings": {"grasp_x_offset_m": 0.06, "grip_fraction": 0.8}}
+]

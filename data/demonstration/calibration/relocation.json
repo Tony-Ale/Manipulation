@@ -1,0 +1,119 @@
+{
+  "change": "Relocated existing calibration images and camera files; updated image paths and dependent provenance hashes only. No fitting or annotation-coordinate changes.",
+  "numeric_fingerprint": "SHA256 of compact JSON [path, value] entries for every non-string scalar, walking sorted object keys and array indices; unchanged before and after relocation.",
+  "immutable_evidence": "The frozen demonstration's five JSON files and reconstruction snapshots retain their original bytes and original provenance.",
+  "files": [
+    {
+      "path": "data/stage2/audited_annotations.json",
+      "previous_path": "data/stage2/audited_annotations.json",
+      "previous_sha256": "078c515a795207456b54c86d3ff9c3f58867b256000605a622d03a6608a7355b",
+      "sha256": "cd3b9b3ef7a6ec2b96b4fce4879b5903a821c55299a5bf63ecc4a3a984865de3",
+      "numeric_sha256": "2715803bfbaf0b779ffb91a7e51fe5f32b30fb4f0ab96190491d4a9ed212ed1f"
+    },
+    {
+      "path": "data/stage2/calibration_annotations.json",
+      "previous_path": "data/stage2/calibration_annotations.json",
+      "previous_sha256": "f2f70a567326a3320f277e5df4ae0a4708576d8b0537f9d7c13d60bd8cba34a7",
+      "sha256": "942d7366e032a229640b10d6a45e328a2d2ec292687d51600f0b774417789102",
+      "numeric_sha256": "57954b4223f4fb499c334de7c8c9cff26353df5f669cfbc8da78990d3ed6ade8"
+    },
+    {
+      "path": "data/stage2/capture2_annotations.json",
+      "previous_path": "data/stage2/capture2_annotations.json",
+      "previous_sha256": "77f0c8e87e24419bbbbccaf2de0b50c22ee411909d5f8c00de76b0851144a75b",
+      "sha256": "21101caf81a8eaa9f941c2cd518b04b4f3e76c9b5f66cc9178f8a0c16460ec5b",
+      "numeric_sha256": "1666e5494ad6e04b94463a82bf844d4647cdb51a9e91a9d763382f009274be49"
+    },
+    {
+      "path": "data/stage2/capture2_refined.json",
+      "previous_path": "data/stage2/capture2_refined.json",
+      "previous_sha256": "8d0ce0388393e2828f6ba49268d141b5b6ddc2a643b861a6509a72588525d52d",
+      "sha256": "3d398f5bfd5d513bf930566d511ded6c50abed768553b2324abf8777c502680d",
+      "numeric_sha256": "f077486928831c528c4b9c8098751b510a39348c9f3ce60fc4682643267e1732"
+    },
+    {
+      "path": "data/stage2/combined_annotations.json",
+      "previous_path": "data/stage2/combined_annotations.json",
+      "previous_sha256": "363b56b05273dedc79145d9feef573f1121070748a427c2c0253b8e0fad1c5b7",
+      "sha256": "7376c602b6861648d1dafe87d5d6bf5b319eb4b8fbd84825bef0ccfa5019a3b3",
+      "numeric_sha256": "39c843be36cb05544d35966844bcd7c6be91d8537dadd3abf9e461782c33186b"
+    },
+    {
+      "path": "data/stage2/combined_refined.json",
+      "previous_path": "data/stage2/combined_refined.json",
+      "previous_sha256": "9196596af3bfe19fd5317036605b0025ed38303713c031e09c091c464dd999a1",
+      "sha256": "cb6efe4b38376a8a94e68e4304efde33f56cd563c7182bb8e2610a57fc645c61",
+      "numeric_sha256": "253120b8349592f5c31c70dc90b1068cac5b64c96c681ff17bfc14ecf076a323"
+    },
+    {
+      "path": "data/stage2/common_benchmark.json",
+      "previous_path": "data/stage2/common_benchmark.json",
+      "previous_sha256": "9e5dcc0849ba97f91c5362732a2a7fcb8cdb944e20f592c0f58daa973da497c6",
+      "sha256": "cbc78dce16c1ae9459fe372c7dd824ae9e054c00c60e363dffe3c88d251d39ed",
+      "numeric_sha256": "33aa31f4772156f5c0b1222f25aec90d484bf740fb6ed2655fbf3bd8f40f9ea1"
+    },
+    {
+      "path": "data/stage2/multiface_annotations.json",
+      "previous_path": "data/stage2/multiface_annotations.json",
+      "previous_sha256": "4aae078737b98e1f7220a0a46babc01a23bf2f8d35983ffc4db2255d6b3775d6",
+      "sha256": "592786b6808d4f17cee94702b169d39b43e52ff643ac81ba57926e8118cb73e0",
+      "numeric_sha256": "a0d4d0ce23937be5c1ff907efae7c87304da3bc1332b2309d0a3b20cc37ea7e7"
+    },
+    {
+      "path": "data/stage2/pilot_calibration_checks.json",
+      "previous_path": "data/stage2/pilot_calibration_checks.json",
+      "previous_sha256": "4766e985ab935c4238d71f36d8e8f5efe36f73ebefa8c94fd9d6c6ff2f59f774",
+      "sha256": "05b6b88cf060b894c8dd0141295bfe5bde6a0a5e51eec45a6d92148fa280b1b4",
+      "numeric_sha256": "f1723ef9e9181f0a9d74f96d67c1cded93a885963ccd4123e97808a0a07a2db7"
+    },
+    {
+      "path": "data/stage2/refinement_audit.json",
+      "previous_path": "data/stage2/refinement_audit.json",
+      "previous_sha256": "188bbf4bc354295fd84874c8755eda565dbfe1d0ba854d13f5190e9053f8967e",
+      "sha256": "6cef4f39d6e2660eafc0656a7cb99bc28a94ad2084224b43f49e371d601815e9",
+      "numeric_sha256": "e38cae72da828dfdf2ab34b4a4e35e8b524ca4449b9139b180d4c8b068ced2b8"
+    },
+    {
+      "path": "data/stage2/vision_manifest.json",
+      "previous_path": "data/stage2/vision_manifest.json",
+      "previous_sha256": "25735818a9666f3285999b47a6fba1778637cdfc9d70d74b239aee10d921449a",
+      "sha256": "4e02c5bfcf6b6fadf1cd7d864cf1d5aac0a256aac92f0a338fb0c89633c37460",
+      "numeric_sha256": "69e79f4ccb115c9f44656409b06832545fe4fa41b86f5b0db440d3b87dcadb9c"
+    },
+    {
+      "path": "data/demonstration/calibration/camera.json",
+      "previous_path": "outputs/stage2/controlled_refinement/free_checked/camera.json",
+      "previous_sha256": "9f0898f15b862173c1b41aa021c245edf7145c2e412a38022fe70a58c4e139a7",
+      "sha256": "1ee3f26b8812b05db5a485e9c15c8b1f4002d6135915a46040fcab18a51d5401",
+      "numeric_sha256": "a1081c507bbba0777777f91f69e6eb3f9f74faddf05bd8383839736d4f7ebd80"
+    },
+    {
+      "path": "data/demonstration/calibration/comparison/square.json",
+      "previous_path": "outputs/stage2/controlled_refinement/square_checked/camera.json",
+      "previous_sha256": "b58bdab9c450572e6ca14c52284531942b090706a92cdc993c42682dbd5cf69d",
+      "sha256": "b7edbdf4d2ce1d4306eff87fe801c50e26f5cc78b1148c05af7d6c96a1a59789",
+      "numeric_sha256": "37dafba5b709b85791184fc6220e094693abc6022891f128a498bbf7bfccf5eb"
+    },
+    {
+      "path": "data/demonstration/calibration/comparison/earlier_multiface.json",
+      "previous_path": "outputs/stage2/multiface/camera.json",
+      "previous_sha256": "9ebae20cf95663b7edf82a4b4669ff5e5999ed352f5c5c97d63a2b642d1c77df",
+      "sha256": "add89c0bba7f8a53f426bfb68cd5c927aaa8e1d27ff3d4798221993aa44d0579",
+      "numeric_sha256": "087acb72241b3c7cedabc75246325ae4f4d6d0afcccd9a779d718f55971a42bf"
+    },
+    {
+      "path": "data/demonstration/calibration/comparison/combined_manual.json",
+      "previous_path": "outputs/stage2/combined_calibration/camera.json",
+      "previous_sha256": "253a7a8420f2e7007cd3dcc5b91031b4cf39d1b979cb18b2a26683f2b9131ed9",
+      "sha256": "2c734507d420b147eb61cae32f68530800315022da57bad2c335a15eb8554568",
+      "numeric_sha256": "42ae0a4295417a6d7ed922d26521bb3794544f649caff17c249a6e404097deaf"
+    },
+    {
+      "path": "data/demonstration/calibration/comparison/previous_refined.json",
+      "previous_path": "outputs/stage2/capture2_final/camera.json",
+      "previous_sha256": "bac1734a0f4d1ccec80b1a2babe71c7c44af4da7d0f873ecdc6b1b1e48a6d243",
+      "sha256": "7bdf9df6b95ee9e5910e6ee97b8f7d8a2c8ea5d32819cbdc8d7c06c1fe279672",
+      "numeric_sha256": "7ef50ce08c05c9a1920eb340e47334a2aa6b97c7ead281e622666a3056b37171"
+    }
+  ]
+}

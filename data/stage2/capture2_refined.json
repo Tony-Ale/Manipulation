@@ -1,0 +1,2161 @@
+{
+  "schema_version": 2,
+  "image_size": [
+    3840,
+    2160
+  ],
+  "source_video": "../../Humaniod project/calibration_2.mp4",
+  "source_sha256": "c0476548d22fd56db54aea0c58d59fab0e407468d8a9f60d0599f328170bef03",
+  "camera": {
+    "model": "Samsung Galaxy S21",
+    "lens": "W / 1x",
+    "mode": "Pro Video UHD 30",
+    "same_lens_zoom_manual_focus_for_pilot": "Confirmed by user",
+    "same_stabilisation_for_pilot": "Confirmed by user"
+  },
+  "carton_dimensions_m": [
+    0.128,
+    0.089,
+    0.04
+  ],
+  "policy": "New capture only for fitting. Views at 11, 47, 62 seconds reserved before numerical fitting; designated corners never enter camera or pose fits. Settings match pilot by user confirmation. Original capture can be assessed separately as cross-recording evidence.",
+  "annotation_method": "Manual visible physical face-corner labels from documented previews, converted to original pixels. No camera projections used to place labels. Nearby image-edge refinement, at most 10 px movement; manual seeds retained. Edge evidence may be shared between labels; held-out errors are not statistically independent samples.",
+  "exclusions": [
+    "53 and 74 second end faces: bowed/loose closure flaps, not reliable rigid rectangles.",
+    "23 and 77 second views: image-edge clipping or inadequate margin.",
+    "Other unused views: redundant front-only poses or weaker visibility."
+  ],
+  "views": [
+    {
+      "id": "capture2_01",
+      "split": "train",
+      "image": "../demonstration/calibration/images/capture2_frames/view_01.png",
+      "timestamp_seconds": 7.99771111111111,
+      "axis_dimensions_m": [
+        0.128,
+        0.04,
+        0.089
+      ],
+      "fit_points": [
+        {
+          "xyz_m": [
+            0,
+            0,
+            0
+          ],
+          "uv_px": [
+            1300.996143537609,
+            810.4164165368164
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0,
+            0
+          ],
+          "uv_px": [
+            2368.0,
+            1053.5
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0.04,
+            0
+          ],
+          "uv_px": [
+            2269.8837464238054,
+            1403.8297940471543
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0.04,
+            0
+          ],
+          "uv_px": [
+            1242.757144680652,
+            1187.674906656582
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0,
+            0.089
+          ],
+          "uv_px": [
+            1427.5,
+            713.0
+          ]
+        }
+      ],
+      "check_points": [],
+      "annotation_preview": {
+        "crop_xyxy": [
+          1150,
+          500,
+          2650,
+          1600
+        ],
+        "scale": 0.6666666666666666
+      },
+      "audit": "Visible face boundary/seam selected; protruding closure tabs excluded. Dimensions fixed.",
+      "manual_points": [
+        {
+          "xyz_m": [
+            0,
+            0,
+            0
+          ],
+          "uv_px": [
+            1297,
+            815
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0,
+            0
+          ],
+          "uv_px": [
+            2368,
+            1053.5
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0.04,
+            0
+          ],
+          "uv_px": [
+            2276.5,
+            1397
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0.04,
+            0
+          ],
+          "uv_px": [
+            1244.5,
+            1184
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0,
+            0.089
+          ],
+          "uv_px": [
+            1427.5,
+            713
+          ]
+        }
+      ],
+      "edge_refinement": [
+        {
+          "index": 0,
+          "accepted": true,
+          "shift_px": 6.0809868061971635,
+          "supporting_edges": 2
+        },
+        {
+          "index": 1,
+          "accepted": false,
+          "shift_px": 0.0,
+          "supporting_edges": 1
+        },
+        {
+          "index": 2,
+          "accepted": true,
+          "shift_px": 9.508990383371549,
+          "supporting_edges": 2
+        },
+        {
+          "index": 3,
+          "accepted": true,
+          "shift_px": 4.067245210061737,
+          "supporting_edges": 2
+        },
+        {
+          "index": 4,
+          "accepted": false,
+          "shift_px": 0.0,
+          "supporting_edges": 1
+        }
+      ]
+    },
+    {
+      "id": "capture2_02",
+      "split": "validation",
+      "image": "../demonstration/calibration/images/capture2_frames/view_02.png",
+      "timestamp_seconds": 11.030566666666667,
+      "axis_dimensions_m": [
+        0.128,
+        0.089,
+        0.04
+      ],
+      "fit_points": [
+        {
+          "xyz_m": [
+            0,
+            0,
+            0
+          ],
+          "uv_px": [
+            1210.292453777163,
+            712.6293436573372
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0,
+            0
+          ],
+          "uv_px": [
+            2311.5,
+            1005.8333333333334
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0.089,
+            0
+          ],
+          "uv_px": [
+            2139.1111111111113,
+            1668.0
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0.089,
+            0
+          ],
+          "uv_px": [
+            1195.0,
+            1374.7777777777778
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0,
+            0.04
+          ],
+          "uv_px": [
+            1373.8333333333333,
+            586.9444444444445
+          ]
+        }
+      ],
+      "check_points": [
+        {
+          "xyz_m": [
+            0.128,
+            0,
+            0.04
+          ],
+          "uv_px": [
+            2372.135131948815,
+            835.4880466282219
+          ]
+        }
+      ],
+      "annotation_preview": {
+        "crop_xyxy": [
+          1050,
+          450,
+          2600,
+          1900
+        ],
+        "scale": 0.6206896551724138
+      },
+      "audit": "Visible face boundary/seam selected; protruding closure tabs excluded. Dimensions fixed.",
+      "manual_points": [
+        {
+          "xyz_m": [
+            0,
+            0,
+            0
+          ],
+          "uv_px": [
+            1209.5,
+            719.0555555555555
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0,
+            0
+          ],
+          "uv_px": [
+            2311.5,
+            1005.8333333333334
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0.089,
+            0
+          ],
+          "uv_px": [
+            2139.1111111111113,
+            1668
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0.089,
+            0
+          ],
+          "uv_px": [
+            1195,
+            1374.7777777777778
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0,
+            0.04
+          ],
+          "uv_px": [
+            1373.8333333333333,
+            586.9444444444445
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0,
+            0.04
+          ],
+          "uv_px": [
+            2367.8888888888887,
+            835.0555555555555
+          ]
+        }
+      ],
+      "edge_refinement": [
+        {
+          "index": 0,
+          "accepted": true,
+          "shift_px": 6.474888597477362,
+          "supporting_edges": 2
+        },
+        {
+          "index": 1,
+          "accepted": false,
+          "shift_px": 0.0,
+          "supporting_edges": 2
+        },
+        {
+          "index": 2,
+          "accepted": false,
+          "shift_px": 0.0,
+          "supporting_edges": 2
+        },
+        {
+          "index": 3,
+          "accepted": false,
+          "shift_px": 0.0,
+          "supporting_edges": 2
+        },
+        {
+          "index": 4,
+          "accepted": false,
+          "shift_px": 0.0,
+          "supporting_edges": 2
+        },
+        {
+          "index": 5,
+          "accepted": true,
+          "shift_px": 4.268211411341704,
+          "supporting_edges": 2
+        }
+      ]
+    },
+    {
+      "id": "capture2_03",
+      "split": "train",
+      "image": "../demonstration/calibration/images/capture2_frames/view_03.png",
+      "timestamp_seconds": 13.996766666666668,
+      "axis_dimensions_m": [
+        0.128,
+        0.089,
+        0.04
+      ],
+      "fit_points": [
+        {
+          "xyz_m": [
+            0,
+            0,
+            0
+          ],
+          "uv_px": [
+            1425.4120021140518,
+            698.1492321161652
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0,
+            0
+          ],
+          "uv_px": [
+            2448.0891260307208,
+            675.265990990776
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0.089,
+            0
+          ],
+          "uv_px": [
+            2348.1059585284033,
+            1374.310145492274
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0.089,
+            0
+          ],
+          "uv_px": [
+            1175.3295224847259,
+            1313.1966153855863
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0.089,
+            0.04
+          ],
+          "uv_px": [
+            1334.088978265065,
+            1514.5787915752858
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0.089,
+            0.04
+          ],
+          "uv_px": [
+            2395.779402498316,
+            1581.9803876773867
+          ]
+        }
+      ],
+      "check_points": [],
+      "annotation_preview": {
+        "crop_xyxy": [
+          1050,
+          550,
+          2700,
+          1900
+        ],
+        "scale": 0.6060606060606061
+      },
+      "audit": "Visible face boundary/seam selected; protruding closure tabs excluded. Dimensions fixed.",
+      "manual_points": [
+        {
+          "xyz_m": [
+            0,
+            0,
+            0
+          ],
+          "uv_px": [
+            1426.2,
+            700.15
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0,
+            0
+          ],
+          "uv_px": [
+            2442.6,
+            680.35
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0.089,
+            0
+          ],
+          "uv_px": [
+            2341.95,
+            1376.65
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0.089,
+            0
+          ],
+          "uv_px": [
+            1183.65,
+            1317.25
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0.089,
+            0.04
+          ],
+          "uv_px": [
+            1332.15,
+            1523.5
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0.089,
+            0.04
+          ],
+          "uv_px": [
+            2398.05,
+            1586.2
+          ]
+        }
+      ],
+      "edge_refinement": [
+        {
+          "index": 0,
+          "accepted": true,
+          "shift_px": 2.1503517836027704,
+          "supporting_edges": 2
+        },
+        {
+          "index": 1,
+          "accepted": true,
+          "shift_px": 7.4818214484848715,
+          "supporting_edges": 2
+        },
+        {
+          "index": 2,
+          "accepted": true,
+          "shift_px": 6.585646856668706,
+          "supporting_edges": 2
+        },
+        {
+          "index": 3,
+          "accepted": true,
+          "shift_px": 9.255283513461363,
+          "supporting_edges": 2
+        },
+        {
+          "index": 4,
+          "accepted": true,
+          "shift_px": 9.129490482474143,
+          "supporting_edges": 2
+        },
+        {
+          "index": 5,
+          "accepted": true,
+          "shift_px": 4.791736759026433,
+          "supporting_edges": 2
+        }
+      ]
+    },
+    {
+      "id": "capture2_13",
+      "split": "train",
+      "image": "../demonstration/calibration/images/capture2_frames/view_13.png",
+      "timestamp_seconds": 43.99194444444445,
+      "axis_dimensions_m": [
+        0.128,
+        0.04,
+        0.089
+      ],
+      "fit_points": [
+        {
+          "xyz_m": [
+            0,
+            0,
+            0
+          ],
+          "uv_px": [
+            1651.3076489682696,
+            578.5986204426391
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0,
+            0
+          ],
+          "uv_px": [
+            2430.456815355951,
+            671.6240542965512
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0.04,
+            0
+          ],
+          "uv_px": [
+            2398.714420346475,
+            944.708878540482
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0.04,
+            0
+          ],
+          "uv_px": [
+            1629.5458086787153,
+            861.080094110186
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0.04,
+            0.089
+          ],
+          "uv_px": [
+            1646.631036968493,
+            915.0689637281608
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0.04,
+            0.089
+          ],
+          "uv_px": [
+            2295.601701795164,
+            990.9646134006686
+          ]
+        }
+      ],
+      "check_points": [],
+      "annotation_preview": {
+        "crop_xyxy": [
+          1500,
+          500,
+          2650,
+          1400
+        ],
+        "scale": 0.8695652173913043
+      },
+      "audit": "Visible face boundary/seam selected; protruding closure tabs excluded. Dimensions fixed.",
+      "manual_points": [
+        {
+          "xyz_m": [
+            0,
+            0,
+            0
+          ],
+          "uv_px": [
+            1655.25,
+            580.5
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0,
+            0
+          ],
+          "uv_px": [
+            2434.95,
+            672.5
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0.04,
+            0
+          ],
+          "uv_px": [
+            2403.9,
+            939.3
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0.04,
+            0
+          ],
+          "uv_px": [
+            1633.4,
+            856.5
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0.04,
+            0.089
+          ],
+          "uv_px": [
+            1647.2,
+            917.45
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0.04,
+            0.089
+          ],
+          "uv_px": [
+            2294.65,
+            986.45
+          ]
+        }
+      ],
+      "edge_refinement": [
+        {
+          "index": 0,
+          "accepted": true,
+          "shift_px": 4.376913967458735,
+          "supporting_edges": 2
+        },
+        {
+          "index": 1,
+          "accepted": true,
+          "shift_px": 4.577771195779068,
+          "supporting_edges": 2
+        },
+        {
+          "index": 2,
+          "accepted": true,
+          "shift_px": 7.493077032083758,
+          "supporting_edges": 3
+        },
+        {
+          "index": 3,
+          "accepted": true,
+          "shift_px": 5.985988038680636,
+          "supporting_edges": 3
+        },
+        {
+          "index": 4,
+          "accepted": true,
+          "shift_px": 2.448071212002566,
+          "supporting_edges": 2
+        },
+        {
+          "index": 5,
+          "accepted": true,
+          "shift_px": 4.613834681088375,
+          "supporting_edges": 2
+        }
+      ]
+    },
+    {
+      "id": "capture2_14",
+      "split": "validation",
+      "image": "../demonstration/calibration/images/capture2_frames/view_14.png",
+      "timestamp_seconds": 46.99145555555556,
+      "axis_dimensions_m": [
+        0.128,
+        0.04,
+        0.089
+      ],
+      "fit_points": [
+        {
+          "xyz_m": [
+            0,
+            0,
+            0
+          ],
+          "uv_px": [
+            1658.0,
+            644.4
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0,
+            0
+          ],
+          "uv_px": [
+            2445.2098238032754,
+            714.2465320083011
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0.04,
+            0
+          ],
+          "uv_px": [
+            2424.832440632226,
+            992.7793940064464
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0.04,
+            0
+          ],
+          "uv_px": [
+            1629.3732039160684,
+            910.5752278299253
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0.04,
+            0.089
+          ],
+          "uv_px": [
+            1655.9483727768234,
+            1023.0818003494811
+          ]
+        }
+      ],
+      "check_points": [
+        {
+          "xyz_m": [
+            0.128,
+            0.04,
+            0.089
+          ],
+          "uv_px": [
+            2322.2409404741747,
+            1093.2138192022612
+          ]
+        }
+      ],
+      "annotation_preview": {
+        "crop_xyxy": [
+          1400,
+          600,
+          2600,
+          1550
+        ],
+        "scale": 0.8333333333333334
+      },
+      "audit": "Visible face boundary/seam selected; protruding closure tabs excluded. Dimensions fixed.",
+      "manual_points": [
+        {
+          "xyz_m": [
+            0,
+            0,
+            0
+          ],
+          "uv_px": [
+            1658,
+            644.4
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0,
+            0
+          ],
+          "uv_px": [
+            2446.3999999999996,
+            715.2
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0.04,
+            0
+          ],
+          "uv_px": [
+            2428.3999999999996,
+            985.2
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0.04,
+            0
+          ],
+          "uv_px": [
+            1636.4,
+            904.8
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0.04,
+            0.089
+          ],
+          "uv_px": [
+            1656.8,
+            1028.4
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0.04,
+            0.089
+          ],
+          "uv_px": [
+            2321.6,
+            1092
+          ]
+        }
+      ],
+      "edge_refinement": [
+        {
+          "index": 0,
+          "accepted": false,
+          "shift_px": 0.0,
+          "supporting_edges": 2
+        },
+        {
+          "index": 1,
+          "accepted": true,
+          "shift_px": 1.5249985542430553,
+          "supporting_edges": 2
+        },
+        {
+          "index": 2,
+          "accepted": true,
+          "shift_px": 8.377033684279045,
+          "supporting_edges": 3
+        },
+        {
+          "index": 3,
+          "accepted": true,
+          "shift_px": 9.095554941437173,
+          "supporting_edges": 3
+        },
+        {
+          "index": 4,
+          "accepted": true,
+          "shift_px": 5.385955481624003,
+          "supporting_edges": 2
+        },
+        {
+          "index": 5,
+          "accepted": true,
+          "shift_px": 1.372647714169056,
+          "supporting_edges": 2
+        }
+      ]
+    },
+    {
+      "id": "capture2_22",
+      "split": "train",
+      "image": "../demonstration/calibration/images/capture2_frames/view_22.png",
+      "timestamp_seconds": 70.98761111111112,
+      "axis_dimensions_m": [
+        0.128,
+        0.04,
+        0.089
+      ],
+      "fit_points": [
+        {
+          "xyz_m": [
+            0,
+            0,
+            0
+          ],
+          "uv_px": [
+            1129.4623133615164,
+            1058.6338691751757
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0,
+            0
+          ],
+          "uv_px": [
+            2995.0379116118575,
+            1220.0475417731573
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0.04,
+            0
+          ],
+          "uv_px": [
+            2856.5,
+            1779.05
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0.04,
+            0
+          ],
+          "uv_px": [
+            1113.0659486734571,
+            1685.7558576867839
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0,
+            0.089
+          ],
+          "uv_px": [
+            1272.6,
+            782.65
+          ]
+        }
+      ],
+      "check_points": [],
+      "annotation_preview": {
+        "crop_xyxy": [
+          1000,
+          550,
+          3350,
+          2050
+        ],
+        "scale": 0.425531914893617
+      },
+      "audit": "Visible face boundary/seam selected; protruding closure tabs excluded. Dimensions fixed.",
+      "manual_points": [
+        {
+          "xyz_m": [
+            0,
+            0,
+            0
+          ],
+          "uv_px": [
+            1126.9,
+            1052.9
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0,
+            0
+          ],
+          "uv_px": [
+            2999.85,
+            1217.4
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0.04,
+            0
+          ],
+          "uv_px": [
+            2856.5,
+            1779.05
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0.04,
+            0
+          ],
+          "uv_px": [
+            1117.5,
+            1678
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0,
+            0.089
+          ],
+          "uv_px": [
+            1272.6,
+            782.65
+          ]
+        }
+      ],
+      "edge_refinement": [
+        {
+          "index": 0,
+          "accepted": true,
+          "shift_px": 6.280342783688996,
+          "supporting_edges": 3
+        },
+        {
+          "index": 1,
+          "accepted": true,
+          "shift_px": 5.492328476694351,
+          "supporting_edges": 2
+        },
+        {
+          "index": 2,
+          "accepted": false,
+          "shift_px": 0.0,
+          "supporting_edges": 2
+        },
+        {
+          "index": 3,
+          "accepted": true,
+          "shift_px": 8.933875957503629,
+          "supporting_edges": 2
+        },
+        {
+          "index": 4,
+          "accepted": false,
+          "shift_px": 0.0,
+          "supporting_edges": 1
+        }
+      ]
+    },
+    {
+      "id": "capture2_19",
+      "split": "validation",
+      "image": "../demonstration/calibration/images/capture2_frames/view_19.png",
+      "timestamp_seconds": 61.98905555555556,
+      "axis_dimensions_m": [
+        0.128,
+        0.04,
+        0.089
+      ],
+      "fit_points": [
+        {
+          "xyz_m": [
+            0,
+            0,
+            0
+          ],
+          "uv_px": [
+            1619.6205758447686,
+            689.0210407695308
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0,
+            0
+          ],
+          "uv_px": [
+            2189.2196991639753,
+            916.3799227584116
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0.04,
+            0
+          ],
+          "uv_px": [
+            1552.2763221964753,
+            894.0294738596541
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0,
+            0.089
+          ],
+          "uv_px": [
+            1666.6666666666665,
+            651.6666666666666
+          ]
+        }
+      ],
+      "check_points": [
+        {
+          "xyz_m": [
+            0.128,
+            0.04,
+            0
+          ],
+          "uv_px": [
+            2105.6228090369796,
+            1108.790815743771
+          ]
+        }
+      ],
+      "annotation_preview": {
+        "crop_xyxy": [
+          1300,
+          450,
+          2400,
+          1550
+        ],
+        "scale": 0.8181818181818182
+      },
+      "audit": "Visible face boundary/seam selected; protruding closure tabs excluded. Dimensions fixed.",
+      "manual_points": [
+        {
+          "xyz_m": [
+            0,
+            0,
+            0
+          ],
+          "uv_px": [
+            1619,
+            688.3333333333333
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0,
+            0
+          ],
+          "uv_px": [
+            2188.5555555555557,
+            918.1111111111111
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0.04,
+            0
+          ],
+          "uv_px": [
+            1555.4444444444443,
+            890
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0,
+            0.089
+          ],
+          "uv_px": [
+            1666.6666666666665,
+            651.6666666666666
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0.04,
+            0
+          ],
+          "uv_px": [
+            2109.1111111111113,
+            1103.8888888888887
+          ]
+        }
+      ],
+      "edge_refinement": [
+        {
+          "index": 0,
+          "accepted": true,
+          "shift_px": 0.9263130663613184,
+          "supporting_edges": 3
+        },
+        {
+          "index": 1,
+          "accepted": true,
+          "shift_px": 1.8542113809183485,
+          "supporting_edges": 2
+        },
+        {
+          "index": 2,
+          "accepted": true,
+          "shift_px": 5.1257836633740075,
+          "supporting_edges": 2
+        },
+        {
+          "index": 3,
+          "accepted": false,
+          "shift_px": 0.0,
+          "supporting_edges": 1
+        },
+        {
+          "index": 4,
+          "accepted": true,
+          "shift_px": 6.016405758507975,
+          "supporting_edges": 2
+        }
+      ]
+    },
+    {
+      "id": "capture2_04",
+      "split": "train",
+      "image": "../demonstration/calibration/images/capture2_frames/view_04.png",
+      "timestamp_seconds": 16.996266666666667,
+      "axis_dimensions_m": [
+        0.128,
+        0.089,
+        0.04
+      ],
+      "fit_points": [
+        {
+          "xyz_m": [
+            0,
+            0,
+            0
+          ],
+          "uv_px": [
+            1555.8746056517027,
+            401.00821358025127
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0,
+            0
+          ],
+          "uv_px": [
+            2581.7880186026446,
+            588.5853913733546
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0.089,
+            0
+          ],
+          "uv_px": [
+            2431.709636001118,
+            1344.8823409349595
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0.089,
+            0
+          ],
+          "uv_px": [
+            1392.515167392872,
+            1120.576390200703
+          ]
+        }
+      ],
+      "check_points": [],
+      "annotation_preview": {
+        "crop_xyxy": [
+          1250,
+          300,
+          2850,
+          1550
+        ],
+        "scale": 0.625
+      },
+      "audit": "Visible face boundary/seam selected; protruding closure tabs excluded. Dimensions fixed.",
+      "manual_points": [
+        {
+          "xyz_m": [
+            0,
+            0,
+            0
+          ],
+          "uv_px": [
+            1557.2,
+            399.2
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0,
+            0
+          ],
+          "uv_px": [
+            2578,
+            591.2
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0.089,
+            0
+          ],
+          "uv_px": [
+            2426,
+            1340
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0.089,
+            0
+          ],
+          "uv_px": [
+            1398.8,
+            1114.4
+          ]
+        }
+      ],
+      "edge_refinement": [
+        {
+          "index": 0,
+          "accepted": true,
+          "shift_px": 2.241942579617869,
+          "supporting_edges": 2
+        },
+        {
+          "index": 1,
+          "accepted": true,
+          "shift_px": 4.602745181357555,
+          "supporting_edges": 2
+        },
+        {
+          "index": 2,
+          "accepted": true,
+          "shift_px": 7.512469385657563,
+          "supporting_edges": 2
+        },
+        {
+          "index": 3,
+          "accepted": true,
+          "shift_px": 8.811748794136006,
+          "supporting_edges": 2
+        }
+      ]
+    },
+    {
+      "id": "capture2_07",
+      "split": "train",
+      "image": "../demonstration/calibration/images/capture2_frames/view_07.png",
+      "timestamp_seconds": 25.994822222222222,
+      "axis_dimensions_m": [
+        0.128,
+        0.089,
+        0.04
+      ],
+      "fit_points": [
+        {
+          "xyz_m": [
+            0,
+            0,
+            0
+          ],
+          "uv_px": [
+            2784.0761227075477,
+            426.361899969602
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0,
+            0
+          ],
+          "uv_px": [
+            3567.9724690593616,
+            600.352939463293
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0.089,
+            0
+          ],
+          "uv_px": [
+            3375.5239757953286,
+            1173.0371887082863
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0.089,
+            0
+          ],
+          "uv_px": [
+            2629.036779335854,
+            1027.6640621649512
+          ]
+        }
+      ],
+      "check_points": [],
+      "annotation_preview": {
+        "crop_xyxy": [
+          2300,
+          300,
+          3700,
+          1500
+        ],
+        "scale": 0.7142857142857143
+      },
+      "audit": "Visible face boundary/seam selected; protruding closure tabs excluded. Dimensions fixed.",
+      "manual_points": [
+        {
+          "xyz_m": [
+            0,
+            0,
+            0
+          ],
+          "uv_px": [
+            2792.8,
+            430.2
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0,
+            0
+          ],
+          "uv_px": [
+            3562.8,
+            602.4
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0.089,
+            0
+          ],
+          "uv_px": [
+            3373.8,
+            1166.6
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0.089,
+            0
+          ],
+          "uv_px": [
+            2633.2,
+            1022.4
+          ]
+        }
+      ],
+      "edge_refinement": [
+        {
+          "index": 0,
+          "accepted": true,
+          "shift_px": 9.530847121694316,
+          "supporting_edges": 2
+        },
+        {
+          "index": 1,
+          "accepted": true,
+          "shift_px": 5.562813407889458,
+          "supporting_edges": 2
+        },
+        {
+          "index": 2,
+          "accepted": true,
+          "shift_px": 6.66404464338048,
+          "supporting_edges": 2
+        },
+        {
+          "index": 3,
+          "accepted": true,
+          "shift_px": 6.711390077684434,
+          "supporting_edges": 2
+        }
+      ]
+    },
+    {
+      "id": "capture2_09",
+      "split": "train",
+      "image": "../demonstration/calibration/images/capture2_frames/view_09.png",
+      "timestamp_seconds": 32.0272,
+      "axis_dimensions_m": [
+        0.128,
+        0.089,
+        0.04
+      ],
+      "fit_points": [
+        {
+          "xyz_m": [
+            0,
+            0,
+            0
+          ],
+          "uv_px": [
+            162.0,
+            32.4
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0,
+            0
+          ],
+          "uv_px": [
+            1475.6512918979338,
+            330.3462279849459
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0.089,
+            0
+          ],
+          "uv_px": [
+            1314.0,
+            1119.6
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0.089,
+            0
+          ],
+          "uv_px": [
+            71.40785365251192,
+            918.1067336390457
+          ]
+        }
+      ],
+      "check_points": [],
+      "annotation_preview": {
+        "crop_xyxy": [
+          0,
+          0,
+          1800,
+          1400
+        ],
+        "scale": 0.5555555555555556
+      },
+      "audit": "Visible face boundary/seam selected; protruding closure tabs excluded. Dimensions fixed.",
+      "manual_points": [
+        {
+          "xyz_m": [
+            0,
+            0,
+            0
+          ],
+          "uv_px": [
+            162,
+            32.4
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0,
+            0
+          ],
+          "uv_px": [
+            1467,
+            331.2
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0.089,
+            0
+          ],
+          "uv_px": [
+            1314,
+            1119.6
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0.089,
+            0
+          ],
+          "uv_px": [
+            75.6,
+            910.8
+          ]
+        }
+      ],
+      "edge_refinement": [
+        {
+          "index": 0,
+          "accepted": false,
+          "shift_px": 0.0,
+          "supporting_edges": 2
+        },
+        {
+          "index": 1,
+          "accepted": true,
+          "shift_px": 8.693318017704417,
+          "supporting_edges": 2
+        },
+        {
+          "index": 2,
+          "accepted": false,
+          "shift_px": 0.0,
+          "supporting_edges": 2
+        },
+        {
+          "index": 3,
+          "accepted": true,
+          "shift_px": 8.423921145803819,
+          "supporting_edges": 2
+        }
+      ]
+    },
+    {
+      "id": "capture2_11",
+      "split": "train",
+      "image": "../demonstration/calibration/images/capture2_frames/view_11.png",
+      "timestamp_seconds": 37.9929,
+      "axis_dimensions_m": [
+        0.128,
+        0.089,
+        0.04
+      ],
+      "fit_points": [
+        {
+          "xyz_m": [
+            0,
+            0,
+            0
+          ],
+          "uv_px": [
+            1674.4,
+            1169.2
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0,
+            0
+          ],
+          "uv_px": [
+            2640.948854657368,
+            1267.903502949691
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0.089,
+            0
+          ],
+          "uv_px": [
+            2542.0655349329004,
+            1960.138131518536
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0.089,
+            0
+          ],
+          "uv_px": [
+            1584.6766106784723,
+            1916.6840193511387
+          ]
+        }
+      ],
+      "check_points": [],
+      "annotation_preview": {
+        "crop_xyxy": [
+          1400,
+          850,
+          2800,
+          2050
+        ],
+        "scale": 0.7142857142857143
+      },
+      "audit": "Visible face boundary/seam selected; protruding closure tabs excluded. Dimensions fixed.",
+      "manual_points": [
+        {
+          "xyz_m": [
+            0,
+            0,
+            0
+          ],
+          "uv_px": [
+            1674.4,
+            1169.2
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0,
+            0
+          ],
+          "uv_px": [
+            2634.8,
+            1268.6
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0.089,
+            0
+          ],
+          "uv_px": [
+            2541,
+            1956
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0.089,
+            0
+          ],
+          "uv_px": [
+            1579.2,
+            1911.2
+          ]
+        }
+      ],
+      "edge_refinement": [
+        {
+          "index": 0,
+          "accepted": false,
+          "shift_px": 0.0,
+          "supporting_edges": 2
+        },
+        {
+          "index": 1,
+          "accepted": true,
+          "shift_px": 6.188175962149307,
+          "supporting_edges": 2
+        },
+        {
+          "index": 2,
+          "accepted": true,
+          "shift_px": 4.273113286344345,
+          "supporting_edges": 2
+        },
+        {
+          "index": 3,
+          "accepted": true,
+          "shift_px": 7.750337590532401,
+          "supporting_edges": 2
+        }
+      ]
+    },
+    {
+      "id": "capture2_12",
+      "split": "train",
+      "image": "../demonstration/calibration/images/capture2_frames/view_12.png",
+      "timestamp_seconds": 40.992422222222224,
+      "axis_dimensions_m": [
+        0.128,
+        0.089,
+        0.04
+      ],
+      "fit_points": [
+        {
+          "xyz_m": [
+            0,
+            0,
+            0
+          ],
+          "uv_px": [
+            1791.122345600997,
+            370.0105552362339
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0,
+            0
+          ],
+          "uv_px": [
+            2532.5841846501953,
+            466.3415577390923
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0.089,
+            0
+          ],
+          "uv_px": [
+            2448.3109093989983,
+            993.0660969799267
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0.089,
+            0
+          ],
+          "uv_px": [
+            1737.960897264851,
+            903.0907177640428
+          ]
+        }
+      ],
+      "check_points": [],
+      "annotation_preview": {
+        "crop_xyxy": [
+          1650,
+          350,
+          2750,
+          1400
+        ],
+        "scale": 0.8571428571428571
+      },
+      "audit": "Visible face boundary/seam selected; protruding closure tabs excluded. Dimensions fixed.",
+      "manual_points": [
+        {
+          "xyz_m": [
+            0,
+            0,
+            0
+          ],
+          "uv_px": [
+            1795.8333333333333,
+            372.1666666666667
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0,
+            0
+          ],
+          "uv_px": [
+            2527.3333333333335,
+            467.83333333333337
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0.089,
+            0
+          ],
+          "uv_px": [
+            2448,
+            989.3333333333334
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0.089,
+            0
+          ],
+          "uv_px": [
+            1738.6666666666667,
+            900.6666666666667
+          ]
+        }
+      ],
+      "edge_refinement": [
+        {
+          "index": 0,
+          "accepted": true,
+          "shift_px": 5.1809479745182765,
+          "supporting_edges": 2
+        },
+        {
+          "index": 1,
+          "accepted": true,
+          "shift_px": 5.4586476324601545,
+          "supporting_edges": 2
+        },
+        {
+          "index": 2,
+          "accepted": true,
+          "shift_px": 3.745689401927767,
+          "supporting_edges": 2
+        },
+        {
+          "index": 3,
+          "accepted": true,
+          "shift_px": 2.5247047691224056,
+          "supporting_edges": 2
+        }
+      ]
+    },
+    {
+      "id": "capture2_21",
+      "split": "train",
+      "image": "../demonstration/calibration/images/capture2_frames/view_21.png",
+      "timestamp_seconds": 67.9881,
+      "axis_dimensions_m": [
+        0.128,
+        0.089,
+        0.04
+      ],
+      "fit_points": [
+        {
+          "xyz_m": [
+            0,
+            0,
+            0
+          ],
+          "uv_px": [
+            1255.85,
+            642.4
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0,
+            0
+          ],
+          "uv_px": [
+            2885.8736419619213,
+            657.5052569374043
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0.089,
+            0
+          ],
+          "uv_px": [
+            2888.0396692748823,
+            1830.694989922271
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0.089,
+            0
+          ],
+          "uv_px": [
+            1249.4672274964216,
+            1840.9635555511968
+          ]
+        }
+      ],
+      "check_points": [],
+      "annotation_preview": {
+        "crop_xyxy": [
+          1000,
+          350,
+          3150,
+          2000
+        ],
+        "scale": 0.46511627906976744
+      },
+      "audit": "Visible face boundary/seam selected; protruding closure tabs excluded. Dimensions fixed.",
+      "manual_points": [
+        {
+          "xyz_m": [
+            0,
+            0,
+            0
+          ],
+          "uv_px": [
+            1255.85,
+            642.4
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0,
+            0
+          ],
+          "uv_px": [
+            2883.4,
+            661.75
+          ]
+        },
+        {
+          "xyz_m": [
+            0.128,
+            0.089,
+            0
+          ],
+          "uv_px": [
+            2883.4,
+            1827.05
+          ]
+        },
+        {
+          "xyz_m": [
+            0,
+            0.089,
+            0
+          ],
+          "uv_px": [
+            1249.4,
+            1833.5
+          ]
+        }
+      ],
+      "edge_refinement": [
+        {
+          "index": 0,
+          "accepted": false,
+          "shift_px": 0.0,
+          "supporting_edges": 2
+        },
+        {
+          "index": 1,
+          "accepted": true,
+          "shift_px": 4.9129164681716135,
+          "supporting_edges": 2
+        },
+        {
+          "index": 2,
+          "accepted": true,
+          "shift_px": 5.900210378769772,
+          "supporting_edges": 2
+        },
+        {
+          "index": 3,
+          "accepted": true,
+          "shift_px": 7.463858318730049,
+          "supporting_edges": 2
+        }
+      ]
+    }
+  ]
+}

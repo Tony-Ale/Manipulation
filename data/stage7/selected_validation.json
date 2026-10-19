@@ -1,0 +1,10 @@
+[
+  {"name":"repeat", "settings":{"grasp_x_offset_m":0.03,"grasp_z_offset_m":0.015,"grip_fraction":0.8}},
+  {"name":"dt_1ms", "settings":{"grasp_x_offset_m":0.03,"grasp_z_offset_m":0.015,"grip_fraction":0.8,"timestep_s":0.001}},
+  {"name":"dt_half_ms", "settings":{"grasp_x_offset_m":0.03,"grasp_z_offset_m":0.015,"grip_fraction":0.8,"timestep_s":0.0005}},
+  {"name":"mass_low", "scene":{"carton_mass":0.09},"settings":{"grasp_x_offset_m":0.03,"grasp_z_offset_m":0.015,"grip_fraction":0.8}},
+  {"name":"mass_high", "scene":{"carton_mass":0.11},"settings":{"grasp_x_offset_m":0.03,"grasp_z_offset_m":0.015,"grip_fraction":0.8}},
+  {"name":"friction_low", "friction_scale":0.9,"settings":{"grasp_x_offset_m":0.03,"grasp_z_offset_m":0.015,"grip_fraction":0.8}},
+  {"name":"friction_high", "friction_scale":1.1,"settings":{"grasp_x_offset_m":0.03,"grasp_z_offset_m":0.015,"grip_fraction":0.8}},
+  {"name":"no_grip", "grip_enabled":false,"settings":{"grasp_x_offset_m":0.03,"grasp_z_offset_m":0.015,"grip_fraction":0.8}}
+]

@@ -1,0 +1,59 @@
+# Experimental choices, not physical robot limits. Training requires the explicit CLI.
+experiment:  # Run naming and output location.
+  name: orion_residual_ppo_exploratory  # Human-readable name; also used for TensorBoard.
+  output_root: runs  # Parent directory for training runs.
+  run_id: orion_residual_ppo_run_exploratory  # Explicit folder name, or null for <UTC timestamp>_<name>.
+seed: 42  # Training random seed; integer in [0, 2^32 - 1].
+device: cpu  # PyTorch device: cpu, cuda, cuda:0, or auto; requires matching hardware.
+episode:  # Finite RL task duration; also used for paired baseline/PPO evaluation.
+  episode_length: 322  # Actions per episode; default rounds demo + settling up to full actions.
+  time_step: 0.05  # Seconds per action; whole multiple of environment.controller_timestep.
+# Number of policy decisions; SB3 completes whole rollouts.
+total_timesteps: 500000  # Requested training action count; rounded up to complete PPO rollouts.
+# All step intervals below count policy decisions, not physics/controller ticks.
+progress_every_steps: 1000  # Training actions between terminal progress/ETA messages.
+checkpoint_every_steps: 25000  # Training actions between periodic checkpoint saves.
+logging:  # Training metric output.
+  tensorboard: true  # Write TensorBoard event files (true/false).
+  every_rollouts: 1  # Regular metric dumps; one rollout = n_steps policy decisions here.
+normalization:  # Running statistics used by VecNormalize.
+  observations: true  # Normalize policy observations (true/false).
+  rewards: false  # Scale training rewards by running return statistics (true/false).
+  clip_observations: 10.0  # Clip normalized observations to +/- this value.
+ppo:  # PPO optimization settings; not physical robot limits.
+  learning_rate: 0.000003  # Adam update size; selected by the preliminary PPO screen.
+  n_steps: 1024  # Actions collected per environment before each PPO update.
+  batch_size: 64  # Samples per optimizer minibatch; must divide n_steps here.
+  n_epochs: 4  # Optimization passes through each collected rollout.
+  gamma: 0.998  # Reward discount per action, (0, 1]; about 0.53 retention over 16 seconds.
+  gae_lambda: 1.0  # Advantage trace-decay factor, (0, 1]; 1 adds no trace decay.
+  clip_range: 0.2  # PPO probability-ratio clipping width around 1.
+  normalize_advantage: true  # Standardize minibatch advantages (true/false).
+  ent_coef: 0.0  # Entropy-bonus weight encouraging exploration; 0 disables it.
+  vf_coef: 0.5  # Value-function loss weight in the combined objective.
+  max_grad_norm: 0.5  # Maximum optimizer gradient norm; not a robot-motion limit.
+  target_kl: 0.02  # Approximate KL early-stop target per update; null disables it.
+policy:  # Actor/critic architecture and initialization.
+  actor_layers: [128, 128]  # Actor hidden-layer widths, in order; positive integers.
+  critic_layers: [128, 128]  # Critic hidden-layer widths, in order; positive integers.
+  activation_fn: tanh  # Hidden-layer activation: tanh, relu, or elu.
+  log_std_init: -5.0  # Initial log action standard deviation; std = exp(value).
+  ortho_init: true  # Orthogonal network-weight initialization (true/false).
+# Bounded staged potential; weights are experimental, not ORION or robot limits.
+# Controller-tick shaping is discounted and aggregated into each policy step.
+reward:  # Stage weights must satisfy 0 < reach < grasp < transport < placement.
+  success: 1.0  # Bonus for physical success at the episode deadline.
+  shaping_scale: 0.1  # Multiplier on potential-based shaping; 0 gives sparse reward only.
+  reach_weight: 0.1  # Potential weight for approaching the object-relative grasp pose.
+  grasp_weight: 0.35  # Potential weight for thumb-and-finger carton contact.
+  transport_weight: 0.7  # Potential weight for tracking demo object motion while in contact.
+  placement_weight: 1.0  # Potential weight for supported, released, stable placement.
+validation:  # Fixed scenes used during training and model selection.
+  every_steps: 50000  # Training actions between periodic policy evaluations.
+  seed: 97001  # Private generator seed for a fixed set of validation scene seeds.
+  episodes: 50  # Scenes evaluated at each periodic evaluation.
+test:  # Final held-out comparison; run with python -m rl.evaluate.
+  policy: runs/orion_residual_ppo_run_exploratory/best/step_000350000  # Selected checkpoint directory; CLI can override.
+  output: test_results/heldout_ppo_350k  # New results directory; CLI can override.
+  seed: 96001  # First test scene seed; subsequent episodes increment by 1.
+  episodes: 500  # Number of held-out scenes.

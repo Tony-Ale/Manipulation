@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "video_sha256": "f5a53343283cdf23cd99d8aefd342d9796101f1c9d87da7fb2032b7951f0416a",
+  "frame": 0,
+  "source_seconds": 0.0,
+  "status": "approximate_geometry_hypothesis_not_metric_reference",
+  "image_size": [3840,2160],
+  "inside_dimensions_m": [0.207,0.205,0.052],
+  "wall_floor_thickness_m": 0.0015,
+  "axis_convention": "Origin on interior floor under back hinge corner. X toward left rim (207 mm), Y toward right rim (205 mm), Z upward. X/Y assignment is an explicit near-square-container convention, not a verified edge identity.",
+  "policy": "Approximate frame-0 rim junctions inspected in the native crop. We hypothesise a rectangular level opening at the measured interior height; folded walls, thickness, perspective and uncertain junctions violate exact geometry. This does not promote Stage 3 R0-R3 into measured 3D landmarks. No independent floor/corner checks are available; never use this frame as accepted robot/world calibration.",
+  "support_checks": [
+    {"name":"initial_floor_rest","start_frame":0,"end_frame":30,"expected_lowest_z_m":-0.0015,"evidence":"Carton visibly rests on the external floor before grasp; support is visually inferred, not measured."},
+    {"name":"final_container_rest","start_frame":418,"end_frame":450,"expected_lowest_z_m":0.0,"evidence":"Released carton appears supported inside container; actual bottom contact is hidden by the wall."}
+  ],
+  "points": [
+    {"id":"back","xyz_m":[0,0,0.052],"uv_px":[2502,1283]},
+    {"id":"left","xyz_m":[0.207,0,0.052],"uv_px":[2259,1421]},
+    {"id":"front","xyz_m":[0.207,0.205,0.052],"uv_px":[2741,1712]},
+    {"id":"right","xyz_m":[0,0.205,0.052],"uv_px":[2914,1517]}
+  ]
+}

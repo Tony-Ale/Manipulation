@@ -1,0 +1,35 @@
+# Python environments, caches, and build artifacts
+.venv*/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+/build/
+/dist/
+
+# Downloaded robot assets and local scratch files
+/assets/menagerie/
+/.codex-temp/
+/tmp/
+
+# Generated experiments, checkpoints, logs, and evaluation results
+/outputs/
+/runs/
+/test_results/
+
+# Large local recordings and generated review videos
+/Humaniod project/
+/Humaniod project/*.mp4
+/data/demonstration/**/*.mp4
+
+# Local PDF documents
+*.[pP][dD][fF]
+
+# Root-level Markdown and text files only
+/*.[mM][dD]
+/*.[tT][xX][tT]
+
+# OS metadata
+.DS_Store
+Thumbs.db
+Desktop.ini

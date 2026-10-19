@@ -1,0 +1,4 @@
+[
+  {"name": "fingers_120", "settings": {"finger_close_rate": 1.2}},
+  {"name": "fingers_150", "settings": {"finger_close_rate": 1.5}}
+]

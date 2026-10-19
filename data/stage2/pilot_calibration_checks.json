@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "source_video": "../../Humaniod project/pilot.mp4",
+  "image_size": [
+    3840,
+    2160
+  ],
+  "carton_dimensions_m": [
+    0.128,
+    0.089,
+    0.04
+  ],
+  "policy": "Diagnostic only. No pilot observations enter camera fitting. Camera variants come from training leave-one-out fits. Position spread measures sensitivity, not ground-truth error. Seven-second view excluded because of motion blur and finger occlusion.",
+  "views": [
+    {
+      "id": "pilot_start",
+      "image": "../demonstration/calibration/images/pilot_calibration_checks/view_00.png",
+      "frame_seconds": 1.092,
+      "corners_px": [
+        [
+          2228,
+          1645
+        ],
+        [
+          2546,
+          1869
+        ],
+        [
+          2427,
+          1992
+        ],
+        [
+          2080,
+          1748
+        ]
+      ],
+      "fit_extra": [
+        {
+          "xyz_m": [
+            0,
+            0.089,
+            0.04
+          ],
+          "uv_px": [
+            2040,
+            1863
+          ]
+        }
+      ],
+      "check_points": [
+        {
+          "xyz_m": [
+            0.128,
+            0.089,
+            0.04
+          ],
+          "uv_px": [
+            2389,
+            2103
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pilot_end",
+      "image": "../demonstration/calibration/images/pilot_calibration_checks/view_02.png",
+      "frame_seconds": 14.023,
+      "corners_px": [
+        [
+          2511,
+          1368
+        ],
+        [
+          2785,
+          1532
+        ],
+        [
+          2690,
+          1608
+        ],
+        [
+          2399,
+          1431
+        ]
+      ],
+      "fit_extra": [],
+      "check_points": []
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+[
+  {"name":"x25_z15", "settings":{"grasp_x_offset_m":0.025,"grasp_z_offset_m":0.015,"grip_fraction":0.8}},
+  {"name":"x30_z17", "settings":{"grasp_x_offset_m":0.03,"grasp_z_offset_m":0.017,"grip_fraction":0.8}},
+  {"name":"x25_z15_grip85", "settings":{"grasp_x_offset_m":0.025,"grasp_z_offset_m":0.015,"grip_fraction":0.85}}
+]
