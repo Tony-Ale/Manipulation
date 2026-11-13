@@ -1,0 +1,21 @@
+{
+  "success": false,
+  "plan_available": true,
+  "completed": false,
+  "collision_seconds": 0.0,
+  "status": "missed_pickup",
+  "error": null,
+  "metrics": {
+    "inside": false,
+    "supported": false,
+    "released": true,
+    "tilt_degrees": 0.0,
+    "linear_speed": 1.0664115874070593e-10,
+    "angular_speed": 1.1186201414023617e-09,
+    "placed": false
+  },
+  "neural_proposal_rank": 1,
+  "fallback_used": null,
+  "grasp_source": "neural",
+  "grasp_fallback_reason": ""
+}

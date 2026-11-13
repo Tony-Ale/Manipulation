@@ -1,0 +1,12 @@
+{
+  "source": "baseline_only",
+  "episodes": 93,
+  "counts": {
+    "carton": 25,
+    "mug": 22,
+    "triangular_prism": 24,
+    "bottle": 22
+  },
+  "samples": 14726,
+  "normal50_overlap": 0
+}

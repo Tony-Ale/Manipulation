@@ -1,0 +1,87 @@
+{
+  "policies": {
+    "policy": {
+      "count": 100,
+      "successes": 62,
+      "success_rate": 0.62,
+      "mean_collision_seconds": 0.6720199999999987,
+      "completed": 63,
+      "planning_failures": 2,
+      "conditional_on_plan": {
+        "count": 98,
+        "successes": 62,
+        "success_rate": 0.6326530612244898
+      }
+    }
+  },
+  "by_object_type": {
+    "bottle": {
+      "policies": {
+        "policy": {
+          "count": 25,
+          "successes": 18,
+          "success_rate": 0.72,
+          "mean_collision_seconds": 0.5935999999999994,
+          "completed": 19,
+          "planning_failures": 1,
+          "conditional_on_plan": {
+            "count": 24,
+            "successes": 18,
+            "success_rate": 0.75
+          }
+        }
+      }
+    },
+    "cup": {
+      "policies": {
+        "policy": {
+          "count": 25,
+          "successes": 10,
+          "success_rate": 0.4,
+          "mean_collision_seconds": 0.6719999999999993,
+          "completed": 10,
+          "planning_failures": 0,
+          "conditional_on_plan": {
+            "count": 25,
+            "successes": 10,
+            "success_rate": 0.4
+          }
+        }
+      }
+    },
+    "l_block": {
+      "policies": {
+        "policy": {
+          "count": 25,
+          "successes": 11,
+          "success_rate": 0.44,
+          "mean_collision_seconds": 0.4635999999999989,
+          "completed": 11,
+          "planning_failures": 0,
+          "conditional_on_plan": {
+            "count": 25,
+            "successes": 11,
+            "success_rate": 0.44
+          }
+        }
+      }
+    },
+    "triangular_prism": {
+      "policies": {
+        "policy": {
+          "count": 25,
+          "successes": 23,
+          "success_rate": 0.92,
+          "mean_collision_seconds": 0.9588799999999974,
+          "completed": 23,
+          "planning_failures": 1,
+          "conditional_on_plan": {
+            "count": 24,
+            "successes": 23,
+            "success_rate": 0.9583333333333334
+          }
+        }
+      }
+    }
+  }
+}

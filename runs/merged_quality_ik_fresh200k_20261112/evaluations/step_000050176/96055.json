@@ -1,0 +1,21 @@
+{
+  "success": false,
+  "plan_available": false,
+  "completed": false,
+  "collision_seconds": 0.0,
+  "status": "execution_failure",
+  "error": "No sampled grasp has a collision-free approach: [{'rejection': 'approach', 'error': 'Reaching endpoint intersects task geometry or exceeds native limits'}, {'rejection': 'approach', 'error': 'Reaching endpoint intersects task geometry or exceeds native limits'}]",
+  "metrics": {
+    "inside": false,
+    "supported": false,
+    "released": true,
+    "tilt_degrees": 0.0,
+    "linear_speed": 0.019620000000000002,
+    "angular_speed": 0.0,
+    "placed": false
+  },
+  "neural_proposal_rank": null,
+  "fallback_used": null,
+  "grasp_source": "neural",
+  "grasp_fallback_reason": ""
+}
