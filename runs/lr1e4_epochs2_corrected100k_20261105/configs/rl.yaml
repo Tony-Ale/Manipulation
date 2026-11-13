@@ -1,0 +1,99 @@
+experiment:
+  name: lr1e4_epochs2_corrected100k_20261105
+  output_root: runs
+  run_id: lr1e4_epochs2_corrected100k_20261105
+seed: 42
+device: cpu
+episode:
+  episode_length: 440
+  time_step: 0.05
+total_timesteps: 100000
+force_learning:
+  pretrain_epochs: 512
+  patience: 40
+  steps: 12288
+  learn_acquisition: true
+progress_every_steps: 1000
+checkpoint_every_steps: 25000
+logging:
+  tensorboard: true
+  every_rollouts: 1
+normalization:
+  observations: false
+  rewards: false
+  clip_observations: 10.0
+observations:
+  core_state: true
+  grasp_goal: true
+  finger_contacts: true
+  obstacle_clearance: true
+  acquisition: true
+  object_geometry: true
+  point_count: 128
+ppo:
+  learning_rate: 0.0001
+  n_steps: 1024
+  batch_size: 256
+  n_epochs: 2
+  gamma: 0.998
+  gae_lambda: 1.0
+  clip_range: 0.2
+  normalize_advantage: true
+  ent_coef: 0.0
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+  target_kl: 0.2
+policy:
+  actor_layers:
+  - 128
+  - 128
+  critic_layers:
+  - 128
+  - 128
+  point_layers:
+  - 32
+  - 64
+  activation_fn: tanh
+  log_std_init:
+    arm: -5.0
+    fingers: -3.90138771133189
+  ortho_init: true
+grasp_generator:
+  source: neural
+  learning_rate: 0.001
+  batch_size: 32
+  buffer_capacity: 128
+  baseline_successes: 90
+  baseline_max_episodes: 360
+  pretrain_epochs: 3000
+  surface_resamples: 8
+  online_every_episodes: 20
+  online_epochs: 300
+  resume: C:\Users\Oluwaseun\Documents\Robot Manipulation\outputs\lr1e4_epochs2_100k_20261105\corrected\bootstrap\grasp_generator.pt
+  model:
+    predict_placement: true
+    point_layers:
+    - 64
+    - 128
+    hidden: 256
+    proposals: 4
+  preserve_baseline: true
+reward:
+  success: 1.0
+  shaping_scale: 0.1
+  reach_weight: 0.1
+  grasp_weight: 0.35
+  transport_weight: 0.7
+  placement_weight: 1.0
+  collision_weight: 0.01
+  secure_grasp_weight: 0.34
+  contact_loss_weight: 1.0
+validation:
+  every_steps: 101376
+  seed: 97001
+  episodes: 100
+test:
+  policy: runs\lr1e4_epochs2_corrected100k_20261105\checkpoints\step_000100000
+  output: C:\Users\Oluwaseun\Documents\Robot Manipulation\outputs\lr1e4_epochs2_100k_20261105\corrected\test100_step100000
+  seed: 96001
+  episodes: 100

@@ -1,0 +1,6 @@
+{
+  "kind": "post_update_grasp_action_ppo",
+  "status": "complete",
+  "actual_timesteps": 48,
+  "optimizer_updates": 30
+}

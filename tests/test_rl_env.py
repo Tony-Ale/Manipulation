@@ -15,19 +15,70 @@ from environment.visualization.config import VisualizationConfig
 from environment.visualization.session import Visualizer
 from rl.actions import NativeResidual
 from rl.env import ResidualEnv
-from rl.observations import FEATURE_SIZES, observe
+from rl.observations import FEATURE_SIZES, observation_space, observe
+
+
+@pytest.fixture(scope='module', autouse=True)
+def isolate_adapter_from_grasp_selection():
+    """Test adapter contracts on one plan; native grasp search has separate validation."""
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr('controller.grasp_posture.select_analytical_grasp', lambda scene, plan, settings: plan)
+        yield
 
 
 @pytest.fixture(scope="module")
 def settings():
     environment = load_yaml("configs/environment.yaml")
     environment["viewer"]["mode"] = "off"
-    return (environment, load_yaml("configs/controller.yaml"),
-            load_yaml("configs/rl.yaml"))
+    rl = load_yaml("configs/rl.yaml")
+    # These contracts exercise the flat core; Dict/group combinations have separate tests.
+    for name in ("grasp_goal", "finger_contacts", "obstacle_clearance", "object_geometry", "acquisition"):
+        rl["observations"][name] = False
+    return environment, load_yaml("configs/controller.yaml"), rl
 
 
 def nominal_case(config):
-    return {"seed": 0, **{name: deepcopy(config["scene"][name]) for name in config["variation"]}}
+    return {"seed": 0, "object_type": "carton",
+            "object_dimensions": deepcopy(config["objects"]["carton"]["dimensions"]),
+            **{name: deepcopy(config["scene"][name]) for name in config["variation"]}}
+
+
+@pytest.mark.parametrize('generated', [False, True])
+def test_fallback_records_original_failure_stage_even_if_retry_fails(settings, monkeypatch, generated):
+    import rl.env as adapter
+    calls = []
+    times = []
+
+    def generator(*args, **kwargs):
+        if not generated:
+            raise ValueError('invalid generated grasp')
+        return {}
+
+    def controller(scene, config, **kwargs):
+        calls.append(kwargs)
+        times.append(scene.data.time)
+        if 'grasp_generator' in kwargs:
+            kwargs['grasp_generator'](scene, config)
+            raise ValueError('unreachable approach')
+        raise ValueError('analytical retry failed')
+
+    monkeypatch.setattr('controller.grasp_network.generated_grasp', generator)
+    monkeypatch.setattr(adapter, 'Controller', controller)
+    environment, config, rl = deepcopy(settings)
+    config['planning_checks'] = True
+    env = ResidualEnv(environment, config, rl, case=nominal_case(environment),
+                      grasp_network=object(), grasp_fallback=True)
+    try:
+        _, info = env.reset(seed=42)
+        assert len(calls) == 2
+        assert info['grasp_source'] == 'fallback'
+        stage = 'approach_or_placement' if generated else 'generation'
+        assert info['grasp_fallback_reason'].startswith(stage + ':')
+        assert not info['plan_available'] and not info['acquired']
+        assert info['error'] == 'analytical retry failed'
+        assert times[0] == times[1] == env.scene.data.time
+    finally:
+        env.close()
 
 
 @pytest.fixture(scope="module")
@@ -38,6 +89,7 @@ def baseline(settings):
     # Align this standalone-runner fixture to the RL comparison's physical horizon.
     # The runner still derives its deadline from demo + settle; production is unchanged.
     duration = rl["episode"]["episode_length"] * rl["episode"]["time_step"]
+    nominal.plan.duration_seconds = duration
     times = nominal.plan.demonstration.times
     environment["evaluation"]["settle_seconds"] = np.nextafter(duration, -np.inf) - (times[-1] - times[0])
     with Visualizer(scene.model, scene.data, VisualizationConfig(**environment["viewer"])) as viewer:
@@ -83,12 +135,16 @@ def test_zero_residual_matches_every_baseline_state_and_final_score(settings, ba
         checked = 0
         native_step = env.scene.step
 
-        def check_each_controller_tick(command):
+        def check_each_controller_tick(command, **kwargs):
             nonlocal checked
             step = checked
-            np.testing.assert_allclose(command, trace["ctrl"][step], atol=1e-14, rtol=0)
+            # Actual-state IK can start outside a soft physical joint limit.
+            # Compare the native-clipped inputs Scene applies, not raw setpoints.
+            applied = np.clip(trace["ctrl"][step], env.scene.model.actuator_ctrlrange[:, 0],
+                              env.scene.model.actuator_ctrlrange[:, 1])
+            np.testing.assert_allclose(command, applied, atol=1e-14, rtol=0)
             np.testing.assert_allclose(env.target_hand, trace["target_pose"][step], atol=1e-14, rtol=0)
-            native_step(command)
+            native_step(command, **kwargs)
             np.testing.assert_array_equal(env.scene.data.qpos, trace["qpos"][step])
             np.testing.assert_array_equal(env.scene.pose("carton"), trace["object_pose"][step])
             assert env.scene.data.time == trace["time"][step]
@@ -142,8 +198,17 @@ def test_observations_hide_exact_dynamics_and_include_next_command(settings):
         env.scene.parameters["carton_mass"] *= 2
         env.scene.parameters["sliding_friction"] *= 3
         np.testing.assert_array_equal(observe(env), observation)
-        offset = sum(FEATURE_SIZES[name] for name in list(FEATURE_SIZES)[:7])
+        names = list(FEATURE_SIZES)
+        offset = sum(FEATURE_SIZES[name] for name in names[:names.index("baseline_command")])
         np.testing.assert_allclose(observation[offset:offset + 14], env.nominal_command[env.residual.actuators], rtol=1e-6)
+        # Enabling extra measurements must leave the real simulator's core unchanged.
+        for name in ("grasp_goal", "finger_contacts", "obstacle_clearance", "object_geometry", "acquisition"):
+            env.rl_config["observations"][name] = True
+        env.object_points = env.scene.geometry.sample_surface(
+            env.rl_config["observations"]["point_count"])[0].astype(np.float32)
+        extended = observe(env)
+        assert observation_space(env.rl_config["observations"]).contains(extended)
+        np.testing.assert_array_equal(extended["state"][:len(observation)], observation)
     finally:
         env.close()
 
@@ -152,7 +217,7 @@ def test_failed_plan_is_retained_not_resampled(settings, monkeypatch):
     import rl.env as adapter
     calls = []
 
-    def failed(scene, config):
+    def failed(scene, config, **kwargs):
         calls.append(scene.parameters)
         raise ValueError("fixture: pregrasp IK did not converge")
 
@@ -178,7 +243,7 @@ def test_invalid_physics_is_not_a_training_failure_transition(settings, monkeypa
     try:
         env.reset()
 
-        def invalid(command):
+        def invalid(command, **kwargs):
             raise FloatingPointError("fixture: invalid physics")
 
         monkeypatch.setattr(env.scene, "step", invalid)
@@ -188,25 +253,38 @@ def test_invalid_physics_is_not_a_training_failure_transition(settings, monkeypa
         env.close()
 
 
-def test_actor_actions_do_not_resynchronize_nominal_ik(settings):
+def test_runtime_infeasible_ik_is_terminal_without_fallback_or_fake_success(settings, monkeypatch):
+    from controller.ik import InfeasibleIK
+    from rl.reward import shaped_reward
+
     env = ResidualEnv(*settings, case=nominal_case(settings[0]))
-    scene = Scene(settings[0])
-    baseline = Controller(scene, settings[1])
     try:
         env.reset()
-        baseline.command(env.command_time)
-        # Enter IK-driven carrying on both independent nominal configurations.
-        # The actual RL scene can differ; the nominal joint-reference generator cannot.
-        env.steps = int(5. / env.dt)
-        env._prepare_command()
-        expected, _ = baseline.command(env.command_time)
-        np.testing.assert_allclose(env.nominal_command, expected)
-        next_time = env.command_time
-        env.step(np.full(14, .01))
-        for tick in range(1, env.control_steps_per_action + 1):
-            expected, _ = baseline.command(next_time + tick * env.dt)
-        np.testing.assert_allclose(env.nominal_command, expected, atol=1e-12)
-        assert not np.array_equal(env.last_command, expected)
+        previous = env._potential
+        time = env.scene.data.time
+
+        def impossible(time):
+            raise InfeasibleIK("fixture: conflicting native/contact constraints")
+
+        monkeypatch.setattr(env.controller, "command", impossible)
+        observation, reward, terminated, truncated, info = env.step(np.zeros(14))
+        assert terminated and not truncated
+        assert info["status"] == "solver_infeasible"
+        assert not info["success"] and not info["completed"]
+        assert info["plan_available"]  # The original plan existed; execution failed.
+        assert info["executed_control_steps"] == info["control_steps"] == 1
+        assert env.scene.data.time - time == pytest.approx(env.dt)
+        assert info["reward_terms"]["success"] == 0.
+        assert info["reward_terms"]["effective_next_potential"] == 0.
+        expected, _ = shaped_reward(previous, info["reward_terms"]["potential"],
+            False, True, env.control_gamma, env.rl_config["reward"],
+            collision_seconds=env.scene.unwanted_contact_seconds)
+        assert reward == pytest.approx(expected)
+        assert env.observation_space.contains(observation)
+        with pytest.raises(RuntimeError, match="reset"):
+            env.step(np.zeros(14))
+        env.reset()
+        assert not env._done and env.error is None
     finally:
         env.close()
 
@@ -235,6 +313,59 @@ def test_task_policy_builds_with_zero_mean_and_no_learning(settings):
         vector.close()
 
 
+@pytest.mark.parametrize('before_grasp,placed,expected_cost', [
+    (True, False, 0.), (False, False, -.1*7/18), (False, True, 0.)])
+def test_direct_contact_cost_uses_physical_release_and_tick_aggregation(
+        settings, monkeypatch, before_grasp, placed, expected_cost):
+    from rl.grasp import empty_grasp_feedback
+    environment, controller, rl = deepcopy(settings)
+    rl['episode'] = dict(episode_length=2, time_step=.05)
+    rl['reward']['contact_loss_weight'] = .1
+    env = ResidualEnv(environment, controller, rl, case=nominal_case(environment))
+    try:
+        env.reset()
+        env.controller.acquisition.ready = True  # Exercise acquired contact loss, not acquisition shaping.
+        start = env.controller.plan.demonstration.events['grasp']['start_seconds']
+        env.command_time = start-1. if before_grasp else start+1.
+        monkeypatch.setattr(env, '_prepare_command', lambda: None)
+        f = empty_grasp_feedback()
+        f['contacts'][:2] = 1.
+        monkeypatch.setattr('rl.env.measure_grasp', lambda *args: f)
+        metrics = dict(inside=placed, supported=placed, released=False, placed=False,
+                       tilt_degrees=0., linear_speed=0., angular_speed=0.)
+        monkeypatch.setattr(env.scene, 'metrics', lambda *args: metrics)
+        _, reward, _, _, info = env.step(np.zeros(14))
+        # Five ticks out of ten total. Two contacts with no pose/security give grasp2/9.
+        expected = expected_cost/5 * sum(env.control_gamma**i for i in range(5))
+        assert info['reward_terms']['contact_loss'] == pytest.approx(expected)
+        assert reward == pytest.approx(sum(info['reward_terms'][key] for key in (
+            'success', 'shaping', 'collision', 'secure_grasp', 'contact_loss', 'slip')))
+    finally:
+        env.close()
+
+
+def test_optional_reward_term_is_aggregated_into_info(settings, monkeypatch):
+    import rl.env as adapter
+    environment, controller, rl = deepcopy(settings)
+    rl['episode'] = dict(episode_length=2, time_step=.05)
+    ordinary = adapter.grasp_objective
+
+    def objective(*args, **kwargs):
+        return {**ordinary(*args, **kwargs), 'tilt': -.2*kwargs['time_fraction']}
+
+    monkeypatch.setattr(adapter, 'grasp_objective', objective)
+    env = ResidualEnv(environment, controller, rl, case=nominal_case(environment))
+    try:
+        env.reset()
+        _, reward, _, _, info = env.step(np.zeros(14))
+        expected = -.2/env.horizon_steps*sum(env.control_gamma**i for i in range(5))
+        assert info['reward_terms']['tilt'] == pytest.approx(expected)
+        assert reward == pytest.approx(sum(info['reward_terms'][key] for key in (
+            'success', 'shaping', 'collision', 'secure_grasp', 'contact_loss', 'slip', 'tilt')))
+    finally:
+        env.close()
+
+
 @pytest.mark.parametrize("time_step", [1 / 30, .005])
 def test_policy_period_must_fit_whole_controller_ticks(settings, time_step):
     environment, controller, rl = deepcopy(settings)
@@ -259,11 +390,12 @@ def test_configured_episode_preserves_discounted_terminal_reward(settings, monke
         remaining_index = sum(FEATURE_SIZES[name] for name in names[:names.index("progress_remaining_stability")]) + 1
         assert observe(env)[remaining_index] == 1.
         env._potential = -1.
-        monkeypatch.setattr(adapter, "potential", lambda *args, **kwargs: -float(env.steps + 1))
+        monkeypatch.setattr(adapter, "stage_scores",
+                            lambda *args, **kwargs: {"test": -float(env.steps + 1)})
         original_info = env._info
 
-        def terminal_info(completed=False):
-            info = original_info(completed)
+        def terminal_info(completed=False, **kwargs):
+            info = original_info(completed, **kwargs)
             info["success"] = info["is_success"] = bool(completed and success)
             return info
 

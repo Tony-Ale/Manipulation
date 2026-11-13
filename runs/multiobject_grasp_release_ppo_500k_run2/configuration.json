@@ -1,0 +1,84 @@
+{
+  "experiment": {
+    "name": "multiobject_grasp_release_ppo",
+    "output_root": "runs",
+    "run_id": "multiobject_grasp_release_ppo_500k_run2"
+  },
+  "seed": 42,
+  "device": "cpu",
+  "episode": {
+    "episode_length": 322,
+    "time_step": 0.05
+  },
+  "total_timesteps": 500000,
+  "progress_every_steps": 1000,
+  "checkpoint_every_steps": 25000,
+  "logging": {
+    "tensorboard": true,
+    "every_rollouts": 1
+  },
+  "normalization": {
+    "observations": true,
+    "rewards": false,
+    "clip_observations": 10.0
+  },
+  "observations": {
+    "core_state": true,
+    "grasp_goal": true,
+    "finger_contacts": true,
+    "obstacle_clearance": true,
+    "object_geometry": true,
+    "point_count": 128
+  },
+  "ppo": {
+    "learning_rate": 3e-06,
+    "n_steps": 1024,
+    "batch_size": 64,
+    "n_epochs": 4,
+    "gamma": 0.998,
+    "gae_lambda": 1.0,
+    "clip_range": 0.2,
+    "normalize_advantage": true,
+    "ent_coef": 0.0,
+    "vf_coef": 0.5,
+    "max_grad_norm": 0.5,
+    "target_kl": 0.02
+  },
+  "policy": {
+    "actor_layers": [
+      128,
+      128
+    ],
+    "critic_layers": [
+      128,
+      128
+    ],
+    "point_layers": [
+      32,
+      64
+    ],
+    "activation_fn": "tanh",
+    "log_std_init": -5.0,
+    "ortho_init": true
+  },
+  "reward": {
+    "success": 1.0,
+    "shaping_scale": 0.1,
+    "reach_weight": 0.1,
+    "grasp_weight": 0.35,
+    "transport_weight": 0.7,
+    "placement_weight": 1.0,
+    "collision_weight": 0.01
+  },
+  "validation": {
+    "every_steps": 50000,
+    "seed": 97001,
+    "episodes": 50
+  },
+  "test": {
+    "policy": "runs/orion_residual_ppo_run_exploratory/best/step_000350000",
+    "output": "test_results/heldout_ppo_350k",
+    "seed": 96001,
+    "episodes": 500
+  }
+}

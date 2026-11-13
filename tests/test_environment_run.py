@@ -28,7 +28,7 @@ def setup(monkeypatch, tmp_path):
     normalizer.close = lambda: setattr(normalizer, "closed", True)
 
     class Env:
-        def __init__(self, env, ctl, cfg, case=None, output=None):
+        def __init__(self, env, ctl, cfg, case=None, output=None, **control_options):
             self.case, self.output = deepcopy(case), output
             self.viewer_mode = env["viewer"]["mode"]
             self.closed = False
@@ -125,9 +125,10 @@ def test_replay_settings_do_not_change_task_identity(setup):
     assert task_configuration(s.environment, s.controller) == original
 
 
-def test_changed_task_is_rejected_before_loading(setup):
+def test_researcher_can_replay_revised_controller_without_rewriting_checkpoint(setup):
     s = setup
+    saved = deepcopy(s.metadata)
     s.environment["scene"]["carton_mass"] *= 2
-    with pytest.raises(ValueError, match="environment/controller differs"):
-        runner.run(s.environment, s.controller, s.config)
-    assert not s.loaded
+    s.controller["release"]["opening_resolution_rad"] /= 2
+    runner.run(s.environment, s.controller, s.config)
+    assert s.loaded and s.metadata == saved

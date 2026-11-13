@@ -32,6 +32,7 @@ class Visualizer:
         self._keys = threading.Lock()
         self._next_frame = float(data.time)
         self._last_refresh = float("-inf")
+        self._last_text = float("-inf")
         self._wall_origin = None
         self._sim_origin = float(data.time)
         self.frames = 0
@@ -47,6 +48,7 @@ class Visualizer:
             elif key == ord("N"):
                 self.paused = True
                 self._steps += 1
+            self._last_text = float("-inf")
 
     def _initialize(self):
         if self.closed:
@@ -83,6 +85,9 @@ class Visualizer:
                     self.viewer.opt.geomgroup[:] = self.options.geomgroup
                     self.viewer.opt.flags[:] = self.options.flags
                     self.viewer.opt.frame = self.options.frame
+                    # Decorative extra render passes compete with live control.
+                    self.viewer.user_scn.flags[mujoco.mjtRndFlag.mjRND_SHADOW] = False
+                    self.viewer.user_scn.flags[mujoco.mjtRndFlag.mjRND_REFLECTION] = False
             if self.config.recording:
                 self.output.mkdir(parents=True, exist_ok=True)
                 path = self.output / self.config.video_name
@@ -110,12 +115,18 @@ class Visualizer:
         now = time.perf_counter()
         if not force and now-self._last_refresh < 1/self.config.refresh_hz:
             return
-        with self.viewer.lock():
-            self._copy_state()
-        if self.config.show_status:
+        # MuJoCo's overlay setter waits for the previous text to be displayed.
+        # Refresh readable status at 5 Hz without throttling scene updates.
+        if self.config.show_status and (force or now-self._last_text >= .2):
             text, state = self._text()
             self.viewer.set_texts((None, None, f"{state} | P: pause/resume | N: one tick", text))
-        self.viewer.sync(state_only=True)
+            self._last_text = time.perf_counter()
+        with self.viewer.lock():
+            # The live viewer needs integration state, not copied solver workspaces
+            # or repeated model transfers. It reconstructs its own display data.
+            mujoco.mj_copyState(self.model, self.data, self.display_data,
+                                mujoco.mjtState.mjSTATE_INTEGRATION)
+            self.viewer.sync(state_only=True)
         # Start the interval after synchronization. On a slow renderer, measuring
         # from its start would make every controller tick request another refresh.
         self._last_refresh = time.perf_counter()

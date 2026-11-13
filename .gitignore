@@ -1,33 +1,84 @@
 # Python environments, caches, and build artifacts
 .venv*/
+venv/
+env/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage*
+htmlcov/
 *.egg-info/
 /build/
 /dist/
+*.dll
+*.so
+*.dylib
+*.o
+*.obj
+*.lib
+*.exp
 
-# Downloaded robot assets and local scratch files
+# Downloaded robot assets can be restored with environment.fetch_robot.
 /assets/menagerie/
+
+# Local credentials and scratch files
+.env
+.env.*
+!.env.example
+!.env.template
 /.codex-temp/
 /tmp/
+*.tmp
+*.bak
 
-# Generated experiments, checkpoints, logs, and evaluation results
-/outputs/
-/runs/
+# Generated experiment trees also contain executable source and saved recipes.
+# Traverse their directories, keeping source/configuration visible below.
+/outputs/**/*
+/runs/**/*
+!/outputs/**/
+!/runs/**/
+
+# Source and recipe metadata inside experiment trees
+!*.py
+!*.pyi
+!*.c
+!*.h
+!*.sh
+!*.ps1
+!*.bat
+!*.yaml
+!*.yml
+!*.toml
+!*.md
+!requirements*.txt
+!settings.json
+!setup.json
+!configuration.json
+!manifest.json
+!calibration.json
+!cases.json
+!protocol.json
+!gate.json
+!identity.json
+!*_hashes.json
+
+# Generated test reports, logs, recordings, and serialized simulation state
 /test_results/
+*.log
+events.out.tfevents.*
+*.mp4
+*.avi
+*.mov
+*.webm
+*.mjb
 
-# Large local recordings and generated review videos
+# Local recordings, reference papers, and extracted demonstration images
 /Humaniod project/
-/Humaniod project/*.mp4
-/data/demonstration/**/*.mp4
-
-# Local PDF documents
-*.[pP][dD][fF]
-
-# Root-level Markdown and text files only
-/*.[mM][dD]
-/*.[tT][xX][tT]
+/data/**/*.png
+/data/**/*.jpg
+/data/**/*.jpeg
 
 # OS metadata
 .DS_Store

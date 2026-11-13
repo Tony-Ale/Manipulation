@@ -19,6 +19,42 @@ from rl.config import load_config
 from rl.training import build_agent, load_agent
 
 
+def test_grasp_monitor_separates_source_family_and_label_rejection(setup_callback):
+    callback, model, _, _, _, _, _ = setup_callback
+    info = dict(case=dict(seed=7, object_type='mug'), grasp_source='fallback',
+                grasp_fallback_reason='approach_or_placement: unreachable',
+                plan_available=True, acquired=True, success=True,
+                grasp_label='accepted')
+    rng = torch.get_rng_state().clone()
+    callback._record_grasp(info)
+    callback._record_grasp({**info, 'grasp_source':'neural', 'acquired':False,
+                            'grasp_label':'not_acquired'})
+    callback._record_grasp({**info, 'grasp_source':'neural', 'acquired':True,
+                            'success':False, 'grasp_label':'task_failed'})
+    assert torch.equal(rng, torch.get_rng_state())
+    values = model.logger.name_to_value
+    assert values['grasp/all/fallback_rate'] == pytest.approx(1/3)
+    assert values['grasp/mug/neural_acquired_rate'] == .5
+    assert values['grasp/all/labels_accepted'] == 1
+    rows = list(csv.DictReader((callback.output/'grasp_episodes.csv').open()))
+    assert len(rows) == 3
+    assert rows[0]['fallback_reason'] == info['grasp_fallback_reason']
+    assert rows[1]['label'] == 'not_acquired'
+
+
+def test_alternate_neural_rate_is_distinct_from_analytical_fallback(setup_callback):
+    callback, model, _, _, _, _, _ = setup_callback
+    info = dict(case=dict(seed=7,object_type='mug'),grasp_source='neural',
+                plan_available=True,acquired=True,success=False,neural_proposal_rank=2)
+    callback._record_grasp(info)
+    callback._record_grasp({**info,'neural_proposal_rank':1,'success':True})
+    callback._record_grasp({**info,'plan_available':False,'neural_proposal_rank':None})
+    values = model.logger.name_to_value
+    assert values['grasp/all/alternate_neural_plan_rate'] == .5
+    assert values['grasp/mug/alternate_neural_plan_rate'] == .5
+    assert values['grasp/all/fallback_rate'] == 0.
+
+
 class TinyTask(gym.Env):
     """Two-step task that deliberately consumes local and global randomness."""
 
@@ -64,6 +100,11 @@ class TinyTask(gym.Env):
 @pytest.fixture
 def setup_callback(tmp_path):
     config = load_config()
+    config["observations"]["acquisition"] = False
+    config["normalization"]["observations"] = True
+    config["observations"]["object_geometry"] = False  # TinyTask supplies a flat observation.
+    config["reward"]["collision_weight"] = 0.  # These fixtures test the non-collision progress format.
+    config['reward'].update(secure_grasp_weight=0., contact_loss_weight=0.)
     config["policy"]["actor_layers"] = config["policy"]["critic_layers"] = [8]
     config["ppo"]["n_steps"], config["ppo"]["batch_size"] = 4, 2
     config["validation"].update(every_steps=3, episodes=2)
@@ -82,7 +123,7 @@ def setup_callback(tmp_path):
         created.append(env)
         return env
 
-    callback = TrainingCallback(factory, cases, config, tmp_path)
+    callback = TrainingCallback(factory, cases, config, tmp_path, make_baseline_env=factory)
     model._total_timesteps = config["total_timesteps"]
     callback.init_callback(model)
     callback.on_training_start({"rewards": np.zeros(1), "dones": np.array([False])}, {})
@@ -159,12 +200,29 @@ def test_evaluation_reuses_cases_without_mutating_training(setup_callback):
     assert _training_state(model, normalized) == before_training
     assert model.policy.training
     assert all(torch.equal(before_weights[key], value) for key, value in model.policy.state_dict().items())
-    assert [env.case for env in created] == cases * 3  # One cached baseline, two policy evaluations.
+    assert [env.case for env in created] == [case for case in cases for _ in range(2)] + cases
     assert all(env.closed for env in created)
     assert first["case_sha256"] == second["case_sha256"]
     assert first["policies"]["current"]["count"] == len(cases)
     assert first["policies"] == second["policies"]
     assert model.num_timesteps == 0
+
+
+def test_model_only_validation_does_not_run_or_invent_a_baseline(setup_callback, tmp_path):
+    original, model, _, config, cases, created, _ = setup_callback
+    callback = TrainingCallback(original.make_eval_env, cases, config, tmp_path/'model_only')
+    callback.init_callback(model)
+    callback.on_training_start({'rewards':np.zeros(1),'dones':np.array([False])},{})
+    before = _random_state()
+    result = callback._evaluate()
+    _assert_random_state(before)
+    assert [env.case for env in created] == cases
+    assert callback.baseline is None and 'baseline' not in result
+    assert 'paired_improvement' not in result['policies']['current']
+    assert result['policies']['current']['count'] == len(cases)
+    assert 'eval/baseline_success_rate' not in model.logger.name_to_value
+    rows = list(csv.DictReader((callback.output/'evaluations/episodes.csv').open()))
+    assert all(row['baseline_success']=='' for row in rows)
 
 
 def test_evaluation_exception_restores_policy_mode_rng_and_training(setup_callback):
@@ -223,6 +281,9 @@ def test_scheduling_starts_after_existing_training_steps(setup_callback, monkeyp
 def test_collection_is_identical_with_and_without_periodic_evaluation(tmp_path):
     """Collect synthetic experience twice; never call learn(), train(), or an optimizer."""
     config = load_config()
+    config["observations"]["acquisition"] = False
+    config["normalization"]["observations"] = True
+    config["observations"]["object_geometry"] = False
     config["policy"]["actor_layers"] = config["policy"]["critic_layers"] = [8]
     config["ppo"].update(n_steps=8, batch_size=4)
     config["validation"].update(every_steps=2, episodes=2)
@@ -283,7 +344,7 @@ def test_checkpoints_load_with_matching_normalization_and_select_best_by_success
     for step in (4, 8):
         path = tmp_path / "checkpoints" / f"step_{step:09d}"
         assert {entry.name for entry in path.iterdir()} == {
-            "policy.zip", "normalization.pkl", "manifest.json"}
+            "policy.zip", "normalization.pkl", "manifest.json", "training_state.pt"}
         assert "evidence" not in json.loads((path / "manifest.json").read_text())
         loaded, frozen = load_agent(path, TinyTask)
         try:
@@ -320,11 +381,15 @@ def _progress_callback(setup_callback, tmp_path, monkeypatch, *, interval, budge
 
 
 def _progress_step(callback, model, normalized, step, reward=0., *, done=False,
-                   success_bonus=0., potential=0., stage_scores=None):
+                   success_bonus=0., potential=0., stage_scores=None, secure_grasp=0., contact_loss=0., slip=0., tilt=None):
     """Distinguish original task reward from the reward passed to PPO by VecNormalize."""
     normalized.old_reward = np.array([reward], dtype=np.float32)
-    info = {"reward_terms": {"success": success_bonus, "shaping": reward - success_bonus,
+    info = {"reward_terms": {"success": success_bonus, "shaping": reward - success_bonus - secure_grasp - contact_loss - slip,
+                              "secure_grasp": secure_grasp, "contact_loss": contact_loss, "slip": slip,
                               "potential": potential}, "stage_scores": stage_scores or {}}
+    if tilt is not None:
+        info['reward_terms']['tilt'] = tilt
+        info['reward_terms']['shaping'] -= tilt
     callback.update_locals({"rewards": np.array([999.]), "dones": np.array([done]), "infos": [info]})
     model.num_timesteps = step
     assert callback.on_step()
@@ -378,6 +443,40 @@ def test_reward_component_logging_averages_completed_episodes_and_stage_scores(
     assert model.logger.name_to_value["rollout/shaping_return_mean"] == pytest.approx(.1)
     assert callback.episode_success_bonus == 0.
     assert callback.episode_shaping == -.1
+
+
+def test_direct_grasp_components_are_logged_printed_and_reset(setup_callback, tmp_path, monkeypatch, capsys):
+    callback, model, normalized, clock = _progress_callback(
+        setup_callback, tmp_path, monkeypatch, interval=2, budget=12)
+    callback.config['reward'].update(secure_grasp_weight=.05, contact_loss_weight=.1)
+    capsys.readouterr()
+    clock['now'] += 1.
+    _progress_step(callback, model, normalized, 1, .03, secure_grasp=.04, contact_loss=-.01, slip=-.002)
+    clock['now'] += 1.
+    _progress_step(callback, model, normalized, 2, .02, done=True, secure_grasp=.03, contact_loss=-.01, slip=-.003)
+    assert model.logger.name_to_value['rollout/secure_grasp_return_mean'] == pytest.approx(.07)
+    assert model.logger.name_to_value['rollout/contact_loss_return_mean'] == pytest.approx(-.02)
+    assert model.logger.name_to_value['rollout/slip_return_mean'] == pytest.approx(-.005)
+    printed = capsys.readouterr().out
+    assert 'secure grasp 0.0700, contact loss -0.0200, slip -0.0050' in printed
+    _progress_step(callback, model, normalized, 3, 0., done=True)
+    assert callback.episode_secure_grasp == callback.episode_contact_loss == callback.episode_slip == 0.
+
+
+def test_optional_tilt_is_logged_printed_and_reset(setup_callback, tmp_path, monkeypatch, capsys):
+    callback, model, normalized, clock = _progress_callback(
+        setup_callback, tmp_path, monkeypatch, interval=2, budget=12)
+    capsys.readouterr()
+    clock['now'] += 1.
+    _progress_step(callback, model, normalized, 1, -.1, tilt=-.02)
+    clock['now'] += 1.
+    _progress_step(callback, model, normalized, 2, -.1, done=True, tilt=-.03)
+    assert model.logger.name_to_value['rollout/tilt_return_mean'] == pytest.approx(-.05)
+    assert model.logger.name_to_value['reward/tilt_cost_mean'] == pytest.approx(-.025)
+    assert 'tilt -0.0500' in capsys.readouterr().out
+    _progress_step(callback, model, normalized, 3, 0., done=True)
+    assert callback.episode_tilt == 0. and not callback.has_tilt
+    assert 'tilt' not in callback.last_episode
 
 
 def test_progress_speed_and_eta_include_evaluation_and_checkpoint_time(

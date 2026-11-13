@@ -1,0 +1,8 @@
+{
+  "kind": "periodic",
+  "status": "complete",
+  "actual_timesteps": 100000,
+  "optimizer_updates": 375,
+  "grasp_samples": 231,
+  "grasp_updates": 24300
+}

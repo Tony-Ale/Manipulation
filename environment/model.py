@@ -1,6 +1,7 @@
 """Compose the upstream G1 and task objects without changing robot dynamics."""
 
 from copy import deepcopy
+from functools import lru_cache
 import xml.etree.ElementTree as ET
 
 import mujoco
@@ -16,16 +17,31 @@ HAND_NAMES = tuple(f"right_hand_{name}_joint" for name in (
     "thumb_0", "thumb_1", "thumb_2", "index_0", "index_1", "middle_0", "middle_1"))
 
 
+def native_position_bounds(model, names):
+    """Intersection of native joint and actuator input limits, in named order."""
+    joints = [model.joint(name) for name in names]
+    actuators = [model.actuator(name) for name in names]
+    if not all(j.limited[0] and a.ctrllimited[0] for j, a in zip(joints, actuators)):
+        raise ValueError("Residual targets require native joint and control ranges")
+    lower = np.maximum([j.range[0] for j in joints], [a.ctrlrange[0] for a in actuators])
+    upper = np.minimum([j.range[1] for j in joints], [a.ctrlrange[1] for a in actuators])
+    if np.any(lower >= upper):
+        raise ValueError("Native joint/control ranges have no usable intersection")
+    return lower, upper
+
 def numbers(values):
     """Serialize geometry without rounding away small contact dimensions."""
     return " ".join(format(float(value), ".17g") for value in values)
 
 
-def resolve_scene(config, case=None):
+def resolve_scene(config, geometry, case=None):
     """Apply a recorded case to scene parameters, not to the humanoid's limits."""
     scene = deepcopy(config["scene"])
+    scene["carton_size"] = geometry.size.tolist()
+    scene["object_type"] = geometry.kind
+    scene["object_dimensions"] = geometry.dimensions
     if case is not None:
-        for field in ("carton_xy", "container_xy", "carton_size", "carton_mass", "sliding_friction"):
+        for field in ("carton_xy", "container_xy", "carton_mass", "sliding_friction"):
             scene[field] = deepcopy(case[field])
     for field, length in (("carton_size", 3), ("container_size", 3), ("carton_xy", 2),
                           ("container_xy", 2), ("table_size", 3), ("table_xy", 2)):
@@ -45,16 +61,25 @@ def resolve_scene(config, case=None):
     return scene
 
 
-def build_model(config, scene):
+@lru_cache(maxsize=1)
+def robot_template(path, keyframe, modified_ns):
+    """Cache only source XML/keyframe metadata, never a compiled scene model."""
+    upstream = mujoco.MjModel.from_xml_path(str(path))
+    key = upstream.key(keyframe).qpos.copy()
+    addresses = {upstream.joint(i).name: int(upstream.jnt_qposadr[i])
+                 for i in range(upstream.njnt)}
+    return path.read_text(), key, addresses
+
+
+def build_model(config, scene, geometry):
     """Fix unused joints at the asset's standing keyframe; retain native active joints.
 
     The fixed-base, right-arm embodiment is deliberate. Masses, joint/force ranges,
     servo gains and robot contacts are copied unchanged from Menagerie.
     """
     path = ROOT / config["robot"]
-    upstream = mujoco.MjModel.from_xml_path(str(path))
-    key = upstream.key(config["keyframe"]).qpos
-    root = ET.parse(path).getroot()
+    xml, key, addresses = robot_template(path, config["keyframe"], path.stat().st_mtime_ns)
+    root = ET.fromstring(xml)
     root.find("compiler").set("meshdir", str(path.parent / "assets"))
     timestep, controller_timestep = config["timestep"], config["controller_timestep"]
     if (not np.isfinite([timestep, controller_timestep]).all() or timestep <= 0
@@ -64,7 +89,7 @@ def build_model(config, scene):
     root.find("option").set("timestep", str(timestep))
     root.remove(root.find("keyframe"))
     active = set(ARM_NAMES + HAND_NAMES)
-    home = {name: float(key[upstream.joint(name).qposadr[0]]) for name in active}
+    home = {name: float(key[addresses[name]]) for name in active}
     for body in root.findall(".//body"):
         for joint in list(body.findall("joint")) + list(body.findall("freejoint")):
             name = joint.get("name")
@@ -74,7 +99,7 @@ def build_model(config, scene):
                 body.set("pos", numbers(key[:3]))
                 body.set("quat", numbers(key[3:7]))
             else:
-                angle = key[upstream.joint(name).qposadr[0]]
+                angle = key[addresses[name]]
                 rotation = Rotation.from_quat(np.fromstring(body.get("quat", "1 0 0 0"), sep=" "), scalar_first=True)
                 axis = np.fromstring(joint.get("axis", "0 0 1"), sep=" ")
                 body.set("quat", numbers((rotation * Rotation.from_rotvec(axis * angle)).as_quat(scalar_first=True)))
@@ -98,8 +123,15 @@ def build_model(config, scene):
     box = ET.SubElement(world, "body", name="container", pos=numbers([*scene["container_xy"], scene["table_height"]]))
     x, y, height = np.asarray(scene["container_size"]) / [2, 2, 1]
     t = scene["wall_thickness"]
+    # Continue the floor only into already-solid table material. The exposed
+    # geometry is unchanged, but a penetrating mesh cannot catch the underside
+    # of a thin floor and acquire opposing floor/table contact normals.
+    offset = np.abs(np.asarray(scene["container_xy"]) - scene["table_xy"])
+    floor_bottom = (-table_size[2] if np.all(
+        offset + [x + t, y + t] <= table_size[:2] / 2) else 0.)
     parts = {
-        "container_floor": ((0, 0, t / 2), (x + t, y + t, t / 2)),
+        "container_floor": ((0, 0, (t + floor_bottom) / 2),
+                            (x + t, y + t, (t - floor_bottom) / 2)),
         "container_x_low": ((-x - t / 2, 0, t + height / 2), (t / 2, y + t, height / 2)),
         "container_x_high": ((x + t / 2, 0, t + height / 2), (t / 2, y + t, height / 2)),
         "container_y_low": ((0, -y - t / 2, t + height / 2), (x, t / 2, height / 2)),
@@ -112,8 +144,23 @@ def build_model(config, scene):
                           pos=numbers([*scene["carton_xy"], scene["table_height"] + dimensions[2] / 2]),
                           quat=numbers(Rotation.from_euler("z", scene["carton_yaw_deg"], degrees=True).as_quat(scalar_first=True)))
     ET.SubElement(carton, "freejoint", name="carton_free")
-    ET.SubElement(carton, "geom", name="carton_geom", type="box", size=numbers(dimensions / 2),
-                  mass=str(scene["carton_mass"]), rgba="0.9 0.55 0.15 1")
+    if scene["object_type"] == "carton":
+        ET.SubElement(carton, "geom", name="carton_geom", type="box", size=numbers(dimensions / 2),
+                      mass=str(scene["carton_mass"]), rgba="0.9 0.55 0.15 1")
+    elif scene["object_type"] == "ball":
+        # Native sphere collisions and uniform-solid inertia are analytic.
+        ET.SubElement(carton, "geom", name="carton_geom", type="sphere",
+                      size=str(geometry.dimensions["radius"]),
+                      mass=str(scene["carton_mass"]), rgba="0.9 0.55 0.15 1")
+    else:
+        volume = sum(part.volume for part in geometry.parts)
+        asset = root.find("asset")
+        for i, part in enumerate(geometry.parts):
+            name = f"carton_part_{i}"
+            ET.SubElement(asset, "mesh", name=name, vertex=numbers(part.vertices.ravel()),
+                          face=" ".join(map(str, part.faces.ravel())))
+            ET.SubElement(carton, "geom", name=name, type="mesh", mesh=name,
+                          mass=str(scene["carton_mass"] * part.volume / volume), rgba="0.9 0.55 0.15 1")
     # Explicit friction belongs to task objects. Robot contact settings stay native.
     for geom in world.findall("geom") + list(box.findall("geom")) + list(carton.findall("geom")):
         geom.set("friction", numbers([scene["sliding_friction"], *config["contact_friction_tail"]]))

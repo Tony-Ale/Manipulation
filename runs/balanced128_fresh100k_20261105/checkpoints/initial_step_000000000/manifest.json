@@ -1,0 +1,8 @@
+{
+  "kind": "fresh_initialization",
+  "status": "complete",
+  "actual_timesteps": 0,
+  "optimizer_updates": 0,
+  "grasp_samples": 128,
+  "grasp_updates": 12000
+}

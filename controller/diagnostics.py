@@ -16,14 +16,16 @@ def execute(scene, controller, viewer):
     plan = controller.plan
     dt = scene.config["controller_timestep"]
     first, last = plan.demonstration.times[[0, -1]]
-    end = last - first + scene.config["evaluation"]["settle_seconds"]
+    end = plan.duration_seconds
     trace = {name: [] for name in ("time", "source_time", "object_pose", "hand_pose", "target_pose", "ctrl", "qpos", "grasp_drift")}
-    stable, peak_force, penetration = 0., 0., 0.
+    stable, peak_force, penetration, collision_seconds = 0., 0., 0., 0.
     for step in range(int(np.ceil(end / dt))):
         viewer.before_step()
-        source_time = float(min(last, first + (step + 1) * dt))
-        command, target = controller.command(source_time)
-        scene.step(command)
+        command, target = controller.command(float(first + (step + 1) * dt))
+        source_time = controller.source_time
+        feedback = (lambda: controller.feedback(command)) if controller.feedback_required() else None
+        scene.step(command, feedback=feedback)
+        collision_seconds += scene.unwanted_contact_seconds
         metrics = scene.metrics()
         stable = stable + dt if metrics["placed"] else 0.
         relative = np.linalg.inv(scene.pose("carton")) @ scene.pose("grasp")
@@ -43,6 +45,7 @@ def execute(scene, controller, viewer):
             "final_graph_match": final_match, "stable_seconds": stable, "metrics": scene.metrics(),
             "simulation_seconds": float(scene.data.time), "peak_actuator_force": peak_force,
             "maximum_contact_penetration": float(penetration), "final_grasp_drift": drift,
+            "collision_seconds": collision_seconds,
             "warnings": [int(w.number) for w in scene.data.warning]}, trace
 
 
@@ -63,7 +66,7 @@ def run(environment_config, controller_config, output, case=None):
                                          "reaching_joints": controller.plan.reaching.joints.tolist(),
                                          "reaching_progress": controller.plan.reaching.progress.tolist(),
                                          "acquisition_pose": controller.plan.acquisition_pose.tolist(),
-                                         "pregrasp_pose": controller.plan.pregrasp_pose.tolist(),
+                                         "approach_pose": controller.plan.approach_pose.tolist(),
                                          "metric_reconstruction_valid": False})
         result, trace = execute(scene, controller, viewer)
         np.savez_compressed(output / "trace.npz", **{key: np.asarray(value) for key, value in trace.items()})

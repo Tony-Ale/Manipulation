@@ -1,0 +1,8 @@
+{
+  "kind": "after_generator_refresh",
+  "status": "complete",
+  "actual_timesteps": 50176,
+  "optimizer_updates": 98,
+  "grasp_samples": 186,
+  "grasp_updates": 18000
+}

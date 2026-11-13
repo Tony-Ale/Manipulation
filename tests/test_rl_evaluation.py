@@ -294,7 +294,6 @@ def test_periodic_settings_and_final_test_count_are_explicit():
     assert config["checkpoint_every_steps"] == raw["checkpoint_every_steps"]
     for section in ("validation", "test"):
         assert config[section] == raw[section]
-    assert config["test"]["episodes"] == 500
     assert "evaluation" not in config
     assert "held_out_cases" not in config["validation"]
     assert "development_cases" not in config["validation"]

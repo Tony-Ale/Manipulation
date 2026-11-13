@@ -1,6 +1,6 @@
 """Shared display contracts: strict settings, isolated state and interruptible ticks."""
 
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
 import json
 import threading
 
@@ -85,6 +85,7 @@ def test_real_recording_has_exact_physics_parity(tmp_path):
 class FakeViewer:
     def __init__(self):
         self.cam, self.opt = mujoco.MjvCamera(), mujoco.MjvOption()
+        self.user_scn = mujoco.MjvScene()
         self.running = True
         self.refreshed = threading.Event()
 
@@ -148,3 +149,83 @@ def test_slow_refresh_still_leaves_a_controller_interval(monkeypatch):
         assert clock[0] == .2
         visual.before_step()
         assert clock[0] == .2  # No immediate second expensive synchronization.
+
+
+def test_live_sync_copies_only_integration_state_and_cannot_change_physics(monkeypatch):
+    import mujoco.viewer
+    viewer = FakeViewer()
+    received = {}
+    locked = [False]
+    @contextmanager
+    def lock():
+        locked[0] = True
+        try:
+            yield
+        finally:
+            locked[0] = False
+    viewer.lock = lock
+    def launch(model, data, **kwargs):
+        received.update(model=model, data=data)
+        viewer.user_scn = mujoco.MjvScene(model, maxgeom=10)
+        return viewer
+    monkeypatch.setattr(mujoco.viewer, 'launch_passive', launch)
+    model, data = scene()
+    reference = mujoco.MjData(model)
+    mujoco.mj_copyData(reference, model, data)
+    displayed = mujoco.MjData(model)
+    def sync(*, state_only=False):
+        assert state_only
+        assert locked[0]  # Copy and publish without yielding to the render thread.
+        display = received['data']
+        np.testing.assert_array_equal(display.qpos, data.qpos)
+        np.testing.assert_array_equal(display.qvel, data.qvel)
+        np.testing.assert_array_equal(display.ctrl, data.ctrl)
+        # Reproduce the viewer's forward pass on its private display copy.
+        mujoco.mj_copyState(model, data, displayed, mujoco.mjtState.mjSTATE_INTEGRATION)
+        mujoco.mj_forward(model, displayed)
+        mujoco.mj_forward(received['model'], display)
+        np.testing.assert_array_equal(display.xpos, displayed.xpos)
+        display.qpos[:] = 42
+        display.ctrl[:] = 42
+        received['model'].opt.gravity[:] = 0
+    viewer.sync = sync
+    with Visualizer(model, data, visual_config(mode='live', realtime=False)) as visual:
+        visual._initialize()
+        assert not viewer.user_scn.flags[mujoco.mjtRndFlag.mjRND_SHADOW]
+        assert not viewer.user_scn.flags[mujoco.mjtRndFlag.mjRND_REFLECTION]
+        monkeypatch.setattr(mujoco, 'mj_copyData',
+                            lambda *a: pytest.fail('Copied unused physics workspace during live refresh'))
+        for _ in range(20):
+            mujoco.mj_step(model, data)
+            mujoco.mj_step(model, reference)
+            visual._refresh(force=True)
+            np.testing.assert_array_equal(data.qpos, reference.qpos)
+            np.testing.assert_array_equal(data.qvel, reference.qvel)
+            np.testing.assert_array_equal(model.opt.gravity, [0, 0, -9.81])
+
+
+def test_status_overlay_does_not_block_each_scene_refresh(monkeypatch):
+    import mujoco.viewer
+    import environment.visualization.session as session
+    viewer = FakeViewer()
+    clock, overlays, frames = [0.], [], []
+    monkeypatch.setattr(mujoco.viewer, 'launch_passive', lambda *a, **k: viewer)
+    monkeypatch.setattr(session.time, 'perf_counter', lambda: clock[0])
+    viewer.set_texts = lambda texts: overlays.append(texts)
+    viewer.sync = lambda **kw: frames.append(clock[0])
+    model, data = scene()
+    with Visualizer(model, data, visual_config(mode='live', realtime=False,
+                                             show_status=True)) as visual:
+        visual.before_step()
+        for instant in (.04, .08, .12, .16):
+            clock[0] = instant
+            visual.before_step()
+        assert len(frames) == 5  # Scene refreshes retain their configured rate.
+        assert len(overlays) == 1
+        clock[0] = .21
+        visual.before_step()
+        assert len(overlays) == 2
+        visual._key(ord('P'))
+        clock[0] = .25
+        visual._refresh()
+        assert 'PAUSED' in overlays[-1][2]  # State changes are shown immediately.

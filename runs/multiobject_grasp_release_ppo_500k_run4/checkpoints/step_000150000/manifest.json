@@ -1,0 +1,6 @@
+{
+  "kind": "periodic",
+  "status": "complete",
+  "actual_timesteps": 150000,
+  "optimizer_updates": 579
+}

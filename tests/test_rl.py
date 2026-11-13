@@ -15,6 +15,8 @@ from rl.training import build_agent, load_agent, make_run_dir, train, training_p
 
 def test_ppo_is_constructed_from_config_without_training():
     config = load_config()
+    config["observations"]["acquisition"] = False
+    config["observations"]["object_geometry"] = False  # Pendulum supplies a flat observation.
     model, env = build_agent(lambda: gym.make("Pendulum-v1"), config)
     try:
         assert model.num_timesteps == 0
@@ -23,7 +25,7 @@ def test_ppo_is_constructed_from_config_without_training():
         assert model.policy.net_arch["pi"] == config["policy"]["actor_layers"]
         assert model.policy.net_arch["vf"] == config["policy"]["critic_layers"]
         assert model.policy.activation_fn is torch.nn.Tanh
-        np.testing.assert_allclose(model.policy.log_std.detach().cpu(), config["policy"]["log_std_init"])
+        np.testing.assert_allclose(model.policy.log_std.detach().cpu(), config["policy"]["log_std_init"]["arm"])
         default_adam = torch.optim.Adam(
             [torch.nn.Parameter(torch.zeros(1))], lr=config["ppo"]["learning_rate"]
         )
@@ -45,6 +47,9 @@ def test_ppo_is_constructed_from_config_without_training():
 
 def test_policy_and_frozen_normalization_round_trip(tmp_path):
     config = load_config()
+    config["observations"]["acquisition"] = False
+    config["normalization"]["observations"] = True
+    config["observations"]["object_geometry"] = False
     model, env = build_agent(lambda: gym.make("Pendulum-v1"), config)
     try:
         env.reset()
@@ -118,6 +123,7 @@ def test_policy_and_frozen_normalization_round_trip(tmp_path):
 ])
 def test_invalid_settings_are_rejected(section, key, value):
     config = load_config()
+    config["observations"]["acquisition"] = False
     (config if section is None else config[section])[key] = value
     with pytest.raises(ValueError):
         validate_config(config)
@@ -125,6 +131,7 @@ def test_invalid_settings_are_rejected(section, key, value):
 
 def test_progress_interval_defaults_to_one_thousand_and_is_independent_of_rollouts():
     config = load_config()
+    config["observations"]["acquisition"] = False
     assert config["progress_every_steps"] == 1000
     config["progress_every_steps"] = 7
     assert config["ppo"]["n_steps"] % config["progress_every_steps"] != 0
@@ -133,6 +140,7 @@ def test_progress_interval_defaults_to_one_thousand_and_is_independent_of_rollou
 
 def test_seed_choices_are_not_subject_to_experiment_split_rules():
     config = load_config()
+    config["observations"]["acquisition"] = False
     config["seed"] = 7
     config["validation"]["seed"] = 7
     config["test"]["seed"] = 7
@@ -144,6 +152,7 @@ def test_seed_choices_are_not_subject_to_experiment_split_rules():
 ])
 def test_removed_seed_management_settings_are_not_supported(key, value):
     config = load_config()
+    config["observations"]["acquisition"] = False
     config[key] = value
     with pytest.raises(ValueError):
         validate_config(config)
@@ -154,11 +163,12 @@ def test_training_cli_launches_one_configured_run_without_test_files(monkeypatch
     import rl.training as training
 
     config = load_config()
+    config["observations"]["acquisition"] = False
     config["seed"] = 7
     config["validation"]["episodes"] = 2
     calls = []
 
-    def record_run(make_env, settings, *, provenance, make_eval_env, evaluation_cases, config_paths):
+    def record_run(make_env, settings, *, provenance, make_eval_env, evaluation_cases, config_paths, **integration):
         assert config_paths == {"environment": "configs/environment.yaml",
                                 "controller": "configs/controller.yaml", "rl": "configs/rl.yaml"}
         calls.append(settings["seed"])
@@ -187,10 +197,11 @@ def test_training_cli_launches_one_configured_run_without_test_files(monkeypatch
 def test_training_bookkeeping_without_learning(monkeypatch, tmp_path):
     """A stub exercises launch bookkeeping without calling SB3.learn or updating weights."""
     class Agent:
+        policy = None  # Bookkeeping stub, not a learned-force policy.
         num_timesteps = 0
         _n_updates = 0
 
-        def learn(self, total_timesteps, callback, log_interval):
+        def learn(self, total_timesteps, callback, log_interval, reset_num_timesteps=True):
             assert total_timesteps == 40000
             assert log_interval == 1
             assert callback.config["validation"]["episodes"] == 1
@@ -204,6 +215,7 @@ def test_training_bookkeeping_without_learning(monkeypatch, tmp_path):
 
     class Normalization:
         closed = False
+        venv = type('Vector', (), {'envs': []})()
 
         def save(self, path):
             assert path.name == "normalization.pkl"
@@ -214,6 +226,7 @@ def test_training_bookkeeping_without_learning(monkeypatch, tmp_path):
     env = Normalization()
     monkeypatch.setattr("rl.training.build_agent", lambda make_env, config: (Agent(), env))
     config = load_config()
+    config["observations"]["acquisition"] = False
     config["total_timesteps"] = 40000  # Test bookkeeping independently of the user's run budget.
     config["validation"]["episodes"] = 1
     sources = {}
@@ -243,6 +256,7 @@ def test_training_bookkeeping_without_learning(monkeypatch, tmp_path):
 
 def test_run_directory_uses_explicit_name_without_overwriting(tmp_path):
     config = load_config()
+    config["observations"]["acquisition"] = False
     config["experiment"].update(output_root=str(tmp_path), run_id="grasp_experiment_1")
     validate_config(config)
     output = make_run_dir(config["experiment"])
@@ -258,6 +272,7 @@ def test_automatic_run_directory_includes_timestamp_and_name(tmp_path):
     import re
 
     config = load_config()
+    config["observations"]["acquisition"] = False
     config["experiment"].update(output_root=str(tmp_path), name="carton_size_study", run_id=None)
     validate_config(config)
     output = make_run_dir(config["experiment"])
@@ -272,8 +287,10 @@ def test_training_failure_is_recorded(monkeypatch, tmp_path):
 
     monkeypatch.setattr("rl.training.build_agent", fail)
     output = tmp_path / "failure"
+    config = load_config()
+    config["observations"]["acquisition"] = False
     with pytest.raises(RuntimeError, match="construction failed"):
-        train(None, load_config(), output, make_eval_env=None, evaluation_cases=[])
+        train(None, config, output, make_eval_env=None, evaluation_cases=[])
     manifest = json.loads((output / "manifest.json").read_text())
     assert manifest["status"] == "failed"
     assert manifest["actual_timesteps"] == 0
@@ -282,6 +299,7 @@ def test_training_failure_is_recorded(monkeypatch, tmp_path):
 def test_training_provenance_includes_frozen_inputs_and_resolved_settings():
     environment, controller = load_yaml("configs/environment.yaml"), load_yaml("configs/controller.yaml")
     config = load_config()
+    config["observations"]["acquisition"] = False
     evidence = training_provenance(environment, controller, config)
     assert "resolved_rl" not in evidence
     assert evidence["resolved_environment"] == environment

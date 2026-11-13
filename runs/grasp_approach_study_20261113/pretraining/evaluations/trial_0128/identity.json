@@ -1,0 +1,21 @@
+{
+  "generator": "outputs\\cup_no_carton_fresh50k_20261110\\bootstrap\\grasp_generator.pt",
+  "scoring": {
+    "pretraining": true,
+    "hold_seconds": 0.6332333333333335,
+    "hold_measurement": "executed overlap after lift-end, sampled at policy endpoints",
+    "settling_allowance_seconds": 1.0,
+    "criteria": {
+      "upright_degrees": 10.0,
+      "linear_speed": 0.01,
+      "angular_speed": 0.05,
+      "settle_seconds": 1.0,
+      "stable_seconds": 1.0
+    },
+    "finger_pose": "existing inner-face loaded-contact classifier"
+  },
+  "refinement": 1,
+  "case_sha256": "0d65a323efeeaac49acdc16fdfc47be239d6c6d31137922f7589d630e8174e83",
+  "success_key": "acquisition_success",
+  "policy_sha256": "3b95de9e668cf25269bb5f9483939c856afa57d87f3df201f6e2d2cc91df3866"
+}

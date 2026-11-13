@@ -1,0 +1,70 @@
+# SI units. Model-owned limits/gains are not repeated or overridden here.
+robot: assets/menagerie/unitree_g1/g1_with_hands.xml  # Robot MJCF path, relative to project root.
+keyframe: stand  # Named robot keyframe used for the initial posture.
+timestep: 0.002  # Seconds per MuJoCo physics step.
+controller_timestep: 0.01  # Seconds per controller update; whole multiple of timestep.
+contact_friction_tail: [0.005, 0.0001]  # Task-contact [torsional, rolling] friction; MuJoCo defaults.
+scene:  # Nominal geometry and physical properties.
+  table_height: 0.77  # Tabletop height above ground, metres.
+  table_xy: [0.48, -0.20]  # Table centre [world x, y], metres.
+  table_size: [0.60, 0.80, 0.05]  # Full table [x size, y size, thickness], metres.
+  carton_xy: [0.25, -0.34]  # Initial carton centre [world x, y], metres.
+  carton_mass: 0.10  # Carton mass, kg; nominal assumption, not measured.
+  carton_yaw_deg: 90.0  # Initial carton rotation about world z, degrees.
+  container_xy: [0.30, -0.17]  # Container centre [world x, y], metres.
+  container_size: [0.207, 0.205, 0.052]  # Internal container [x, y, depth], metres.
+  wall_thickness: 0.0015  # Container wall and floor thickness, metres.
+  sliding_friction: 1.0  # Task-surface sliding coefficient; robot friction stays native.
+objects:  # One uniformly chosen enabled type per episode; dimensions are metres.
+  types: [carton, bottle, cup, mug]  # One sampled type per episode; [carton] restores carton-only scenes.
+  segments: 16  # Convex sectors for circular geometry; multiple of four >=8.
+  carton:
+    dimensions: {length: 0.128, width: 0.089, height: 0.040}  # Measured carton.
+    variation_percent: 10  # Independent +/- percentage for dimensions; 0 fixes geometry.
+  bottle:
+    dimensions: {radius: 0.025, height: 0.090, neck_radius: 0.012, neck_height: 0.025}  # Synthetic test geometry, not measurements or robot limits.
+    variation_percent: 10  # Independent +/- percentage; invalid neck/body combinations are resampled.
+  cup:
+    dimensions: {radius: 0.035, height: 0.060, wall: 0.003, floor: 0.003}  # Synthetic open cup: outer radius, total height, material thicknesses.
+    variation_percent: 10  # Independent +/- percentage; interior must remain positive.
+  mug:
+    dimensions: {radius: 0.035, height: 0.060, wall: 0.003, floor: 0.003, handle_width: 0.018, handle_height: 0.030, handle_thickness: 0.006}  # Synthetic cup + rectangular handle; width/height describe its opening.
+    variation_percent: 10  # Independent +/- percentage; handle attachments must fit the body.
+variation:  # Uniform proposals; reject overlapping/unsupported layouts; equal bounds fix a value.
+  carton_xy: [[-0.005, 0.005], [-0.005, 0.005]]  # [x, y] offset ranges [min, max] from nominal, metres.
+  container_xy: [[-0.005, 0.005], [-0.005, 0.005]]  # [x, y] offset ranges [min, max] from nominal, metres.
+  carton_mass: [0.09, 0.11]  # Absolute mass range [min, max], kg.
+  sliding_friction: [0.9, 1.1]  # Absolute sliding-coefficient range [min, max].
+evaluation:  # Physical success criteria and standalone-controller settling time.
+  # Reporting criteria, not execution guards or physical robot limits.
+  upright_degrees: 10.0  # Maximum carton tilt for successful placement, degrees.
+  linear_speed: 0.01  # Maximum carton translational speed for placement, m/s.
+  angular_speed: 0.05  # Maximum carton angular speed for placement, rad/s.
+  settle_seconds: 1.0  # Extra time after demo in standalone execution; RL uses its episode config.
+  stable_seconds: 1.0  # Continuous successful-placement duration required, seconds.
+sampling:  # Scene-generation budget, not physical robot limits.
+  max_attempts: 1000  # Maximum layout proposals per scene before reporting failure.
+output: outputs/baseline  # Recording root; ordinary live/headless runs create no files.
+run:  # Interactive/headless simulation; independent of held-out testing.
+  seed: 96001  # Scene seed, sampled exactly as in evaluation.
+  controller: baseline  # baseline or baseline_ppo; the old checkpoint lacks the new observations.
+  compare: false  # Run baseline then baseline+PPO on the same scene when true.
+  checkpoint: runs/orion_residual_ppo_run_exploratory/best/step_000350000  # Policy directory with matching normalization; ignored for baseline.
+viewer:  # Shared live-viewer and video-recording settings.
+  mode: "live"  # Options: off, live, record, both.
+  lookat: [0.23, -0.22, 0.86]  # Camera target [world x, y, z], metres.
+  distance: 1.45  # Camera distance from target, metres.
+  azimuth: 135.0  # Horizontal camera angle, degrees.
+  elevation: -30.0  # Vertical camera angle, degrees.
+  refresh_hz: 30.0  # Maximum live-view refreshes per wall-clock second.
+  speed: 1.0  # Live playback multiplier when realtime is true; 1 = real time.
+  realtime: true  # Pace live simulation to wall time (true/false).
+  start_paused: false  # Open live viewer paused (true/false).
+  width: 960  # Recorded image width, pixels; even integer >=64.
+  height: 720  # Recorded image height, pixels; even integer >=64.
+  fps: 25.0  # Video frames per simulated second.
+  video_name: execution.mp4  # Recording filename; .mp4 only, no directory.
+  show_status: true  # Show execution-status overlay (true/false).
+  show_contacts: false  # Draw contact points (true/false).
+  show_frames: false  # Draw body coordinate axes (true/false).
+  hide_collision_meshes: true  # Hide collision-mesh visuals, not physics (true/false).

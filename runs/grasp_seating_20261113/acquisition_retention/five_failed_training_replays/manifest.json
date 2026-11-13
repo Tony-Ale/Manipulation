@@ -1,0 +1,408 @@
+[
+  {
+    "case": {
+      "seed": 2550524479,
+      "object_type": "cup",
+      "carton_xy": [
+        0.2502544787408782,
+        -0.3113489559557074
+      ],
+      "container_xy": [
+        0.29025555624099275,
+        -0.12226766349613248
+      ],
+      "object_dimensions": {
+        "radius": 0.04485426384209514,
+        "height": 0.08071108191641597,
+        "wall": 0.004675476928176067,
+        "floor": 0.004848557858609392
+      },
+      "carton_mass": 0.09264435538834534,
+      "sliding_friction": 0.9060436143794262,
+      "carton_size": [
+        0.08970852768419028,
+        0.08970852768419028,
+        0.08071108191641597
+      ],
+      "object_bounds": [
+        [
+          -0.04485426384209514,
+          -0.04485426384209514,
+          -0.04035554095820799
+        ],
+        [
+          0.04485426384209514,
+          0.04485426384209514,
+          0.04035554095820799
+        ]
+      ],
+      "sampling": {
+        "attempts": 1,
+        "rejected": []
+      }
+    },
+    "trial": 475,
+    "signature": "missed pickup",
+    "action": [
+      1.0,
+      -0.03130984306335449,
+      0.00584191270172596,
+      -0.017329953610897064,
+      0.0007220222032628953,
+      0.0015087842475622892,
+      0.002918573096394539,
+      -0.0357966274023056,
+      -0.03960747644305229,
+      0.017361478880047798,
+      0.008026965893805027,
+      0.013231023214757442,
+      0.009565440937876701,
+      -0.009350502863526344,
+      -0.03142152726650238,
+      0.02355927601456642,
+      -0.00019885518122464418,
+      -0.02094067633152008,
+      0.009021677076816559,
+      0.00849909707903862
+    ],
+    "expected": {
+      "acquisition_success": false,
+      "physical_pickup": false,
+      "status": "acquisition_failed",
+      "hold_failure_ticks": {
+        "not_airborne": 64,
+        "missing_inner_load": 64,
+        "pad_alignment": 64,
+        "tilt": 64
+      }
+    },
+    "video": "C:\\Users\\Oluwaseun\\Documents\\Robot Manipulation\\runs\\grasp_seating_20261113\\acquisition_retention\\five_failed_training_replays\\1_cup_2550524479.mp4",
+    "exact_saved_outcome": true,
+    "frame_count": 173,
+    "last_simulated_seconds": 8.63
+  },
+  {
+    "case": {
+      "seed": 2764788933,
+      "object_type": "cup",
+      "carton_xy": [
+        0.25058923226185065,
+        -0.3093188678410581
+      ],
+      "container_xy": [
+        0.29700436018571613,
+        -0.11716700761223964
+      ],
+      "object_dimensions": {
+        "radius": 0.038577335140331216,
+        "height": 0.08293321709088702,
+        "wall": 0.005229496813116657,
+        "floor": 0.0037231972920822158
+      },
+      "carton_mass": 0.09329642708380248,
+      "sliding_friction": 1.048637503754195,
+      "carton_size": [
+        0.07715467028066243,
+        0.07715467028066243,
+        0.08293321709088702
+      ],
+      "object_bounds": [
+        [
+          -0.038577335140331216,
+          -0.038577335140331216,
+          -0.04146660854544351
+        ],
+        [
+          0.038577335140331216,
+          0.038577335140331216,
+          0.04146660854544351
+        ]
+      ],
+      "sampling": {
+        "attempts": 1,
+        "rejected": []
+      }
+    },
+    "trial": 15,
+    "signature": "pickup with missing pad loads",
+    "action": [
+      2.0,
+      -0.023013871163129807,
+      0.021747834980487823,
+      -0.034130681306123734,
+      0.0031362345907837152,
+      0.00963773112744093,
+      0.007632100954651833,
+      -0.010314442217350006,
+      -0.0532224103808403,
+      -0.029355177655816078,
+      0.0078305434435606,
+      0.004517219960689545,
+      0.005871220957487822,
+      0.0005153275560587645,
+      -0.013626796193420887,
+      -0.03276273235678673,
+      -0.019966615363955498,
+      -0.029396750032901764,
+      0.0011383286910131574,
+      -0.008497240021824837
+    ],
+    "expected": {
+      "acquisition_success": false,
+      "physical_pickup": true,
+      "status": "acquisition_failed",
+      "hold_failure_ticks": {
+        "pad_alignment": 64,
+        "missing_inner_load": 32,
+        "not_airborne": 24
+      }
+    },
+    "video": "C:\\Users\\Oluwaseun\\Documents\\Robot Manipulation\\runs\\grasp_seating_20261113\\acquisition_retention\\five_failed_training_replays\\2_cup_2764788933.mp4",
+    "exact_saved_outcome": true,
+    "frame_count": 173,
+    "last_simulated_seconds": 8.63
+  },
+  {
+    "case": {
+      "seed": 3076052938,
+      "object_type": "l_block",
+      "carton_xy": [
+        0.25831524976766135,
+        -0.32026753048837364
+      ],
+      "container_xy": [
+        0.29545003232465705,
+        -0.08433363561534518
+      ],
+      "object_dimensions": {
+        "length": 0.09862504853994661,
+        "width": 0.08373816452701058,
+        "height": 0.06329187703211839,
+        "thickness": 0.03758904549978533
+      },
+      "carton_mass": 0.10693306885893439,
+      "sliding_friction": 1.0179939349432967,
+      "carton_size": [
+        0.09862504853994661,
+        0.08373816452701058,
+        0.06329187703211839
+      ],
+      "object_bounds": [
+        [
+          -0.049312524269973304,
+          -0.04186908226350529,
+          -0.031645938516059194
+        ],
+        [
+          0.049312524269973304,
+          0.04186908226350529,
+          0.031645938516059194
+        ]
+      ],
+      "sampling": {
+        "attempts": 1,
+        "rejected": []
+      }
+    },
+    "trial": 12,
+    "signature": "missed pickup",
+    "action": [
+      3.0,
+      -0.042658958584070206,
+      -0.04883287101984024,
+      0.012461827136576176,
+      -0.0004402491031214595,
+      -0.0007785553461872041,
+      0.010587524622678757,
+      -0.10429959744215012,
+      -0.02067882940173149,
+      0.0153104979544878,
+      -0.0004441073106136173,
+      -0.00725585175678134,
+      0.02367478795349598,
+      -0.013553392142057419,
+      -0.020267393440008163,
+      -0.02238791063427925,
+      -0.044262006878852844,
+      -0.007492224685847759,
+      -0.01837109588086605,
+      -0.009413398802280426
+    ],
+    "expected": {
+      "acquisition_success": false,
+      "physical_pickup": false,
+      "status": "acquisition_failed",
+      "hold_failure_ticks": {
+        "not_airborne": 64,
+        "missing_inner_load": 64,
+        "pad_alignment": 64
+      }
+    },
+    "video": "C:\\Users\\Oluwaseun\\Documents\\Robot Manipulation\\runs\\grasp_seating_20261113\\acquisition_retention\\five_failed_training_replays\\3_l_block_3076052938.mp4",
+    "exact_saved_outcome": true,
+    "frame_count": 173,
+    "last_simulated_seconds": 8.63
+  },
+  {
+    "case": {
+      "seed": 1581231189,
+      "object_type": "l_block",
+      "carton_xy": [
+        0.2756454909267989,
+        -0.3349922620472039
+      ],
+      "container_xy": [
+        0.295874374817668,
+        -0.08048973689931416
+      ],
+      "object_dimensions": {
+        "length": 0.10921445788645764,
+        "width": 0.07517763049230239,
+        "height": 0.08002462081336789,
+        "thickness": 0.03755561916706711
+      },
+      "carton_mass": 0.09140453065008541,
+      "sliding_friction": 1.0826998180059695,
+      "carton_size": [
+        0.10921445788645764,
+        0.07517763049230239,
+        0.08002462081336789
+      ],
+      "object_bounds": [
+        [
+          -0.05460722894322882,
+          -0.037588815246151194,
+          -0.040012310406683946
+        ],
+        [
+          0.05460722894322882,
+          0.037588815246151194,
+          0.040012310406683946
+        ]
+      ],
+      "sampling": {
+        "attempts": 1,
+        "rejected": []
+      }
+    },
+    "trial": 28,
+    "signature": "pickup with missing pad loads",
+    "action": [
+      2.0,
+      0.0042388285510241985,
+      0.018203245475888252,
+      0.04898662492632866,
+      -0.005894429050385952,
+      -0.014229167252779007,
+      0.029426023364067078,
+      0.010528690181672573,
+      0.009541924111545086,
+      0.0012770957546308637,
+      0.012381664477288723,
+      0.006943098269402981,
+      0.009276818484067917,
+      0.006373874377459288,
+      0.022560790181159973,
+      0.025122106075286865,
+      0.026452401652932167,
+      0.03605834022164345,
+      0.046519190073013306,
+      0.009437617845833302
+    ],
+    "expected": {
+      "acquisition_success": false,
+      "physical_pickup": true,
+      "status": "acquisition_failed",
+      "hold_failure_ticks": {
+        "missing_inner_load": 64,
+        "pad_alignment": 64,
+        "tilt": 64
+      }
+    },
+    "video": "C:\\Users\\Oluwaseun\\Documents\\Robot Manipulation\\runs\\grasp_seating_20261113\\acquisition_retention\\five_failed_training_replays\\4_l_block_1581231189.mp4",
+    "exact_saved_outcome": true,
+    "frame_count": 173,
+    "last_simulated_seconds": 8.63
+  },
+  {
+    "case": {
+      "seed": 3819708516,
+      "object_type": "bottle",
+      "carton_xy": [
+        0.25065672160606156,
+        -0.3476037060705378
+      ],
+      "container_xy": [
+        0.2941083850382071,
+        -0.07840758747072715
+      ],
+      "object_dimensions": {
+        "radius": 0.04141123494226299,
+        "height": 0.11237162193948119,
+        "neck_radius": 0.018875470915095362,
+        "neck_height": 0.03632229149839329
+      },
+      "carton_mass": 0.09863231021576527,
+      "sliding_friction": 0.923800278996703,
+      "carton_size": [
+        0.08282246988452598,
+        0.08282246988452598,
+        0.11237162193948119
+      ],
+      "object_bounds": [
+        [
+          -0.04141123494226299,
+          -0.04141123494226299,
+          -0.056185810969740596
+        ],
+        [
+          0.04141123494226299,
+          0.04141123494226299,
+          0.056185810969740596
+        ]
+      ],
+      "sampling": {
+        "attempts": 1,
+        "rejected": []
+      }
+    },
+    "trial": 53,
+    "signature": "missed pickup",
+    "action": [
+      2.0,
+      -0.006566586904227734,
+      0.040749095380306244,
+      0.056914445012807846,
+      -0.009966881014406681,
+      0.002323256805539131,
+      0.00789023470133543,
+      -0.017374951392412186,
+      0.05958770588040352,
+      -0.031076358631253242,
+      -0.0011865230044350028,
+      0.003153403289616108,
+      0.003903383854776621,
+      -0.031148940324783325,
+      -0.003131388919427991,
+      0.019109610468149185,
+      -0.011019217781722546,
+      -0.008794022724032402,
+      0.006937945261597633,
+      -0.0035131070762872696
+    ],
+    "expected": {
+      "acquisition_success": false,
+      "physical_pickup": false,
+      "status": "acquisition_failed",
+      "hold_failure_ticks": {
+        "not_airborne": 64,
+        "missing_inner_load": 64,
+        "pad_alignment": 64
+      }
+    },
+    "video": "C:\\Users\\Oluwaseun\\Documents\\Robot Manipulation\\runs\\grasp_seating_20261113\\acquisition_retention\\five_failed_training_replays\\5_bottle_3819708516.mp4",
+    "exact_saved_outcome": true,
+    "frame_count": 173,
+    "last_simulated_seconds": 8.63
+  }
+]

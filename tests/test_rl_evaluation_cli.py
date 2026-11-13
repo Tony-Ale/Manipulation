@@ -58,7 +58,7 @@ def evaluation_cli(tmp_path, monkeypatch):
                                     np.full(14, value), None))
         return model, normalizer
 
-    def evaluate_cases(make_env, cases, policies, output, manifest):
+    def evaluate_cases(make_env, cases, policies, output, manifest, **options):
         captured.update(manifest=manifest, cases=cases, output=output,
                         actions={key: predict(np.zeros(1)) for key, predict in policies.items()})
 
@@ -128,7 +128,10 @@ def test_cli_generates_and_records_identical_cases_without_input_json(
     assert manifest["case_sha256"] == evaluation.digest(expected)
     assert "case_file_sha256" not in manifest
     with (tmp_path / "results" / "summary.csv").open() as stream:
-        assert all(int(row["count"]) == count for row in csv.DictReader(stream))
+        for row in csv.DictReader(stream):
+            expected_count = (count if row["object_type"] == "all" else
+                              sum(case["object_type"] == row["object_type"] for case in expected))
+            assert int(row["count"]) == expected_count
     with (tmp_path / "results" / "episodes.csv").open() as stream:
         rows = list(csv.DictReader(stream))
     assert len(rows) == count * 2
@@ -147,6 +150,15 @@ def test_cli_uses_configured_paths(evaluation_cli, monkeypatch):
 def test_validation_override_uses_validation_settings(evaluation_cli):
     evaluation_cli.invoke(*evaluation_cli.bundles, split="validation")
     assert len(evaluation_cli.captured["cases"]) == 2
+
+
+def test_cli_records_revised_settings_without_rewriting_checkpoint(evaluation_cli):
+    run = evaluation_cli
+    snapshots = [(path / "manifest.json").read_bytes() for path in run.bundles]
+    run.environment["scene"]["carton_mass"] *= 2
+    run.invoke(*run.bundles)
+    assert run.captured["manifest"]["environment"]["scene"]["carton_mass"] == run.environment["scene"]["carton_mass"]
+    assert [(path / "manifest.json").read_bytes() for path in run.bundles] == snapshots
 
 
 def test_baseline_only_does_not_load_a_policy(evaluation_cli, monkeypatch):

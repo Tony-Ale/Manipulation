@@ -1,0 +1,98 @@
+{
+  "experiment": {
+    "name": "multiobject_grasp_release_pilot",
+    "output_root": "runs",
+    "run_id": "multiobject_grasp_release_pilot"
+  },
+  "seed": 42,
+  "device": "cpu",
+  "episode": {
+    "episode_length": 322,
+    "time_step": 0.05
+  },
+  "total_timesteps": 40960,
+  "progress_every_steps": 1000,
+  "checkpoint_every_steps": 20480,
+  "logging": {
+    "tensorboard": true,
+    "every_rollouts": 1
+  },
+  "normalization": {
+    "observations": true,
+    "rewards": false,
+    "clip_observations": 10.0
+  },
+  "observations": {
+    "joint_position": true,
+    "joint_velocity": true,
+    "carton_velocity_container": true,
+    "carton_in_container": true,
+    "hand_in_carton": true,
+    "carton_in_robot": true,
+    "container_in_robot": true,
+    "baseline_command": true,
+    "desired_carton_in_container": true,
+    "desired_hand_in_robot": true,
+    "object_dimensions": true,
+    "contacts": true,
+    "progress_remaining_stability": true,
+    "previous_action": true,
+    "plan_available": true,
+    "grasp_goal": true,
+    "finger_contacts": true,
+    "obstacle_clearance": true,
+    "object_geometry": true,
+    "point_count": 128,
+    "point_layers": [
+      32,
+      64
+    ]
+  },
+  "ppo": {
+    "learning_rate": 3e-06,
+    "n_steps": 1024,
+    "batch_size": 64,
+    "n_epochs": 4,
+    "gamma": 0.998,
+    "gae_lambda": 1.0,
+    "clip_range": 0.2,
+    "normalize_advantage": true,
+    "ent_coef": 0.0,
+    "vf_coef": 0.5,
+    "max_grad_norm": 0.5,
+    "target_kl": 0.02
+  },
+  "policy": {
+    "actor_layers": [
+      128,
+      128
+    ],
+    "critic_layers": [
+      128,
+      128
+    ],
+    "activation_fn": "tanh",
+    "log_std_init": -5.0,
+    "ortho_init": true
+  },
+  "reward": {
+    "success": 1.0,
+    "shaping_scale": 0.1,
+    "reach_weight": 0.1,
+    "grasp_weight": 0.35,
+    "transport_weight": 0.7,
+    "placement_weight": 1.0,
+    "collision_weight": 0.01
+  },
+  "validation": {
+    "every_steps": 20480,
+    "seed": 97001,
+    "episodes": 20
+  },
+  "test": {
+    "policy": "runs/orion_residual_ppo_run_exploratory/best/step_000350000",
+    "output": "test_results/heldout_ppo_350k",
+    "seed": 96001,
+    "episodes": 500
+  }
+}

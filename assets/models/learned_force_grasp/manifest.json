@@ -1,0 +1,14 @@
+{
+  "kind": "inference_export",
+  "status": "complete",
+  "actual_timesteps": 12288,
+  "optimizer_updates": 0,
+  "grasp_samples": 0,
+  "grasp_updates": 0,
+  "source_policy": "outputs\\learned_force_placement_20261102\\calibrated_release_12288\\run\\checkpoints\\final_step_000012288",
+  "source_policy_sha256": "b53e555b555ca8fdc44f1fec3ca2d006bbd79e1e78101dcd7d2dcb41f024f1ca",
+  "source_generator": "outputs\\supervised_grasp_generation_20261101\\generator.pt",
+  "source_generator_sha256": "acc69a2f1d3d981778908f5dc63fc5c5bfcde7ad2aefcfe5a309e386b3ea56d9",
+  "optimizer": "Fresh production optimizer. Inference tensor export, not exact training resumption.",
+  "performance": "Combined selector-free planner/neural-generator production path has not been benchmarked; historical46/50 is not its score."
+}

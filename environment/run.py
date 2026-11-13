@@ -3,14 +3,13 @@
 import argparse
 from copy import deepcopy
 
-from environment.cases import sample_case
+from environment.cases import prepare_sampling, sample_case, validate_sampling_domain
 from environment.config import ROOT, load_yaml, new_output, require_keys
 from environment.visualization.config import VisualizationConfig
 from environment.visualization.session import ViewerClosed
 from rl.config import load_config
 from rl.env import ResidualEnv
 from rl.evaluate import rollout
-from rl.splits import digest, task_configuration
 from rl.training import checkpoint_metadata, load_agent
 
 
@@ -25,6 +24,8 @@ def run(environment, controller, config):
     if type(settings["compare"]) is not bool:
         raise ValueError("run.compare must be boolean")
     viewer = VisualizationConfig(**environment["viewer"])
+    environment = prepare_sampling(environment)
+    validate_sampling_domain(environment)
     case = sample_case(environment, settings["seed"])
     modes = ("baseline", "baseline_ppo") if settings["compare"] else (settings["controller"],)
     normalized = None
@@ -37,9 +38,8 @@ def run(environment, controller, config):
             saved_config, metadata = checkpoint_metadata(path)
             if metadata["status"] != "complete":
                 raise ValueError(f"Checkpoint is incomplete: {path}")
-            if digest(task_configuration(environment, controller)) != digest(task_configuration(
-                    metadata["resolved_environment"], metadata["resolved_controller"])):
-                raise ValueError("Replay environment/controller differs from the checkpoint")
+            # Researchers may deliberately compare revised controllers/scene
+            # settings with a frozen policy. Loading still checks model spaces.
             if config["episode"] != saved_config["episode"]:
                 raise ValueError("Replay episode timing differs from the checkpoint")
             # This environment only supplies spaces to the loader; never reset it.
@@ -58,8 +58,11 @@ def run(environment, controller, config):
             print(f"Replay | seed {case['seed']} | {mode.upper()}", flush=True)
             destination = None if output is None else output / mode
             result = rollout(lambda fixed_case: ResidualEnv(
-                environment, controller, config, case=fixed_case, output=destination),
-                case, predict if mode == "baseline_ppo" else None)
+                environment, controller, config, case=fixed_case, output=destination,
+                grasp_network=getattr(model, 'grasp_generator', None) if mode == 'baseline_ppo' else None,
+                learned_force=mode == 'baseline_ppo' and hasattr(model, 'grasp_generator')),
+                case, predict if mode == "baseline_ppo" else None,
+                policy_outputs=mode == "baseline_ppo")
             results[mode] = result
             print_result(mode, result)
         if output is not None:

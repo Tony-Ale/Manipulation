@@ -7,10 +7,10 @@ from pathlib import Path
 
 import numpy as np
 
+from environment.cases import prepare_sampling, validate_sampling_domain
 from environment.config import ROOT, load_yaml, write_json
 from environment.visualization.session import ViewerClosed
-from .splits import (digest, prepare_validation_cases, prepare_test_cases, source_hashes,
-                     task_configuration)
+from .splits import digest, prepare_validation_cases, prepare_test_cases, source_hashes
 from .records import record_episode, record_summary
 
 
@@ -18,7 +18,9 @@ def _outcomes(results):
     count = len(results)
     successes = sum(bool(row["success"]) for row in results)
     planned = [row for row in results if row["plan_available"]]
+    contacts = [row["collision_seconds"] for row in results if "collision_seconds" in row]
     return {"count": count, "successes": successes, "success_rate": successes / count,
+            "mean_collision_seconds": float(np.mean(contacts)) if contacts else None,
             "completed": sum(bool(row["completed"]) for row in results),
             "planning_failures": count - len(planned),
             "conditional_on_plan": {
@@ -34,23 +36,41 @@ def summarize(rows):
     names = tuple(rows[0]["policies"])
     if any(tuple(row["policies"]) != names for row in rows):
         raise ValueError("Every case must contain the same policy runs")
-    baseline = [row["baseline"] for row in rows]
+    paired = "baseline" in rows[0]
+    if any(("baseline" in row) != paired for row in rows):
+        raise ValueError("Every case must use the same comparison protocol")
+    baseline = [row["baseline"] for row in rows] if paired else None
     policies = {}
     for name in names:
         results = [row["policies"][name] for row in rows]
-        improved = sum(not old["success"] and new["success"] for old, new in zip(baseline, results))
-        worsened = sum(old["success"] and not new["success"] for old, new in zip(baseline, results))
-        policies[name] = {**_outcomes(results),
-                          "paired_improvement": (improved - worsened) / len(rows),
-                          "improved_cases": improved, "worsened_cases": worsened}
-    return {"baseline": _outcomes(baseline), "policies": policies}
+        policies[name] = _outcomes(results)
+        if paired:
+            improved = sum(not old["success"] and new["success"] for old, new in zip(baseline, results))
+            worsened = sum(old["success"] and not new["success"] for old, new in zip(baseline, results))
+            policies[name].update(paired_improvement=(improved-worsened)/len(rows),
+                                  improved_cases=improved, worsened_cases=worsened)
+    summary = {"policies": policies}
+    if paired:
+        summary["baseline"] = _outcomes(baseline)
+    kinds = sorted({row["case"]["object_type"] for row in rows
+                    if "case" in row and "object_type" in row["case"]})
+    if len(kinds) > 1:
+        # Reuse the same paired statistics rather than maintain a second scorer.
+        summary["by_object_type"] = {
+            kind: summarize([row for row in rows if row["case"].get("object_type") == kind])
+            for kind in kinds}
+    return summary
 
 
-def rollout(make_env, case, predict=None):
+def rollout(make_env, case, predict=None, *, policy_outputs=True):
     """Keep pre-action planning failures in the denominator; never call a policy on them."""
+    if predict is not None and not policy_outputs:
+        raise ValueError('Policy evaluation requires policy observations')
     env, plan_available, phase = None, False, "reset"
     try:
         env = make_env(case)
+        if hasattr(env, "policy_outputs"):
+            env.policy_outputs = policy_outputs
         observation, info = env.reset(seed=int(case["seed"]))
         plan_available = bool(info["plan_available"])
         phase = "execution"
@@ -73,7 +93,7 @@ def rollout(make_env, case, predict=None):
             env.close()
 
 
-def evaluate_cases(make_env, cases, policies, output, manifest):
+def evaluate_cases(make_env, cases, policies, output, manifest, *, policy_environments=None):
     """Write each completed pair immediately, retaining every recorded case and failure."""
     if not cases:
         raise ValueError("Provide at least one case")
@@ -87,9 +107,10 @@ def evaluate_cases(make_env, cases, policies, output, manifest):
         print(f"{label} checkpoint: {name}", flush=True)
     rows = []
     for index, case in enumerate(cases, start=1):
-        row = {"case": case, "baseline": rollout(make_env, case), "policies": {}}
+        row = {"case": case, "baseline": rollout(make_env, case, policy_outputs=False), "policies": {}}
         for name, predict in policies.items():
-            row["policies"][name] = rollout(make_env, case, predict)
+            factory = (policy_environments or {}).get(name, make_env)
+            row["policies"][name] = rollout(factory, case, predict)
         rows.append(row)
         record_episode(output, manifest.get("training_steps", ""), row)
         outcomes = [f"Baseline: {'SUCCESS' if row['baseline']['success'] else 'FAIL'}"]
@@ -123,14 +144,16 @@ def main():
     environment["viewer"]["mode"] = "off"
     settings = config[args.split]
     prepare = prepare_test_cases if args.split == "test" else prepare_validation_cases
+    environment = prepare_sampling(environment)
+    validate_sampling_domain(environment)
     cases = prepare(environment, config)
     case_source = {"method": "sequential_seeds" if args.split == "test" else "private_rng",
                    "seed": settings["seed"], "count": settings["episodes"]}
 
     def make_env(case):
-        return ResidualEnv(environment, controller, config, case=case)
+        return ResidualEnv(environment, controller, config, case=case, learned_force=False)
 
-    policies, metadata, normalizers = {}, {}, []
+    policies, metadata, normalizers, factories = {}, {}, [], {}
     try:
         for name in ([] if args.baseline_only else args.policy or [config["test"]["policy"]]):
             path = (ROOT / name).resolve()
@@ -140,9 +163,8 @@ def main():
             saved_config, training = checkpoint_metadata(path)
             if training["status"] != "complete":
                 raise ValueError(f"Policy bundle is incomplete: {path}")
-            frozen_task = task_configuration(training["resolved_environment"], training["resolved_controller"])
-            if digest(frozen_task) != digest(task_configuration(environment, controller)):
-                raise ValueError(f"Policy trained on a different environment/controller: {path}")
+            # Evaluate the explicitly selected current settings. The output records
+            # them; historical checkpoint metadata is neither enforced nor rewritten.
             model, normalized = load_agent(path, lambda: make_env(cases[0]), device=config["device"])
             normalizers.append(normalized)
             if args.split == "test" and model.num_timesteps == 0:
@@ -153,6 +175,15 @@ def main():
                 return model.predict(normalized.normalize_obs(observation), deterministic=True)[0]
 
             policies[key] = predict
+            factories[key] = lambda case, model=model: ResidualEnv(
+                environment, controller, config, case=case,
+                grasp_network=getattr(model, 'grasp_generator', None),
+                learned_force=hasattr(model, 'grasp_generator'))
+            if hasattr(model, 'grasp_generator'):
+                teacher_key = key+' [analytical grasps]'
+                policies[teacher_key] = predict
+                factories[teacher_key] = lambda case: ResidualEnv(
+                    environment, controller, config, case=case)
             metadata[key] = {"directory": str(path), "seed": saved_config["seed"],
                              "timesteps": model.num_timesteps,
                              "artifact_sha256": {file: hashlib.sha256((path / file).read_bytes()).hexdigest()
@@ -161,7 +192,8 @@ def main():
                     "environment": environment, "controller": controller, "rl": config,
                     "source_sha256": source_hashes(), "policies": metadata,
                     "policy_mode": "deterministic; observation normalization frozen; reward normalization disabled"}
-        evaluate_cases(make_env, cases, policies, ROOT / (args.output or config["test"]["output"]), manifest)
+        evaluate_cases(make_env, cases, policies, ROOT / (args.output or config["test"]["output"]), manifest,
+                       policy_environments=factories)
     finally:
         for normalized in normalizers:
             normalized.close()

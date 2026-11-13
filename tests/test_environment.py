@@ -48,6 +48,7 @@ def test_native_joint_actuator_and_mesh_properties(config):
 def test_size_mass_inertia_and_object_only_friction(config):
     case = sample_case(config, 42)
     case.update(carton_size=[.10, .075, .03], carton_mass=.08, sliding_friction=.7)
+    case["object_dimensions"] = dict(length=.10, width=.075, height=.03)
     scene = Scene(config, case)
     body, geom = scene.model.body("carton").id, scene.model.geom("carton_geom").id
     np.testing.assert_allclose(scene.model.geom_size[geom], np.array(case["carton_size"]) / 2)
@@ -58,13 +59,16 @@ def test_size_mass_inertia_and_object_only_friction(config):
 
 
 def test_case_sampling_all_five_parameters(config):
-    config["variation"]["carton_size"] = [[.10, .15], [.07, .10], [.03, .05]]
+    config["objects"]["types"] = ["carton"]
+    config["objects"]["carton"]["variation_percent"] = 20
     first, repeat, other = sample_case(config, 12), sample_case(config, 12), sample_case(config, 13)
     assert first == repeat
     assert all(first[field] != other[field] for field in config["variation"])
     default = load_yaml("configs/environment.yaml")
-    bounds = np.asarray(default["variation"]["carton_size"])
-    nominal = np.asarray(default["scene"]["carton_size"])
+    default["objects"]["types"] = ["carton"]
+    default["objects"]["carton"]["variation_percent"] = {"min": -10, "max": 10}
+    nominal = np.array(list(default["objects"]["carton"]["dimensions"].values()))
+    bounds = np.column_stack([nominal * .9, nominal * 1.1])
     np.testing.assert_allclose(bounds[:, 0], nominal * .9)
     np.testing.assert_allclose(bounds[:, 1], nominal * 1.1)
     sampled = sample_case(default, 12)["carton_size"]
@@ -96,6 +100,53 @@ def test_controls_obey_only_native_ranges(config):
             assert lo - 1e-9 <= scene.data.qfrc_actuator[dof] <= hi + 1e-9
 
 
+@pytest.mark.parametrize("kind", ["carton", "bottle", "cup", "mug", "ball"])
+def test_floor_collider_preserves_the_exposed_solid_union(config, kind):
+    config["objects"]["types"] = [kind]
+    scene = Scene(config, sample_case(config, 42))
+    floor = scene.model.geom("container_floor")
+    parameters = scene.parameters
+    assert floor.pos[2] + floor.size[2] == pytest.approx(parameters["wall_thickness"])
+    assert floor.pos[2] - floor.size[2] == pytest.approx(-parameters["table_size"][2])
+    # Every added floor point lies in the table's original occupied volume.
+    offset = np.abs(np.asarray(parameters["container_xy"]) - parameters["table_xy"])
+    assert np.all(offset + floor.size[:2] <= np.asarray(parameters["table_size"][:2]) / 2)
+
+
+def test_floor_does_not_extend_into_free_space_beyond_table(config):
+    case = sample_case(config, 42)
+    case["container_xy"] = [config["scene"]["table_xy"][0] + config["scene"]["table_size"][0],
+                            config["scene"]["table_xy"][1]]
+    scene = Scene(config, case)
+    floor = scene.model.geom("container_floor")
+    assert floor.pos[2] - floor.size[2] == pytest.approx(0.)
+    assert floor.pos[2] + floor.size[2] == pytest.approx(scene.parameters["wall_thickness"])
+
+
+@pytest.mark.parametrize("kind", ["carton", "bottle", "cup", "mug", "ball"])
+def test_dropped_object_has_floor_support_not_underlying_table_contact(config, kind):
+    """Physics fixture only: no controller or training reset places objects here."""
+    config["objects"]["types"] = [kind]
+    scene = Scene(config, sample_case(config, 42))
+    data = mujoco.MjData(scene.model)
+    for name, angle in scene.home.items():
+        data.qpos[scene.model.joint(name).qposadr[0]] = angle
+        data.ctrl[scene.model.actuator(name).id] = angle
+    address = scene.model.joint("carton_free").qposadr[0]
+    parameters = scene.parameters
+    data.qpos[address:address + 3] = [*parameters["container_xy"],
+        parameters["table_height"] + parameters["wall_thickness"] + 1.5 * scene.geometry.size[2]]
+    data.qpos[address + 3:address + 7] = [1., 0., 0., 0.]
+    for _ in range(round(1. / config["timestep"])):
+        mujoco.mj_step(scene.model, data)
+    mujoco.mj_forward(scene.model, data)
+    scene.data = data
+    state = scene.observe()
+    assert state["forces"].get("container_floor", 0.) > 0.
+    assert state['support_force'] > 0.
+    assert not state["relations"]["floor"]
+
+
 @pytest.mark.parametrize("bad", [0, -1, float("nan")])
 def test_invalid_scene_data_is_rejected(config, bad):
     config["scene"]["carton_mass"] = bad
@@ -123,13 +174,17 @@ def test_obsolete_controller_period_name_is_rejected(config):
 
 
 def test_sampler_conditions_on_geometry_and_records_rejections(config):
+    # Place this fixture near the overlap boundary; the ordinary scene need not
+    # produce rejections merely to exercise their accounting.
+    config["objects"]["types"] = ["carton"]
+    config["scene"]["container_xy"][1] = -.17
     proposals = [sample_case(config, seed) for seed in range(94001, 94041)]
     assert any(case["sampling"]["rejected"] for case in proposals)
     for case in proposals:
-        assert invalid_layout(config["scene"], case) is None
+        assert invalid_layout(config["scene"], case, config["sampling"]["minimum_clearance"]) is None
         assert case["sampling"]["attempts"] == len(case["sampling"]["rejected"]) + 1
         for rejected in case["sampling"]["rejected"]:
-            assert invalid_layout(config["scene"], rejected["case"]) == rejected["reason"]
+            assert invalid_layout(config["scene"], rejected["case"], config["sampling"]["minimum_clearance"]) == rejected["reason"]
     assert proposals[7] == sample_case(config, 94008)
 
 
@@ -149,3 +204,28 @@ def test_layout_geometry_uses_yaw_and_table_support(config, yaw):
     assert invalid_layout(config["scene"], case) == "carton_container_footprints_not_separated"
     case["carton_xy"] = [3., 3.]
     assert invalid_layout(config["scene"], case) == "carton_not_fully_supported_by_table"
+
+
+def test_feedback_uses_native_clipping_at_every_substep(config):
+    scene = Scene(config)
+    calls = []
+    requested = scene.data.ctrl.copy()
+    limited = scene.model.actuator_ctrllimited.astype(bool)
+    requested[limited] = scene.model.actuator_ctrlrange[limited, 1] + 1.
+
+    def feedback():
+        calls.append(float(scene.data.time))
+        return requested
+
+    scene.step(scene.data.ctrl.copy(), feedback=feedback)
+    assert len(calls) == round(config['controller_timestep'] / scene.model.opt.timestep) + 1
+    np.testing.assert_array_equal(scene.data.ctrl[limited], scene.model.actuator_ctrlrange[limited, 1])
+
+
+@pytest.mark.parametrize('invalid', [np.zeros(1), np.full(14, np.nan)])
+def test_feedback_invalid_input_does_not_advance_physics(config, invalid):
+    scene = Scene(config)
+    before = scene.data.time
+    with pytest.raises(ValueError, match='finite input'):
+        scene.step(scene.data.ctrl.copy(), feedback=lambda: invalid)
+    assert scene.data.time == before

@@ -1,0 +1,365 @@
+{
+  "resolved_environment": {
+    "robot": "assets/menagerie/unitree_g1/g1_with_hands.xml",
+    "keyframe": "stand",
+    "timestep": 0.002,
+    "controller_timestep": 0.01,
+    "contact_friction_tail": [
+      0.005,
+      0.0001
+    ],
+    "scene": {
+      "table_height": 0.77,
+      "table_xy": [
+        0.48,
+        -0.2
+      ],
+      "table_size": [
+        0.6,
+        0.8,
+        0.05
+      ],
+      "carton_xy": [
+        0.25,
+        -0.34
+      ],
+      "carton_size": [
+        0.128,
+        0.089,
+        0.04
+      ],
+      "carton_mass": 0.1,
+      "carton_yaw_deg": 90.0,
+      "container_xy": [
+        0.3,
+        -0.17
+      ],
+      "container_size": [
+        0.207,
+        0.205,
+        0.052
+      ],
+      "wall_thickness": 0.0015,
+      "sliding_friction": 1.0
+    },
+    "variation": {
+      "carton_xy": [
+        [
+          -0.005,
+          0.005
+        ],
+        [
+          -0.005,
+          0.005
+        ]
+      ],
+      "container_xy": [
+        [
+          -0.005,
+          0.005
+        ],
+        [
+          -0.005,
+          0.005
+        ]
+      ],
+      "carton_mass": [
+        0.09,
+        0.11
+      ],
+      "sliding_friction": [
+        0.9,
+        1.1
+      ],
+      "carton_size": [
+        [
+          0.1152,
+          0.1408
+        ],
+        [
+          0.0801,
+          0.0979
+        ],
+        [
+          0.036,
+          0.044
+        ]
+      ]
+    },
+    "evaluation": {
+      "upright_degrees": 10.0,
+      "linear_speed": 0.01,
+      "angular_speed": 0.05,
+      "settle_seconds": 1.0,
+      "stable_seconds": 1.0
+    },
+    "sampling": {
+      "max_attempts": 1000
+    },
+    "output": "outputs/baseline",
+    "viewer": {
+      "mode": "off",
+      "lookat": [
+        0.23,
+        -0.22,
+        0.86
+      ],
+      "distance": 1.45,
+      "azimuth": 135.0,
+      "elevation": -30.0,
+      "refresh_hz": 30.0,
+      "speed": 1.0,
+      "realtime": true,
+      "start_paused": false,
+      "width": 960,
+      "height": 720,
+      "fps": 25.0,
+      "video_name": "execution.mp4",
+      "show_status": true,
+      "show_contacts": false,
+      "show_frames": false,
+      "hide_collision_meshes": true
+    }
+  },
+  "resolved_controller": {
+    "demonstration": "data/demonstration/reference.json",
+    "ik": {
+      "solver": "daqp",
+      "position_cost": 1.0,
+      "orientation_cost": 0.5,
+      "posture_cost": 0.0001,
+      "damping": 0.001,
+      "iterations": 100,
+      "position_tolerance": 0.001,
+      "orientation_tolerance": 0.01,
+      "joint_waypoint_step_rad": 0.5
+    },
+    "grasp": {
+      "closure_samples": 11,
+      "roll_samples": 5
+    },
+    "reaching": {
+      "seed": 42,
+      "iterations": 2000,
+      "extension_rad": 0.2,
+      "collision_resolution_rad": 0.02
+    }
+  },
+  "resolved_rl": {
+    "experiment": {
+      "name": "orion_residual_ppo_exploratory",
+      "output_root": "runs",
+      "run_id": "orion_residual_ppo_run_exploratory"
+    },
+    "seed": 42,
+    "device": "cpu",
+    "episode": {
+      "episode_length": 322,
+      "time_step": 0.05
+    },
+    "total_timesteps": 500000,
+    "progress_every_steps": 1000,
+    "checkpoint_every_steps": 25000,
+    "logging": {
+      "tensorboard": true,
+      "every_rollouts": 1
+    },
+    "normalization": {
+      "observations": true,
+      "rewards": false,
+      "clip_observations": 10.0
+    },
+    "ppo": {
+      "learning_rate": 3e-06,
+      "n_steps": 1024,
+      "batch_size": 64,
+      "n_epochs": 4,
+      "gamma": 0.998,
+      "gae_lambda": 1.0,
+      "clip_range": 0.2,
+      "normalize_advantage": true,
+      "ent_coef": 0.0,
+      "vf_coef": 0.5,
+      "max_grad_norm": 0.5,
+      "target_kl": 0.02
+    },
+    "policy": {
+      "actor_layers": [
+        128,
+        128
+      ],
+      "critic_layers": [
+        128,
+        128
+      ],
+      "activation_fn": "tanh",
+      "log_std_init": -5.0,
+      "ortho_init": true
+    },
+    "reward": {
+      "success": 1.0,
+      "shaping_scale": 0.1,
+      "reach_weight": 0.1,
+      "grasp_weight": 0.35,
+      "transport_weight": 0.7,
+      "placement_weight": 1.0
+    },
+    "evaluation": {
+      "every_steps": 50000,
+      "seed": 97001,
+      "episodes": 50,
+      "development_seed_start": 95001,
+      "development_count": 40,
+      "held_out_seed_start": 96001,
+      "held_out_count": 500,
+      "confidence_level": 0.95
+    }
+  },
+  "source_sha256": {
+    "environment/__init__.py": "2a26e64ea7934e1f9a7c57b91d4cba03d15a4ea700c2d2c3db8f79ed6adc5e26",
+    "environment/cases.py": "fab3ae4f4f25153a60d2496e670c33b83f8026d2310222c05fde77e07db5dd3c",
+    "environment/config.py": "3e98babd772b9fd1d6c0129695a5b1f175d181603f95e40f9d02ff3e75f7f9fe",
+    "environment/fetch_robot.py": "50927d72c552ed5bba08554efa5b0c05c6774ee2b312efc6df9630db12d0553d",
+    "environment/model.py": "1179e22a846d93fa125730353029b948ffcc9fe6814c5523a94badab5aa9a0f3",
+    "environment/scene.py": "7f4ffc97cfd2022f8d1e4e977539fc9c1124b4e4fe7fbad45ded86ed84306ad1",
+    "environment/visualization/__init__.py": "3b8762b1d21600c10fc122f2984b0f3a4f9408f15fece5f62987e2c78ffaf545",
+    "environment/visualization/config.py": "8077501182f7a963c1f3fc0cfbc3b3f25053b6cbed5f82e1a1e8d132c01cccfb",
+    "environment/visualization/session.py": "c69105ca835cb426a89d7ab89b85f47028a53272d92adececc0ac635df286208",
+    "controller/__init__.py": "6a68f07448a3c873b166838ff8d7c1a9e2aae2a8ff5380baea9417e28e448dac",
+    "controller/benchmark.py": "5f081bb1ae3a4da50a827af5ff25b47c534523b5e85c5669b6b915c49e3ac236",
+    "controller/demonstration/__init__.py": "90f75e73c17d30fd1530cee969348f1d8a1971fba96f23c06a4fac34a1e5a7f6",
+    "controller/demonstration/calibration/__init__.py": "bc68999e8414679e37994eacca9b2a7dccea853efe77b31216ace5a9aba5fbca",
+    "controller/demonstration/calibration/calibration.py": "e1ccd71b1db6874eab5313f5be95eafbef7cc64bc457d069bba3db126fa6bcd3",
+    "controller/demonstration/calibration/diagnostics.py": "7a4e680ec9b18e0f2c94dd568f53c2bea6ac3291e9af1e43b4aac082e2513be3",
+    "controller/demonstration/calibration/extract.py": "dd0cf576d0c37f47657877756f9662fb1c3b9d79a6a3289704404512ba41f41f",
+    "controller/demonstration/calibration/geometry.py": "6a597807c087894a7190d8342d21b409d343f9c1dd2626a6a38405fce4c2c38f",
+    "controller/demonstration/calibration/multiface.py": "8faebd79a106895f55a58e857e1a6fb8dd72f57a8607b0e11edff706260c9643",
+    "controller/demonstration/calibration/prepare_refinement.py": "989e26d0c4b6687eb61a6f1445a3f97a5e1973fd3dac82573e7a0893e4807ee3",
+    "controller/demonstration/calibration/refine_edges.py": "bd51d78d7ea99f164f9794ceba609a402856ef095a7a726b99e6c5087c90bfd7",
+    "controller/demonstration/calibration/refinement_study.py": "39d62ce5a1dbb08b3dfbc66ae8cc7c21e6b149bbfd9be36d5edd320fedec67a0",
+    "controller/demonstration/calibration/review_crops.py": "37e1a9b4525c9b847ff46746d5917bf45aa58babe6185430bb79059ccb8340aa",
+    "controller/demonstration/calibration/run.py": "6555dfab65f19bea57ec36fa8f1ec48c522bb37130fdeadf59b2cc1014433c29",
+    "controller/demonstration/calibration/run_multiface.py": "15bc7c6419dfc19c9cc8c90ffabbb6c54c39a3b0751dd3de3ae0f8b18191c62a",
+    "controller/demonstration/calibration/vision_inference.py": "3e5f433a1bf8964e9d9e59c849369529b93250208083e7eaecac28d99acd3a66",
+    "controller/demonstration/calibration/vision_study.py": "2db3325a26855073a390da3fe25b4ca6b0daea0a54d6cf58b62ddd888c432d11",
+    "controller/demonstration/graphs/__init__.py": "1659c6bda729bc7c68f1ce4db40ed196136355ab5df93b93c82477804cfa8d45",
+    "controller/demonstration/graphs/model.py": "7bd584156f4b2e59f92c014cff68a43b5d89c74c19712e802293277b2f50ccd7",
+    "controller/demonstration/graphs/run.py": "3eb26ad3794ca9db90f5cea720e107321cb2019c143df705e9898dd0d4445ccc",
+    "controller/demonstration/graphs/visualize.py": "a73d430992f18c9d140bdefdb1ec57de82fa99948d906b25f35780463cfc0f2a",
+    "controller/demonstration/pipeline.py": "2317cfd1a976c08d3036835bd1ea1603ad814e3a0ece4416ce27a7a26a8f0dc7",
+    "controller/demonstration/reconstruction/__init__.py": "e1c7abcf9087fabb4b9ceb5f5703d78b97c2a14936a30263dd2fb084f2818b0e",
+    "controller/demonstration/reconstruction/gap_study.py": "8afa0c10ec8af1befeeceb39f60127c48e577bc199fe6fcadf547c0d182204a6",
+    "controller/demonstration/reconstruction/pose.py": "f4a8fe2dcd6d09d711433376d5048a557309bc50142afa036c475edd8728d01a",
+    "controller/demonstration/reconstruction/run.py": "2a97bcf0258f9a207003e572fa7f08f8f1dcbd799356b14e0c8ea949c6bf5354",
+    "controller/demonstration/reconstruction/temporal_pose.py": "0565230a6711c679a6b2d5fa8c6c3207e6c73b5a387e2330f5550174bd91c61a",
+    "controller/demonstration/reconstruction/temporal_study.py": "09d2c8a4ade721b840f67b762f3d6785d82bc9bb36b58dcd2ef536e97027081d",
+    "controller/demonstration/reconstruction/visualize.py": "15173a995b25180e926a567f587c4b75cc5f0df4e067b6769203ff6d649fbf01",
+    "controller/demonstration/tracking/__init__.py": "6090431ed16fbaf8372109b2a87c3fead4b8057cde6e966706afa4b937b9798e",
+    "controller/demonstration/tracking/cotracker_run.py": "31210cb6043169db3608dfb75f2c135449b957b3ced305d00524031a0eee14ee",
+    "controller/demonstration/tracking/data.py": "57056e26d3c5f876d3b98a0dfd4a4c3faa6444bdacf625dc17c8ed08f26461c4",
+    "controller/demonstration/tracking/export.py": "e4bd0fced64933224b17f93d2d6fb8d0262af25894d32b0a278f64910bc1fe0f",
+    "controller/demonstration/tracking/lk.py": "dd6ed70bc0ef5dc814a8117157270bd6d12e09922e7f32651cb52d6cf1873c3e",
+    "controller/demonstration/tracking/review.py": "5f6bbd2a293aa5e9b9e5fb8df64d245e713fe21393349953ab07a44fc708f659",
+    "controller/demonstration/tracking/texture_test.py": "19b965a0a6a3dfff19ca244e3af221e853e58f97020b8bb31f72398f839327d5",
+    "controller/grasp.py": "11e5db791f45cad1115142a4bdc0d4ab708488c7eabec9b7931141dc046dc43e",
+    "controller/ik.py": "d0bcef3a53155d16db2b39776b22682db7851958a6bfb2202669f670f75c0a26",
+    "controller/pipeline.py": "d1d9b5c5150d93a454f606af76cc528d4fbd54c1e312325413c38e4e80167d08",
+    "controller/reaching.py": "5b3be454c5c892e647703fd1394aedfb03c97e010024cd05c67e0001ea65476c",
+    "controller/run.py": "d398024512353b15f979e80afb6dcf400894e30176a0139275d3cfcb5b80d3d3",
+    "controller/warp.py": "d0041f7919d4762d6baf57e40cf698a1ab9d9988433654ee6d0d16ad571c90cc",
+    "rl/__init__.py": "e5f054b80ed0e35cf64135b81144d6f8e0cfe6cb5a93c0746778164038d161a5",
+    "rl/actions.py": "a3d7fcb555273ece550f3a767f1602d074096288afd7f116851ce5dda290dd5f",
+    "rl/callbacks.py": "5dfd081b829ee041dde0d755f13d2ada848880507e016441c7171fe950a79ba4",
+    "rl/config.py": "2c7f38a74d77891815d143cabd379274ca0a501c63a2655b97b7bf2314ddcf22",
+    "rl/env.py": "625b973eecf5d062c56e4cc47bb4bf4cbdcae561ba89cfdecb109d2e8763b691",
+    "rl/evaluate.py": "2ea600274598e93de3e5993cf496ec26f1faf16881318dd04d0348da0b83601d",
+    "rl/logging.py": "384b7786023c9a48e9510b2f1b5ea1214e2cf3899e769629d41cc1c58666ce2f",
+    "rl/observations.py": "a530d7b1333e7e4a905d45b97d8ba978f632a6d8566383a7a54be3939c384d52",
+    "rl/reward.py": "f01e2832e5e76f2bc0146bb6bf55e318b3b632818affbffb693cc150716251d0",
+    "rl/splits.py": "670250a2938b47460bdd481f161e8e3ac7cdf1c47ad8ec0223274d7243468057",
+    "rl/training.py": "6f26d59ff9fbe77586ec5065ce2236732eb35070a84c6a72325a6f11f7eecf7b"
+  },
+  "input_sha256": {
+    "assets/menagerie/unitree_g1/assets/head_link.STL": "005fb67fbd3eff94aa8bf4a6e83238174e9f91b6721f7111594322f223724411",
+    "assets/menagerie/unitree_g1/assets/left_ankle_pitch_link.STL": "d49e3abc6f5b12e532062cd575b87b5ef40cd2a3fc18f54a1ca5bba4f773d51d",
+    "assets/menagerie/unitree_g1/assets/left_ankle_roll_link.STL": "c4092af943141d4d9f74232f3cfa345afc6565f46a077793b8ae0e68b39dc33f",
+    "assets/menagerie/unitree_g1/assets/left_elbow_link.STL": "fa752198accd104d5c4c3a01382e45165b944fbbc5acce085059223324e5bed3",
+    "assets/menagerie/unitree_g1/assets/left_hand_index_0_link.STL": "6b35f2f77211d5a366f0b9a4e47c4ee35e536731266f1a34e9efa12db579b892",
+    "assets/menagerie/unitree_g1/assets/left_hand_index_1_link.STL": "9e315ebc8a7a0cb98e033985b586b20d81cf8aa761181ae61ce56fcb14077a06",
+    "assets/menagerie/unitree_g1/assets/left_hand_middle_0_link.STL": "6b35f2f77211d5a366f0b9a4e47c4ee35e536731266f1a34e9efa12db579b892",
+    "assets/menagerie/unitree_g1/assets/left_hand_middle_1_link.STL": "9e315ebc8a7a0cb98e033985b586b20d81cf8aa761181ae61ce56fcb14077a06",
+    "assets/menagerie/unitree_g1/assets/left_hand_palm_link.STL": "23a486b75bd78a9bf03cec25d84d87f97f3dae038cf21a743b6d469b337e4004",
+    "assets/menagerie/unitree_g1/assets/left_hand_thumb_0_link.STL": "a90c721661c0622685488a3c74d1e122c7da89242d3a1daef75edb83422d05e0",
+    "assets/menagerie/unitree_g1/assets/left_hand_thumb_1_link.STL": "445c54a45bc13ce36001556f66bc0f49c83cb40321205ae4d676bb2874325684",
+    "assets/menagerie/unitree_g1/assets/left_hand_thumb_2_link.STL": "3d8dbe5085acfc213d21aa8b0782e89cd79084e9678f3a85fc7b04a86b029db5",
+    "assets/menagerie/unitree_g1/assets/left_hip_pitch_link.STL": "4725168105ee768ee31638ef22b53f6be2d7641bfd7cfefe803488d884776fa4",
+    "assets/menagerie/unitree_g1/assets/left_hip_roll_link.STL": "91f25922ee8a7c3152790051bebad17b4d9cd243569c38fe340285ff93a97acf",
+    "assets/menagerie/unitree_g1/assets/left_hip_yaw_link.STL": "a16d88aa6ddac8083aa7ad55ed317bea44b1fa003d314fba88965b7ed0f3b55b",
+    "assets/menagerie/unitree_g1/assets/left_knee_link.STL": "8d92b9e3d3a636761150bb8025e32514c4602b91c7028d523ee42b3e632de477",
+    "assets/menagerie/unitree_g1/assets/left_rubber_hand.STL": "cff2221a690fa69303f61fce68f2d155c1517b52efb6ca9262dd56e0bc6e70fe",
+    "assets/menagerie/unitree_g1/assets/left_shoulder_pitch_link.STL": "f0d1cfd02fcf0d42f95e678eeca33da3afbcc366ffba5c052847773ec4f31d52",
+    "assets/menagerie/unitree_g1/assets/left_shoulder_roll_link.STL": "fb9df21687773522598dc384f1a2945c7519f11cbc8bd372a49170316d6eee88",
+    "assets/menagerie/unitree_g1/assets/left_shoulder_yaw_link.STL": "1aa97e9748e924336567992181f78c7cd0652fd52a4afcca3df6b2ef6f9e712e",
+    "assets/menagerie/unitree_g1/assets/left_wrist_pitch_link.STL": "b251d8e05047f695d0f536cd78c11973cfa4e78d08cfe82759336cc3471de3a9",
+    "assets/menagerie/unitree_g1/assets/left_wrist_roll_link.STL": "edc387c9a0ba8c2237e9b296d32531426fabeb6f53e58df45c76106bca74148c",
+    "assets/menagerie/unitree_g1/assets/left_wrist_yaw_link.STL": "83f8fb3a726bf9613d65dd14f0f447cb918c3c95b3938042a0c9c09749267d3b",
+    "assets/menagerie/unitree_g1/assets/logo_link.STL": "8571a0a19bc4916fa55f91449f51d5fdefd751000054865a842449429d5f155b",
+    "assets/menagerie/unitree_g1/assets/pelvis.STL": "5ba6bbc888e630550140d3c26763f10206da8c8bd30ed886b8ede41c61f57a31",
+    "assets/menagerie/unitree_g1/assets/pelvis_contour_link.STL": "5cc5c2c7a312329e3feeb2b03d3fc09fc29705bd01864f6767e51be959662420",
+    "assets/menagerie/unitree_g1/assets/right_ankle_pitch_link.STL": "15be426539ec1be70246d4d82a168806db64a41301af8b35c197a33348c787a9",
+    "assets/menagerie/unitree_g1/assets/right_ankle_roll_link.STL": "4b66222ea56653e627711b56d0a8949b4920da5df091da0ceb343f54e884e3a5",
+    "assets/menagerie/unitree_g1/assets/right_elbow_link.STL": "1be925d7aa268bb8fddf5362b9173066890c7d32092c05638608126e59d1e2ab",
+    "assets/menagerie/unitree_g1/assets/right_hand_index_0_link.STL": "12ab4300c95e437e834f9aef772b3b431c671bf34338930b52ad11aef73bbd0d",
+    "assets/menagerie/unitree_g1/assets/right_hand_index_1_link.STL": "c9c34efce4563cacdcfd29fc838a982976d40f5442c71219811dcbbf3923a33d",
+    "assets/menagerie/unitree_g1/assets/right_hand_middle_0_link.STL": "12ab4300c95e437e834f9aef772b3b431c671bf34338930b52ad11aef73bbd0d",
+    "assets/menagerie/unitree_g1/assets/right_hand_middle_1_link.STL": "c9c34efce4563cacdcfd29fc838a982976d40f5442c71219811dcbbf3923a33d",
+    "assets/menagerie/unitree_g1/assets/right_hand_palm_link.STL": "86c0b231cc44477d64a6493e5a427ba16617a00738112dd187c652675b086fb9",
+    "assets/menagerie/unitree_g1/assets/right_hand_thumb_0_link.STL": "544298d0ea1088f5b276a10cc6a6a9e533efdd91594955fdc956c46211d07f83",
+    "assets/menagerie/unitree_g1/assets/right_hand_thumb_1_link.STL": "0a9a820da8dd10f298778b714f1364216e8a5976f4fd3a05689ea26327d44bf6",
+    "assets/menagerie/unitree_g1/assets/right_hand_thumb_2_link.STL": "3f1bfb37668e8f61801c8d25f171fa1949e08666be86c67acad7e0079937cc45",
+    "assets/menagerie/unitree_g1/assets/right_hip_pitch_link.STL": "e4f3c99d7f4a7d34eadbef9461fc66e3486cb5442db1ec50c86317d459f1a9c6",
+    "assets/menagerie/unitree_g1/assets/right_hip_roll_link.STL": "4c254ef66a356f492947f360dd931965477b631e3fcc841f91ccc46d945d54f6",
+    "assets/menagerie/unitree_g1/assets/right_hip_yaw_link.STL": "e479c2936ca2057e9eb2f7dff6c189b7419d7b8484dea0b298cbb36a2a6aa668",
+    "assets/menagerie/unitree_g1/assets/right_knee_link.STL": "63c4008449c9bbe701a6e2b557b7a252e90cf3a5abcf54cee46862b9a69f8ec8",
+    "assets/menagerie/unitree_g1/assets/right_rubber_hand.STL": "99533b778bca6246144fa511bb9d4e555e075c641f2a0251e04372869cd99d67",
+    "assets/menagerie/unitree_g1/assets/right_shoulder_pitch_link.STL": "24cdb387e0128dfe602770a81c56cdce3a0181d34d039a11d1aaf8819b7b8c02",
+    "assets/menagerie/unitree_g1/assets/right_shoulder_roll_link.STL": "962b97c48f9ce9e8399f45dd9522e0865d19aa9fd299406b2d475a8fc4a53e81",
+    "assets/menagerie/unitree_g1/assets/right_shoulder_yaw_link.STL": "a0b76489271da0c72461a344c9ffb0f0c6e64f019ea5014c1624886c442a2fe5",
+    "assets/menagerie/unitree_g1/assets/right_wrist_pitch_link.STL": "d22f8f3b3127f15a63e5be1ee273cd5075786c3142f1c3d9f76cbf43d2a26477",
+    "assets/menagerie/unitree_g1/assets/right_wrist_roll_link.STL": "a7ee9212ff5b94d6cb7f52bb1bbf3f352194d5b598acff74f4c77d340c5b344f",
+    "assets/menagerie/unitree_g1/assets/right_wrist_yaw_link.STL": "bc9dece2d12509707e0057ba2e48df8f3d56db0c79410212963a25e8a50f61a6",
+    "assets/menagerie/unitree_g1/assets/torso_link_rev_1_0.STL": "11ddb46f2098efbbd8816b1d65893632d8e78be936376c7cdcd6771899ccc723",
+    "assets/menagerie/unitree_g1/assets/waist_roll_link_rev_1_0.STL": "b67c347a05abc3e8ddae600d98a082bee273bb39f8e651647708b0a7140a8a97",
+    "assets/menagerie/unitree_g1/assets/waist_yaw_link_rev_1_0.STL": "ec6db442b11f25eed898b5add07940c85d804f300de24dcbd264ccd8be7d554c",
+    "assets/menagerie/unitree_g1/CHANGELOG.md": "d565c3f15f4ea776fea95d9da6dee29ee7c2d450b48d5adf585a27390ac3ff2c",
+    "assets/menagerie/unitree_g1/g1.xml": "3c2616550a31f33e84d3c80b8e913ac5618c8888019b0c9490dae93493e647f3",
+    "assets/menagerie/unitree_g1/g1_mjx.xml": "7bf99a486bc3d4f24629dd5ccae30b7c9c3ad595d84e685fbd1e4920d457a61f",
+    "assets/menagerie/unitree_g1/g1_with_hands.xml": "2d41a3c6783fbf9e17349608d9c2222d970163b1db315ce9f30c4a97631fc078",
+    "assets/menagerie/unitree_g1/LICENSE": "98335465f43a20b5850e4651db6e74c4aa1e9fc8e8813d38f345178045c0da50",
+    "assets/menagerie/unitree_g1/README.md": "e0ca5e85f68ff9554631c3ea6ac624b469d6018a37e273daa1234e43e3ad4395",
+    "assets/menagerie/unitree_g1/scene.xml": "e3f3a82afba68e1fbf6546d0d8ec1c9896d7c5117d7f9e2171f2dccd5740f80b",
+    "assets/menagerie/unitree_g1/scene_mjx.xml": "112b12e4d2cb3330e5062ff7b331b946c3c37121f35de0bace507d274ef06bda",
+    "assets/menagerie/unitree_g1/scene_with_hands.xml": "69a995bc8f8ba05de416de0944635e386f0581a82ce8cf2bbe3f50d4bd64e812",
+    "data/demonstration/plan_input.json": "7868eed129fd938abfd70ca442197fa0198e2287800eda688804a0b7109fa38f",
+    "data/demonstration/reference.json": "f38f102a273e5aee07988d14c6beaa57f34b05590dd84fc002a1b8fbb6ad9d2e",
+    "data/demonstration/temporal_input.json": "fe78ca49431b0476c4695760033e8f9f9cb92a94368fcd14fbc2685a4695a0a9",
+    "data/demonstration/texture_input.json": "14159e34c10eb43e2da5e6b6c3bd93aff7ffc372abe2aa6082472efbe36a4edb",
+    "data/demonstration/trajectory_input.json": "42819d85eb028bcb3c964df0aacb66cc7dcb4b2a5f59932ca12de96be3e52c6c"
+  },
+  "config_sha256": "c2cef22e38a1aaa15e5cc27984bbbd4976aa06a8d81cea03253671cdd19d0e37",
+  "packages": {
+    "mujoco": "3.15.0",
+    "mink": "1.3.0",
+    "gymnasium": "1.4.0",
+    "stable-baselines3": "2.9.0",
+    "torch": "2.14.1+cpu",
+    "numpy": "2.5.4"
+  },
+  "evaluation_case_sha256": "92960dbdd7bd706fae64e8d99946ce8343b8dadf09b9ed14c4c6c82efdc683c9",
+  "experiment_name": "orion_residual_ppo_exploratory",
+  "run_id": "orion_residual_ppo_run_exploratory",
+  "status": "failed",
+  "requested_timesteps": 500000,
+  "actual_timesteps": 367160,
+  "error": "KeyboardInterrupt: "
+}

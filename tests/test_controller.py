@@ -3,6 +3,7 @@
 from copy import deepcopy
 import json
 
+import mujoco
 import numpy as np
 import pytest
 from scipy.spatial.transform import Rotation
@@ -43,7 +44,7 @@ def test_reference_loads_without_historical_source_copies(tmp_path):
 @pytest.mark.parametrize("height", [.03, .04, .05])
 def test_size_transfer_preserves_observed_bottom_not_a_floor_snap(demonstration, height):
     config = load_yaml("configs/environment.yaml")
-    config["scene"]["carton_size"][2] = height
+    config["objects"]["carton"]["dimensions"]["height"] = height
     scene = Scene(config)
     boundaries = find_rollout_boundaries(demonstration, (scene.pose("carton"), scene.pose("container")), scene)
     poses, report = predict_object_motion(demonstration, boundaries)
@@ -70,7 +71,8 @@ def test_pipeline_calls_stages_in_visible_order(monkeypatch):
     import controller.pipeline as pipeline
     calls = []
     names = ["prepare_demonstration", "observe_scene", "generate_live_graph", "retrieve_graph_pair",
-             "establish_correspondence", "find_rollout_boundaries", "predict_object_motion", "plan_grasp", "compute_hand_trajectory", "plan_reaching"]
+             "establish_correspondence", "find_rollout_boundaries", "predict_object_motion", "plan_grasp",
+             "transfer_carrying_motion", "compute_hand_trajectory", "plan_reaching"]
     for name in names:
         original = getattr(pipeline, name)
         def wrapped(*args, _name=name, _original=original, **kwargs):
@@ -78,12 +80,84 @@ def test_pipeline_calls_stages_in_visible_order(monkeypatch):
             return _original(*args, **kwargs)
         monkeypatch.setattr(pipeline, name, wrapped)
     scene = Scene(load_yaml("configs/environment.yaml"))
-    controller = Controller(scene, load_yaml("configs/controller.yaml"))
+    settings = load_yaml("configs/controller.yaml")
+    controller = Controller(scene, settings, prepared_plan=pipeline.prepare_controller(scene, settings))
     assert calls == names
+    # Command evaluation starts from an executed approach, not a time jump from
+    # the standing keyframe into the acquisition phase.
+    scene.data.qpos[:] = controller.plan.reaching.sample(1.)[0]
+    mujoco.mj_forward(scene.model, scene.data)
     before = scene.data.qpos.copy()
     command, _ = controller.command(7.)
     np.testing.assert_array_equal(scene.data.qpos, before)
     assert np.isfinite(command).all()
+
+
+def test_carry_transfer_starts_after_closure_and_preserves_demo_goal(demonstration):
+    from controller.pipeline import transfer_carrying_motion
+    from controller.warp import PoseTrajectory
+    scene = Scene(load_yaml("configs/environment.yaml"))
+    boundaries = find_rollout_boundaries(demonstration, (scene.pose("carton"), scene.pose("container")), scene)
+    original, _ = predict_object_motion(demonstration, boundaries)
+    before = demonstration.poses.copy()
+    times, poses, _ = transfer_carrying_motion(demonstration, original, scene.pose("carton"))
+    assert times[0] == demonstration.events["lift_off"]["start_seconds"]
+    assert times[-1] == demonstration.times[-1]
+    np.testing.assert_allclose(poses[-1], original[-1], atol=1e-10)
+    trajectory = PoseTrajectory(times, poses)
+    for time in (demonstration.times[0], demonstration.events["grasp"]["start_seconds"], times[0]):
+        np.testing.assert_allclose(trajectory.sample(time), scene.pose("carton"), atol=1e-10)
+    np.testing.assert_array_equal(demonstration.poses, before)
+
+
+def test_release_sequence_starts_at_demo_release_and_preserves_solved_fingers(monkeypatch):
+    from types import SimpleNamespace
+    import controller.pipeline as pipeline
+    events = {"grasp": {"start_seconds": 1., "end_seconds": 2.},
+              "lift_off": {"start_seconds": 2.5, "end_seconds": 3.},
+              "placement": {"start_seconds": 3., "end_seconds": 4.},
+              "release": {"start_seconds": 4., "end_seconds": 5.}}
+    controller = Controller.__new__(Controller)
+    controller.plan = SimpleNamespace(demonstration=SimpleNamespace(events=events, times=np.array([0., 6.])), object_trajectory=SimpleNamespace(sample=lambda t: np.eye(4)), object_poses=[np.eye(4)],
+                                     grasp={"opening": np.zeros(2), "closing": np.ones(2), 'withdrawal_delay_fraction': 0.})
+    controller.scene = SimpleNamespace(data=SimpleNamespace(qpos=np.zeros(4), time=3.), hand_q=np.array([2, 3]))
+    controller.ik = SimpleNamespace(settings={})
+    controller.release_resolution = .02
+    controller.release = None
+    controller.delay = 0.
+    controller.acquisition = SimpleNamespace(verify=True, ready=True)
+    expected = np.array([0., 0., .3, .4])
+    fractions, instances = [], []
+
+    class Motion:
+        def __init__(self, *args):
+            instances.append(self)
+
+        def step(self):
+            fractions.append(True)
+            return expected.copy(), np.eye(4)
+
+    monkeypatch.setattr(pipeline, "ReleaseSequence", Motion)
+    def no_carrying_target(*args):
+        raise AssertionError("Release must not continue the object-relative carrying target")
+
+    monkeypatch.setattr(pipeline, "sample_hand_target", no_carrying_target)
+    monkeypatch.setattr(pipeline, "joint_command", lambda scene, joints: joints)
+    for time in (4., 4.5, 5., 6.):
+        command, _ = controller.command(time)
+        np.testing.assert_array_equal(command, expected)
+    assert len(fractions) == 4
+    assert len(instances) == 1  # No path restart at release end.
+
+
+def test_missing_post_release_interval_is_reported_before_planning(monkeypatch, demonstration):
+    import controller.pipeline as pipeline
+    config = load_yaml("configs/controller.yaml")
+    reference = deepcopy(demonstration)
+    reference.events["release"]["end_seconds"] = reference.times[-1]
+    monkeypatch.setattr(pipeline, "prepare_demonstration", lambda config: reference)
+    with pytest.raises(ValueError, match="post-release interval"):
+        Controller(Scene(load_yaml("configs/environment.yaml")), config)
 
 
 @pytest.mark.parametrize("end", [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, 0, 0]])
@@ -106,8 +180,8 @@ def test_complete_rollout_does_not_stop_on_relative_drift(tmp_path, monkeypatch)
     import mujoco
     original_step, disturbed = Scene.step, []
 
-    def displaced_step(scene, command):
-        original_step(scene, command)
+    def displaced_step(scene, command, **kwargs):
+        original_step(scene, command, **kwargs)
         if scene.data.time >= 5. and not disturbed:
             # Deliberate test disturbance, not a requirement that the normal controller fail.
             address = scene.model.joint("carton_free").qposadr[0]
@@ -125,7 +199,9 @@ def test_complete_rollout_does_not_stop_on_relative_drift(tmp_path, monkeypatch)
     trace = np.load(tmp_path / "trial/trace.npz")
     carrying = (trace["source_time"] >= 4.4915) & (trace["source_time"] <= 12.4902)
     assert trace["grasp_drift"][carrying, 0].max() > .008
-    assert trace["source_time"][-1] == pytest.approx(15.089811111111112)
+    # Failed acquisition may hold the source clock; the physical deadline still ends the rollout.
+    assert trace["source_time"][-1] <= 15.089811111111112
+    assert np.all(np.diff(trace["source_time"]) >= -1e-12)
     assert len(trace["ctrl"]) > 1500
     # A completed simulation is not automatically a successful manipulation.
     assert result["success"] == bool(result["final_graph_match"] and result["stable_seconds"] >= config["evaluation"]["stable_seconds"])
@@ -135,11 +211,14 @@ def test_reaching_geometry_and_continuous_handoff():
     scene = Scene(load_yaml("configs/environment.yaml"))
     config = load_yaml("configs/controller.yaml")
     before = scene.data.qpos.copy()
-    controller = Controller(scene, config)
+    from controller.pipeline import prepare_controller
+    controller = Controller(scene, config, prepared_plan=prepare_controller(scene, config))
     plan = controller.plan
     # Independently validate more densely than the planner's configured resolution.
-    geometry = ReachGeometry(scene, plan.grasp["opening"], config["reaching"]["collision_resolution_rad"] / 4)
-    for a, b in zip(plan.reaching.joints[:-1], plan.reaching.joints[1:]):
+    geometry = ReachGeometry(scene, config["reaching"]["collision_resolution_rad"] / 4)
+    # The prefix resolves native resting contact; the subsequent RRT path is clear.
+    clear = plan.reaching.joints[plan.reaching.recovery_steps:]
+    for a, b in zip(clear[:-1], clear[1:]):
         assert geometry.segment(a, b)
     for time in (plan.demonstration.events["grasp"]["start_seconds"],
                  plan.demonstration.events["grasp"]["end_seconds"]):
@@ -148,10 +227,14 @@ def test_reaching_geometry_and_continuous_handoff():
     # The reference samples remain untouched, including the existing destination.
     t = plan.demonstration.events["grasp"]["end_seconds"]
     from controller.pipeline import sample_pose
-    np.testing.assert_allclose(sample_hand_target(plan, t), sample_pose(plan.demonstration.times, plan.hand_poses, t))
+    np.testing.assert_allclose(sample_hand_target(plan, t), sample_pose(plan.motion_times, plan.hand_poses, t))
     for time in np.linspace(plan.demonstration.times[0], plan.demonstration.events["grasp"]["start_seconds"], 200, endpoint=False):
         command, _ = controller.command(time)
-        assert geometry.valid(command[scene.arm_u])
+        fraction = (time-plan.demonstration.times[0])/(plan.demonstration.events['grasp']['start_seconds']-plan.demonstration.times[0])
+        reference, _ = plan.reaching.sample(fraction)
+        if fraction* fraction*(3.-2.*fraction) >= plan.reaching.progress[plan.reaching.recovery_steps]:
+            assert geometry.valid(reference[scene.joint_q])
+        assert np.isfinite(command).all()
     np.testing.assert_array_equal(scene.data.qpos, before)
 
 

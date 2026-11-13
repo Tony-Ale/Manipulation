@@ -1,0 +1,426 @@
+[
+  {
+    "case": {
+      "seed": 3503660296,
+      "object_type": "cup",
+      "carton_xy": [
+        0.25299406616748676,
+        -0.315393486080962
+      ],
+      "container_xy": [
+        0.2890944174604787,
+        -0.12339372268890164
+      ],
+      "object_dimensions": {
+        "radius": 0.05776887382605165,
+        "height": 0.0982695392734476,
+        "wall": 0.00481434555267811,
+        "floor": 0.003622204259916609
+      },
+      "carton_mass": 0.09938274434210378,
+      "sliding_friction": 1.0340791789235562,
+      "carton_size": [
+        0.1155377476521033,
+        0.1155377476521033,
+        0.0982695392734476
+      ],
+      "object_bounds": [
+        [
+          -0.05776887382605165,
+          -0.05776887382605165,
+          -0.0491347696367238
+        ],
+        [
+          0.05776887382605165,
+          0.05776887382605165,
+          0.0491347696367238
+        ]
+      ],
+      "sampling": {
+        "attempts": 1,
+        "rejected": []
+      }
+    },
+    "trial": 3,
+    "signature": "missed pickup",
+    "action": [
+      1.0,
+      0.0037575552705675364,
+      0.00382699491456151,
+      -0.009814577177166939,
+      -0.0007968616555444896,
+      -0.0028779045678675175,
+      0.010180019773542881,
+      -0.017615871503949165,
+      -0.0027159620076417923,
+      -0.010033742524683475,
+      -0.029569555073976517,
+      -0.0010436526499688625,
+      -0.004244870971888304,
+      -0.002597893588244915,
+      0.00883173942565918,
+      -0.0008610757067799568,
+      -0.007113461382687092,
+      -0.0020041181705892086,
+      0.010888410732150078,
+      -0.006324687972664833
+    ],
+    "expected": {
+      "acquisition_success": false,
+      "physical_pickup": false,
+      "status": "acquisition_failed",
+      "hold_failure_ticks": {
+        "not_airborne": 64,
+        "missing_inner_load": 64,
+        "pad_alignment": 64
+      }
+    },
+    "video": "C:\\Users\\Oluwaseun\\Documents\\Robot Manipulation\\runs\\grasp_approach_fixed_20261113_corrected\\five_failed_training_replays\\1_cup_3503660296.mp4",
+    "exact_saved_outcome": true,
+    "frame_count": 173,
+    "last_simulated_seconds": 8.63,
+    "source": "current corrected training",
+    "proposal_source": "saved stochastic action, no new inference",
+    "video_seconds": 8.65
+  },
+  {
+    "case": {
+      "seed": 81225223,
+      "object_type": "cup",
+      "carton_xy": [
+        0.2555172310498584,
+        -0.3154391277319913
+      ],
+      "container_xy": [
+        0.2877772079173855,
+        -0.08523051815000815
+      ],
+      "object_dimensions": {
+        "radius": 0.054022976245386135,
+        "height": 0.0860402243165032,
+        "wall": 0.0044221933311262155,
+        "floor": 0.003752070867991493
+      },
+      "carton_mass": 0.09752672822061416,
+      "sliding_friction": 0.9949563011622305,
+      "carton_size": [
+        0.10804595249077227,
+        0.10804595249077227,
+        0.0860402243165032
+      ],
+      "object_bounds": [
+        [
+          -0.054022976245386135,
+          -0.054022976245386135,
+          -0.0430201121582516
+        ],
+        [
+          0.054022976245386135,
+          0.054022976245386135,
+          0.0430201121582516
+        ]
+      ],
+      "sampling": {
+        "attempts": 1,
+        "rejected": []
+      }
+    },
+    "trial": 7,
+    "signature": "pickup with missing pad loads",
+    "action": [
+      0.0,
+      -0.002667393069714308,
+      -0.004704368766397238,
+      -0.007200182881206274,
+      0.0010046429233625531,
+      -0.001838205847889185,
+      -0.0034784905146807432,
+      -0.019961277022957802,
+      0.02192123979330063,
+      -0.02220943197607994,
+      0.014247638173401356,
+      0.008217258378863335,
+      -0.008908713236451149,
+      -0.0020488176960498095,
+      0.0022134408354759216,
+      0.0016299125272780657,
+      0.004709094762802124,
+      0.0022470445837825537,
+      -0.0035140695981681347,
+      0.0018960536690428853
+    ],
+    "expected": {
+      "acquisition_success": false,
+      "physical_pickup": true,
+      "status": "acquisition_failed",
+      "hold_failure_ticks": {
+        "pad_alignment": 64,
+        "relative_linear_motion": 60,
+        "relative_angular_motion": 64,
+        "missing_inner_load": 25,
+        "tilt": 17,
+        "not_airborne": 16
+      }
+    },
+    "video": "C:\\Users\\Oluwaseun\\Documents\\Robot Manipulation\\runs\\grasp_approach_fixed_20261113_corrected\\five_failed_training_replays\\2_cup_81225223.mp4",
+    "exact_saved_outcome": true,
+    "frame_count": 173,
+    "last_simulated_seconds": 8.63,
+    "source": "current corrected training",
+    "proposal_source": "saved stochastic action, no new inference",
+    "video_seconds": 8.65
+  },
+  {
+    "case": {
+      "seed": 3076052938,
+      "object_type": "l_block",
+      "carton_xy": [
+        0.25831524976766135,
+        -0.32026753048837364
+      ],
+      "container_xy": [
+        0.29545003232465705,
+        -0.08433363561534518
+      ],
+      "object_dimensions": {
+        "length": 0.09862504853994661,
+        "width": 0.08373816452701058,
+        "height": 0.06329187703211839,
+        "thickness": 0.03758904549978533
+      },
+      "carton_mass": 0.10693306885893439,
+      "sliding_friction": 1.0179939349432967,
+      "carton_size": [
+        0.09862504853994661,
+        0.08373816452701058,
+        0.06329187703211839
+      ],
+      "object_bounds": [
+        [
+          -0.049312524269973304,
+          -0.04186908226350529,
+          -0.031645938516059194
+        ],
+        [
+          0.049312524269973304,
+          0.04186908226350529,
+          0.031645938516059194
+        ]
+      ],
+      "sampling": {
+        "attempts": 1,
+        "rejected": []
+      }
+    },
+    "trial": 12,
+    "signature": "missed pickup",
+    "action": [
+      3.0,
+      -0.008973010815680027,
+      -0.009754415601491928,
+      0.00276255258359015,
+      -0.00017609963833820075,
+      -0.00031142213265411556,
+      0.004235009662806988,
+      -0.04387736693024635,
+      -0.008261233568191528,
+      0.006788099184632301,
+      -0.0004441073106136173,
+      -0.00725585175678134,
+      0.02367478795349598,
+      -0.006776696071028709,
+      -0.005066848360002041,
+      -0.0055969757959246635,
+      -0.011065501719713211,
+      -0.0018730557058006525,
+      -0.004592773970216513,
+      -0.002353349234908819
+    ],
+    "expected": {
+      "acquisition_success": false,
+      "physical_pickup": false,
+      "status": "acquisition_failed",
+      "hold_failure_ticks": {
+        "not_airborne": 64,
+        "missing_inner_load": 64,
+        "pad_alignment": 64
+      }
+    },
+    "video": "C:\\Users\\Oluwaseun\\Documents\\Robot Manipulation\\runs\\grasp_approach_fixed_20261113_corrected\\five_failed_training_replays\\3_l_block_3076052938.mp4",
+    "exact_saved_outcome": true,
+    "frame_count": 173,
+    "last_simulated_seconds": 8.63,
+    "source": "current corrected training",
+    "proposal_source": "saved stochastic action, no new inference",
+    "video_seconds": 8.65
+  },
+  {
+    "case": {
+      "seed": 899530014,
+      "object_type": "l_block",
+      "carton_xy": [
+        0.26799468398477966,
+        -0.3463446517663566
+      ],
+      "container_xy": [
+        0.2886386052904375,
+        -0.07496786652344828
+      ],
+      "object_dimensions": {
+        "length": 0.09581537268893461,
+        "width": 0.09815532783908346,
+        "height": 0.05729005648399763,
+        "thickness": 0.04161000121048046
+      },
+      "carton_mass": 0.10155570574815764,
+      "sliding_friction": 1.0376531932420197,
+      "carton_size": [
+        0.09581537268893461,
+        0.09815532783908346,
+        0.05729005648399763
+      ],
+      "object_bounds": [
+        [
+          -0.04790768634446731,
+          -0.04907766391954173,
+          -0.028645028241998816
+        ],
+        [
+          0.04790768634446731,
+          0.04907766391954173,
+          0.028645028241998816
+        ]
+      ],
+      "sampling": {
+        "attempts": 1,
+        "rejected": []
+      }
+    },
+    "trial": 16,
+    "signature": "pickup with missing pad loads",
+    "action": [
+      2.0,
+      2.2826176063972525e-05,
+      -0.009948786348104477,
+      0.014437700621783733,
+      -0.008259055204689503,
+      0.0009814974619075656,
+      0.0035093931946903467,
+      -0.0013551827287301421,
+      0.008548811078071594,
+      0.0023053307086229324,
+      0.009922631084918976,
+      -0.014857787638902664,
+      0.011583118699491024,
+      0.0051940008997917175,
+      -0.0010105870896950364,
+      -0.006907705683261156,
+      -0.005064254626631737,
+      -0.0029320891480892897,
+      0.0021576792933046818,
+      -0.003299877280369401
+    ],
+    "expected": {
+      "acquisition_success": false,
+      "physical_pickup": true,
+      "status": "acquisition_failed",
+      "hold_failure_ticks": {
+        "not_airborne": 64,
+        "missing_inner_load": 64,
+        "pad_alignment": 64
+      }
+    },
+    "video": "C:\\Users\\Oluwaseun\\Documents\\Robot Manipulation\\runs\\grasp_approach_fixed_20261113_corrected\\five_failed_training_replays\\4_l_block_899530014.mp4",
+    "exact_saved_outcome": true,
+    "frame_count": 173,
+    "last_simulated_seconds": 8.63,
+    "source": "current corrected training",
+    "proposal_source": "saved stochastic action, no new inference",
+    "video_seconds": 8.65
+  },
+  {
+    "case": {
+      "seed": 6510824,
+      "object_type": "bottle",
+      "carton_xy": [
+        0.2582451321092575,
+        -0.3444739332178079
+      ],
+      "container_xy": [
+        0.29090375551406716,
+        -0.07773722633269373
+      ],
+      "object_dimensions": {
+        "radius": 0.03847024471381637,
+        "height": 0.15458882563161558,
+        "neck_radius": 0.017309543617566703,
+        "neck_height": 0.03852103778179315
+      },
+      "carton_mass": 0.10391159120681093,
+      "sliding_friction": 0.9382021563900729,
+      "carton_size": [
+        0.07694048942763274,
+        0.07694048942763274,
+        0.15458882563161558
+      ],
+      "object_bounds": [
+        [
+          -0.03847024471381637,
+          -0.03847024471381637,
+          -0.07729441281580779
+        ],
+        [
+          0.03847024471381637,
+          0.03847024471381637,
+          0.07729441281580779
+        ]
+      ],
+      "sampling": {
+        "attempts": 1,
+        "rejected": []
+      }
+    },
+    "trial": 57,
+    "signature": "pickup with missing pad loads",
+    "action": [
+      0.0,
+      0.014013669453561306,
+      0.0019466050434857607,
+      -0.002980187302455306,
+      0.0019371614325791597,
+      -0.009722303599119186,
+      0.0029009031131863594,
+      -0.006622705142945051,
+      -0.0028252042829990387,
+      0.02067883312702179,
+      0.008599089458584785,
+      0.00040282070403918624,
+      0.01385083980858326,
+      -0.00015411760250572115,
+      0.010631653480231762,
+      -0.00014250329695641994,
+      -0.008087585680186749,
+      -0.0013706105528399348,
+      -0.002396508352831006,
+      0.007796846330165863
+    ],
+    "expected": {
+      "acquisition_success": false,
+      "physical_pickup": true,
+      "status": "acquisition_failed",
+      "hold_failure_ticks": {
+        "not_airborne": 64,
+        "missing_inner_load": 64,
+        "pad_alignment": 64,
+        "tilt": 64
+      }
+    },
+    "video": "C:\\Users\\Oluwaseun\\Documents\\Robot Manipulation\\runs\\grasp_approach_fixed_20261113_corrected\\five_failed_training_replays\\5_bottle_6510824.mp4",
+    "exact_saved_outcome": true,
+    "frame_count": 173,
+    "last_simulated_seconds": 8.63,
+    "source": "current corrected training",
+    "proposal_source": "saved stochastic action, no new inference",
+    "video_seconds": 8.65
+  }
+]
