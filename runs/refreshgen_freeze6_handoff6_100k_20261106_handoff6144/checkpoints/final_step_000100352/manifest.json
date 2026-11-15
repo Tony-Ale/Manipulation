@@ -1,8 +1,0 @@
-{
-  "kind": "final",
-  "status": "complete",
-  "actual_timesteps": 100352,
-  "optimizer_updates": 196,
-  "grasp_samples": 263,
-  "grasp_updates": 4000
-}

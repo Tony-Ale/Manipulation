@@ -1,8 +1,0 @@
-{
-  "status": "complete",
-  "kind": "post_update",
-  "actual_timesteps": 0,
-  "optimizer_updates": 0,
-  "grasp_source": "analytical",
-  "analytical_placement": true
-}

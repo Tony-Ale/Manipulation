@@ -1,0 +1,2 @@
+# Preserve hashed cloud-reference JSON bytes across Windows and Linux.
+outputs/cloud_reference_20261115/*.json -text whitespace=cr-at-eol

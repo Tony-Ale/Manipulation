@@ -1,8 +1,0 @@
-{
-  "kind": "post_update",
-  "status": "complete",
-  "actual_timesteps": 49280,
-  "optimizer_updates": 14,
-  "grasp_samples": 128,
-  "grasp_updates": 450
-}

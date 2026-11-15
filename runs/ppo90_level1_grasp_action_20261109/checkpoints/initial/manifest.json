@@ -1,6 +1,0 @@
-{
-  "kind": "fresh_grasp_action_zero_ppo",
-  "status": "complete",
-  "actual_timesteps": 0,
-  "optimizer_updates": 0
-}
