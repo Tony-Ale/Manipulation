@@ -1,0 +1,5 @@
+# Unloaded-finger correction for the 92 experimental pipeline.
+# merged removes restoration after contact projection.
+# reference changes the posture reference before contact projection.
+# Use "off" (quoted) for the original pressure controller.
+unloaded_finger_correction: merged

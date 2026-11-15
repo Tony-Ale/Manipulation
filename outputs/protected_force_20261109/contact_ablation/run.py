@@ -18,7 +18,7 @@ from outputs.mug_clean_fresh_20261103 import snapshot_eval
 from outputs.protected_force_20261109 import merged50k as shared
 from outputs.protected_force_20261109.grasp_quality50k import PhysicalEpisodes
 from outputs.protected_force_20261109.ik_continuity.train200k import TrainingEnv
-from outputs.protected_force_20261109.merged_native92 import Native92Policy
+from outputs.protected_force_20261109.merged_native92 import Native92Policy, assert_controller_compatible
 from outputs.protected_force_20261109.optimizer_coupling.algorithm import SplitLossPPO
 from outputs.protected_force_20261109.task_priority.run import PriorityEpisodes
 from outputs.protected_force_20261109.task_priority.comparison import assert_reference_inputs, assert_exact, SETUP, records
@@ -74,6 +74,13 @@ class AblationEpisodes(PriorityEpisodes):
     def __init__(self):
         super().__init__()
         self.reference_rows = records(RUNS['reference']/'episodes.jsonl')
+        current = json.loads((shared.OUT/'manifest.json').read_text())['resolved_controller']
+        reference = json.loads((RUNS['reference']/'manifest.json').read_text())['resolved_controller']
+        assert_controller_compatible(current, reference)
+        # Historical manifests without this field used the original controller.
+        # Updated environments default to enabling the correction.
+        self.compare_initial_physics = (current.get('unloaded_finger_correction', True)
+                                        == reference.get('unloaded_finger_correction', False))
 
     def _on_step(self):
         before = len(self.rows)
@@ -83,7 +90,7 @@ class AblationEpisodes(PriorityEpisodes):
             if index < len(self.reference_rows):
                 reference = self.reference_rows[index]
                 assert row['case'] == reference['case'], 'Training scene stream changed'
-                if row['step'] <= self.model.n_steps:
+                if self.compare_initial_physics and row['step'] <= self.model.n_steps:
                     # Before the first update, only the explicitly added reward can differ.
                     actual = dict(row, reward_terms=dict(row.get('reward_terms', {})))
                     actual['reward_terms'].pop('approach_disturbance', None)
@@ -143,7 +150,8 @@ def train(name):
             (RUNS['reference']/'configuration.json').read_text())
         manifest = json.loads((output/'manifest.json').read_text())
         reference = json.loads((RUNS['reference']/'manifest.json').read_text())
-        for key in ('resolved_environment', 'resolved_controller', 'terminal_failure'):
+        assert_controller_compatible(manifest['resolved_controller'], reference['resolved_controller'])
+        for key in ('resolved_environment', 'terminal_failure'):
             assert manifest[key] == reference[key], key
         original_verify(model, *args, **kwargs,
             extra_reward_terms=('approach_disturbance',) if name == 'approach' else REWARD_KEYS if name == 'task' else ())

@@ -48,7 +48,8 @@ def verify(model, *args, **kwargs):
     assert config == expected
     manifest = json.loads((OUT / 'manifest.json').read_text())
     reference = json.loads((REFERENCE / 'manifest.json').read_text())
-    for key in ('resolved_environment', 'resolved_controller', 'terminal_failure'):
+    contacts.assert_controller_compatible(manifest['resolved_controller'], reference['resolved_controller'])
+    for key in ('resolved_environment', 'terminal_failure'):
         assert manifest[key] == reference[key]
     manifest['ppo_algorithm'] = 'SplitLossPPO: one task actor and primary critic; separately clipped gradients'
     manifest['requested_timesteps'] = periodic.REQUESTED

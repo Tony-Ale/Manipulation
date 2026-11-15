@@ -1,0 +1,374 @@
+{
+  "config": {
+    "experiment": {
+      "name": "historical92_corrected_fresh500k_20261114",
+      "output_root": "runs",
+      "run_id": "historical92_corrected_fresh500k_20261114"
+    },
+    "seed": 43,
+    "device": "cpu",
+    "episode": {
+      "episode_length": 440,
+      "time_step": 0.05
+    },
+    "total_timesteps": 500000,
+    "force_learning": {
+      "pretrain_epochs": 512,
+      "patience": 40,
+      "steps": 12288,
+      "learn_acquisition": true
+    },
+    "progress_every_steps": 1000,
+    "checkpoint_every_steps": 25000,
+    "logging": {
+      "tensorboard": true,
+      "every_rollouts": 1
+    },
+    "normalization": {
+      "observations": false,
+      "rewards": false,
+      "clip_observations": 10.0
+    },
+    "observations": {
+      "core_state": true,
+      "grasp_goal": true,
+      "finger_contacts": true,
+      "obstacle_clearance": true,
+      "acquisition": true,
+      "object_geometry": true,
+      "point_count": 128
+    },
+    "ppo": {
+      "learning_rate": 0.0001,
+      "n_steps": 1024,
+      "batch_size": 256,
+      "n_epochs": 2,
+      "gamma": 0.998,
+      "gae_lambda": 1.0,
+      "clip_range": 0.2,
+      "normalize_advantage": true,
+      "ent_coef": 0.0,
+      "vf_coef": 0.5,
+      "max_grad_norm": 0.5,
+      "target_kl": 0.2
+    },
+    "policy": {
+      "actor_layers": [
+        128,
+        128
+      ],
+      "critic_layers": [
+        128,
+        128
+      ],
+      "point_layers": [
+        32,
+        64
+      ],
+      "activation_fn": "tanh",
+      "log_std_init": {
+        "arm": -5.0,
+        "fingers": -3.90138771133189
+      },
+      "ortho_init": true
+    },
+    "grasp_generator": {
+      "source": "neural",
+      "learning_rate": 0.001,
+      "batch_size": 32,
+      "buffer_capacity": 500,
+      "baseline_successes": 128,
+      "baseline_max_episodes": 360,
+      "opening_clearance": 0.0005,
+      "pretrain_epochs": 3000,
+      "early_stopping": {
+        "check_every": 50,
+        "patience": 10
+      },
+      "surface_resamples": 8,
+      "refresh_step": 50000,
+      "preserve_baseline": true,
+      "resume": "C:\\Users\\Oluwaseun\\Documents\\Robot Manipulation\\outputs\\historical92_corrected_fresh500k_20261114\\bootstrap\\grasp_generator.pt",
+      "model": {
+        "predict_placement": true,
+        "point_layers": [
+          64,
+          128
+        ],
+        "hidden": 256,
+        "proposals": 4
+      }
+    },
+    "reward": {
+      "success": 1.0,
+      "shaping_scale": 0.1,
+      "reach_weight": 0.1,
+      "grasp_weight": 0.35,
+      "transport_weight": 0.7,
+      "placement_weight": 1.0,
+      "collision_weight": 0.01,
+      "secure_grasp_weight": 0.34,
+      "contact_loss_weight": 1.0
+    },
+    "validation": {
+      "every_steps": 50000,
+      "seed": 97001,
+      "episodes": 100
+    },
+    "test": {
+      "policy": "runs\\earlystop_refresh100k_20261106\\checkpoints\\step_000100000",
+      "output": "runs\\historical92_corrected_fresh500k_20261114\\evaluations",
+      "seed": 96001,
+      "episodes": 100
+    }
+  },
+  "environment": {
+    "robot": "assets/menagerie/unitree_g1/g1_with_hands.xml",
+    "keyframe": "stand",
+    "timestep": 0.002,
+    "controller_timestep": 0.01,
+    "contact_friction_tail": [
+      0.005,
+      0.0001
+    ],
+    "scene": {
+      "table_height": 0.77,
+      "table_xy": [
+        0.48,
+        -0.2
+      ],
+      "table_size": [
+        0.6,
+        0.8,
+        0.05
+      ],
+      "carton_xy": [
+        0.25,
+        -0.34
+      ],
+      "carton_mass": 0.1,
+      "carton_yaw_deg": 90.0,
+      "container_xy": [
+        0.3,
+        -0.13
+      ],
+      "container_size": [
+        0.207,
+        0.205,
+        0.052
+      ],
+      "wall_thickness": 0.0015,
+      "sliding_friction": 1.0
+    },
+    "objects": {
+      "types": [
+        "bottle",
+        "triangular_prism",
+        "cup",
+        "l_block"
+      ],
+      "segments": 16,
+      "carton": {
+        "dimensions": {
+          "length": 0.128,
+          "width": 0.089,
+          "height": 0.04
+        },
+        "variation_percent": {
+          "min": -20,
+          "max": 20
+        }
+      },
+      "bottle": {
+        "dimensions": {
+          "radius": 0.0375,
+          "height": 0.135,
+          "neck_radius": 0.018,
+          "neck_height": 0.0375
+        },
+        "variation_percent": {
+          "min": -20,
+          "max": 20
+        }
+      },
+      "cup": {
+        "dimensions": {
+          "radius": 0.0375,
+          "height": 0.09,
+          "wall": 0.0045,
+          "floor": 0.0045
+        },
+        "variation_percent": {
+          "min": -20,
+          "max": 20
+        }
+      },
+      "mug": {
+        "dimensions": {
+          "radius": 0.0525,
+          "height": 0.09,
+          "wall": 0.0045,
+          "floor": 0.0045,
+          "handle_width": 0.027,
+          "handle_height": 0.045,
+          "handle_thickness": 0.009
+        },
+        "variation_percent": {
+          "min": -20,
+          "max": 17.176841704567323
+        }
+      },
+      "ball": {
+        "dimensions": {
+          "radius": 0.05
+        },
+        "variation_percent": {
+          "min": -50,
+          "max": 50
+        }
+      },
+      "triangular_prism": {
+        "dimensions": {
+          "length": 0.1,
+          "width": 0.09,
+          "height": 0.09
+        },
+        "variation_percent": {
+          "min": -20,
+          "max": 20
+        }
+      },
+      "l_block": {
+        "dimensions": {
+          "length": 0.1,
+          "width": 0.09,
+          "height": 0.07,
+          "thickness": 0.035
+        },
+        "variation_percent": {
+          "min": -20,
+          "max": 20
+        }
+      }
+    },
+    "variation": {
+      "carton_xy": [
+        [
+          0.0,
+          0.03
+        ],
+        [
+          -0.01,
+          0.04
+        ]
+      ],
+      "container_xy": [
+        [
+          -0.013,
+          0.0
+        ],
+        [
+          0.0,
+          0.06
+        ]
+      ],
+      "carton_mass": [
+        0.09,
+        0.11
+      ],
+      "sliding_friction": [
+        0.9,
+        1.1
+      ]
+    },
+    "evaluation": {
+      "upright_degrees": 10.0,
+      "linear_speed": 0.01,
+      "angular_speed": 0.05,
+      "settle_seconds": 1.0,
+      "stable_seconds": 1.0
+    },
+    "sampling": {
+      "grasp_clearance": 0.005,
+      "minimum_clearance": 0.02,
+      "max_attempts": 1000
+    },
+    "output": "outputs/baseline",
+    "run": {
+      "seed": 1480976704,
+      "controller": "baseline",
+      "compare": false,
+      "checkpoint": "runs/production_fresh_staged_20261102d/checkpoints/final_step_000050176"
+    },
+    "viewer": {
+      "mode": "off",
+      "lookat": [
+        0.23,
+        -0.22,
+        0.86
+      ],
+      "distance": 1.45,
+      "azimuth": 135.0,
+      "elevation": -30.0,
+      "refresh_hz": 30.0,
+      "speed": 1.0,
+      "realtime": true,
+      "start_paused": false,
+      "width": 960,
+      "height": 720,
+      "fps": 25.0,
+      "video_name": "execution.mp4",
+      "show_status": true,
+      "show_contacts": false,
+      "show_frames": false,
+      "hide_collision_meshes": true
+    }
+  },
+  "controller": {
+    "demonstration": "data/demonstration/reference.json",
+    "planning_checks": false,
+    "analytical_placement_search": false,
+    "ik": {
+      "solver": "daqp",
+      "solver_recovery": {
+        "ftol": 1e-06,
+        "maxiter": 100
+      },
+      "position_cost": 1.0,
+      "orientation_cost": 0.5,
+      "posture_cost": 0.0001,
+      "damping": 0.001,
+      "iterations": 100,
+      "position_tolerance": 0.001,
+      "orientation_tolerance": 0.01,
+      "joint_waypoint_step_rad": 0.5
+    },
+    "grasp": {
+      "method": "surface",
+      "surface_points": 128,
+      "candidate_count": 32,
+      "wrist_samples": 3,
+      "closure_samples": 11,
+      "roll_samples": 5,
+      "thumb_samples": 5,
+      "contact_fraction_tolerance": 1e-06,
+      "refinement_level": 4
+    },
+    "acquisition": {
+      "verification": false,
+      "solver": "highs",
+      "solver_tolerance": 1e-07,
+      "settle_seconds": null
+    },
+    "reaching": {
+      "seed": 42,
+      "iterations": 2000,
+      "extension_rad": 0.2,
+      "collision_resolution_rad": 0.005
+    },
+    "release": {
+      "opening_resolution_rad": 0.02,
+      "sequence_samples": 2
+    }
+  }
+}

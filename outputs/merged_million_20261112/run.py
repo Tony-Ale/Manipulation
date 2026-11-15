@@ -10,7 +10,8 @@ from environment.config import write_json
 from rl.callbacks import isolated_randomness
 from outputs.mug_clean_fresh_20261103 import snapshot_eval
 from outputs.protected_force_20261109 import merged50k as shared
-from outputs.protected_force_20261109.merged_native92 import Native92Env, Native92Policy
+from outputs.protected_force_20261109.merged_native92 import (
+    Native92Env, Native92Policy, assert_controller_compatible)
 
 ROOT = Path(__file__).parent
 OUT = Path('runs/merged_native92_four_objects_fresh1m_20261112')
@@ -71,7 +72,7 @@ def prepare():
     assert len(setup['cases']) == len({case['seed'] for case in setup['cases']}) == 100
     reference = json.loads(Path('runs/merged_contact_inputs_fresh50k_20261112/manifest.json').read_text())
     assert env == reference['resolved_environment']
-    assert setup['controller'] == reference['resolved_controller']
+    assert_controller_compatible(setup['controller'], reference['resolved_controller'])
     current_cases = json.loads(Path('outputs/protected_force_20261109/contact_ablation/evaluations/contacts/identity.json').read_text())['cases']
     assert setup['cases'] == current_cases
     setup['environment']['viewer']['mode'] = 'off'

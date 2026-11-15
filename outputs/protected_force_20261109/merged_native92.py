@@ -1,7 +1,9 @@
 """Merged side recipe with the 92% arm/acquisition action interface."""
 import argparse
+from copy import deepcopy
 import json
 from pathlib import Path
+from types import MethodType
 
 import numpy as np
 import torch
@@ -13,11 +15,39 @@ from stable_baselines3.common.save_util import load_from_zip_file
 from rl import training
 from outputs.ppo90_level1_20261108.balanced import BalancedEnv
 from . import merged50k as shared
+from outputs.merged_best_100k_corrections.fingers import pressure_command
 
 OUT = Path('runs/merged_native92_effort_fresh50k_20261110')
 
 
+def assert_controller_compatible(current, reference):
+    """Allow the experimental finger switch while checking native settings exactly."""
+    current, reference = dict(current), dict(reference)
+    for settings in (current, reference):
+        enabled = settings.pop('unloaded_finger_correction', True)
+        if type(enabled) is not bool:
+            raise ValueError('unloaded_finger_correction must be true or false')
+    assert current == reference, 'Native controller settings differ from the reference'
+
+
 class Native92Env(shared.MergedEnv):
+    def __init__(self, environment_config, controller_config, rl_config, *args, **kwargs):
+        controller_config = deepcopy(controller_config)
+        enabled = controller_config.pop('unloaded_finger_correction', True)
+        if type(enabled) is not bool:
+            raise ValueError('unloaded_finger_correction must be true or false')
+        self.unloaded_finger_correction = enabled
+        self._finger_controller = None
+        super().__init__(environment_config, controller_config, rl_config, *args, **kwargs)
+
+    def _prepare_command(self):
+        hold = self.controller.acquisition
+        if hold is not self._finger_controller:
+            if self.unloaded_finger_correction:
+                hold.pressure_command = MethodType(pressure_command, hold)
+            self._finger_controller = hold
+        super()._prepare_command()
+
     def reset(self, **kwargs):
         result = BalancedEnv.reset(self, **kwargs)
         if self.plan_available:

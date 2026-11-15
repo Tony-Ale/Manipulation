@@ -227,6 +227,10 @@ def main(*, policy_class=MergedPolicy, env_class=MergedEnv, native92=False, prep
     config = json.loads((ROOT/'acquisition_features50k/configuration.json').read_text())
     if setup is not None:
         environment, controller, config = deepcopy(setup['environment']), deepcopy(setup['controller']), deepcopy(setup['config'])
+    if native92:
+        from environment.config import load_yaml
+        defaults = load_yaml(Path(__file__).with_name('merged_controller.yaml'))
+        controller.setdefault('unloaded_finger_correction', defaults['unloaded_finger_correction'])
     config.update(seed=43, total_timesteps=STEPS)
     build_config = deepcopy(config)
     config['force_learning'] = None
