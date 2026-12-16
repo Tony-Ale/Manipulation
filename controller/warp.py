@@ -3,6 +3,8 @@
 import numpy as np
 from scipy.spatial.transform import Rotation, Slerp
 
+DIRECTION_TOLERANCE = 1e-9
+
 
 def pose_similarity(actual, desired, length_scale, *, ignore_rotation=False):
     """Bound pose agreement using object size and radians/pi as unit scales."""
@@ -27,7 +29,7 @@ def check_transform(matrix):
 def align_directions(source, target):
     """Shortest rotation, including a deterministic axis for antiparallel vectors."""
     source, target = np.asarray(source, float), np.asarray(target, float)
-    if min(np.linalg.norm(source), np.linalg.norm(target)) < 1e-9:
+    if min(np.linalg.norm(source), np.linalg.norm(target)) <= DIRECTION_TOLERANCE:
         raise ValueError("Cannot align a zero direction")
     source, target = source/np.linalg.norm(source), target/np.linalg.norm(target)
     cross, cosine = np.cross(source, target), np.clip(source @ target, -1., 1.)
@@ -40,17 +42,6 @@ def align_directions(source, target):
     return Rotation.from_rotvec(np.arctan2(sine, cosine)*cross/sine).as_matrix()
 
 
-def interpolate(first, last, fraction):
-    """Linear translation and shortest-arc rotation; this is generated motion."""
-    first, last = check_transform(first), check_transform(last)
-    if not 0 <= fraction <= 1:
-        raise ValueError("Interpolation fraction must be in [0, 1]")
-    result = np.eye(4)
-    result[:3, 3] = (1-fraction)*first[:3, 3]+fraction*last[:3, 3]
-    result[:3, :3] = Slerp([0, 1], Rotation.from_matrix(np.stack([first[:3, :3], last[:3, :3]])))(fraction).as_matrix()
-    return result
-
-
 class PoseTrajectory:
     """Prepare piecewise linear/SLERP interpolation once for an immutable plan."""
 
@@ -60,12 +51,10 @@ class PoseTrajectory:
         if (len(self.poses) < 2 or self.times.shape != (len(self.poses),)
                 or not np.isfinite(self.times).all() or np.any(np.diff(self.times) <= 0)):
             raise ValueError("Trajectory requires at least two poses and increasing finite times")
-        # Use the same normalized segment interpolation as interpolate(), including
-        # its quaternion conversion and rounding, rather than changing the motion.
-        self.rotations = [Slerp([0, 1], Rotation.from_matrix(self.poses[i:i + 2, :3, :3]))
-                          for i in range(len(self.poses) - 1)]
-        # Cache the computed interpolation, including its quaternion rounding.
-        self.endpoints = (self._sample_segment(1, 0.), self._sample_segment(len(self.times)-1, 1.))
+        rotations = Rotation.from_matrix(self.poses[:, :3, :3])
+        self.starts = rotations[:-1]
+        self.rotvecs = (self.starts.inv() * rotations[1:]).as_rotvec()
+        self.endpoints = (self._sample_segment(0, 0.), self._sample_segment(len(self.times)-2, 1.))
 
     def sample(self, time):
         if not np.isfinite(time):
@@ -74,16 +63,15 @@ class PoseTrajectory:
             return self.endpoints[0].copy()
         if time >= self.times[-1]:
             return self.endpoints[1].copy()
-        right = int(np.clip(np.searchsorted(self.times, time, side="right"), 1, len(self.times) - 1))
-        fraction = float(np.clip((time - self.times[right - 1])
-                                / (self.times[right] - self.times[right - 1]), 0, 1))
-        return self._sample_segment(right, fraction)
+        left = np.searchsorted(self.times, time, side="right") - 1
+        fraction = (time - self.times[left]) / (self.times[left + 1] - self.times[left])
+        return self._sample_segment(left, fraction)
 
-    def _sample_segment(self, right, fraction):
-        first, last = self.poses[right - 1:right + 1]
+    def _sample_segment(self, left, fraction):
+        first, last = self.poses[left:left + 2]
         result = np.eye(4)
         result[:3, 3] = (1 - fraction) * first[:3, 3] + fraction * last[:3, 3]
-        result[:3, :3] = self.rotations[right - 1](fraction).as_matrix()
+        result[:3, :3] = (self.starts[left] * Rotation.from_rotvec(fraction * self.rotvecs[left])).as_matrix()
         return result
 
 
@@ -107,7 +95,7 @@ def warp(poses, times, start, goal):
     old_direction, new_direction = positions[-1]-positions[0], goal[:3, 3]-start[:3, 3]
     old_length, new_length = np.linalg.norm(old_direction), np.linalg.norm(new_direction)
     result = np.tile(np.eye(4), (len(poses), 1, 1))
-    if min(old_length, new_length) <= np.finfo(float).eps:
+    if min(old_length, new_length) <= DIRECTION_TOLERANCE:
         alignment = start[:3, :3] @ poses[0, :3, :3].T
         residual = positions - positions[0] - progress[:, None]*old_direction
         result[:, :3, 3] = start[:3, 3] + progress[:, None]*new_direction + residual @ alignment.T

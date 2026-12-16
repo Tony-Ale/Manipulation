@@ -10,7 +10,7 @@ import mink
 import mujoco
 import numpy as np
 
-from .grasp import hand_vertices
+from .grasp import hand_collision_meshes, hand_vertices
 from .ik import InverseKinematics
 from .reaching import task_collision_geometries
 from .warp import PoseTrajectory
@@ -18,32 +18,32 @@ from .collisions import collision_limit, robot_collision_groups
 
 
 def clearance_pose(scene, opening, resolution):
-    """Project the sampled native opening sweep above rim and actual carton top.
+    """Project the sampled native opening sweep above rim and object top.
 
     This G1-specific endpoint uses the container's open-face normal, no fixed lift
     offset. Sampling sets an endpoint only; actual-state IK handles local contacts.
     """
     if not np.isfinite(resolution) or resolution <= 0:
         raise ValueError("Opening resolution must be positive and finite")
-    container, carton, start = scene.pose("container"), scene.pose("carton"), scene.pose("grasp")
+    container, object_pose, start = scene.pose("container"), scene.pose("object"), scene.pose("grasp")
     normal = container[:3, 2]
     rim = (container[:3, 3] @ normal + scene.parameters["wall_thickness"]
            + scene.parameters["container_size"][2])
-    carton_top = np.max((scene.geometry.vertices @ carton[:3, :3].T + carton[:3, 3]) @ normal)
+    object_top = np.max((scene.geometry.vertices @ object_pose[:3, :3].T + object_pose[:3, 3]) @ normal)
     data = mujoco.MjData(scene.model)
     data.qpos[:] = scene.data.qpos
     fingers = data.qpos[scene.hand_q].copy()
     count = max(1, int(np.ceil(np.max(np.abs(opening - fingers)) / resolution)))
     lowest = np.inf
-    site = scene.model.site("grasp").id
+    meshes = hand_collision_meshes(scene)
     for fraction in np.linspace(0., 1., count + 1):
         data.qpos[scene.hand_q] = fingers + fraction * (opening - fingers)
         mujoco.mj_kinematics(scene.model, data)
-        vertices = hand_vertices(scene.model, data, site, include_primitives=True)
+        vertices = hand_vertices(data, scene.grasp_site, meshes)
         world = np.vstack(list(vertices.values())) @ start[:3, :3].T + start[:3, 3]
         lowest = min(lowest, float(np.min(world @ normal)))
     goal = start.copy()
-    goal[:3, 3] += normal * max(0., max(rim, carton_top) - lowest)
+    goal[:3, 3] += normal * max(0., max(rim, object_top) - lowest)
     return goal
 
 
@@ -98,15 +98,6 @@ class ReleaseMotion:
         posture[self.scene.hand_q] += progress * (self.opening - posture[self.scene.hand_q])
         return posture
 
-    def sample(self, fraction):
-        """Synchronize opening and Cartesian withdrawal with zero endpoint speed."""
-        return self.trajectory.sample(self.progress(fraction)), self.posture(fraction)
-
-    def step(self, fraction):
-        """Use measured state, including compliant contacts; never move live state."""
-        target, posture = self.sample(fraction)
-        return self.solve(target, posture), target
-
     def solve(self, target, posture):
         """Coordinate a wrist target and finger posture in the same collision QP.
 
@@ -133,7 +124,6 @@ class ReleaseSequence:
         self.scene, self.duration = scene, duration
         self.delay = float(delay_fraction)*duration
         self.started = float(scene.data.time)-elapsed
-        self.phase = 'opening'
         self.motion = ReleaseMotion(scene, grasp, settings, resolution)
 
     def step(self):
@@ -144,7 +134,6 @@ class ReleaseSequence:
 
     def sample(self, elapsed):
         """Share the exact requested release targets between planning and runtime."""
-        self.phase = 'opening' if elapsed < self.delay else 'withdrawal'
         target = self.motion.trajectory.sample(self.motion.progress((elapsed-self.delay)/self.duration))
         return target, self.motion.posture(elapsed/self.duration)
 

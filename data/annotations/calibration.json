@@ -1,0 +1,503 @@
+{
+  "schema_version": 2,
+  "image_size": [3840, 2160],
+  "source_video": "../../Humaniod project/calibration_2.mp4",
+  "source_sha256": "c0476548d22fd56db54aea0c58d59fab0e407468d8a9f60d0599f328170bef03",
+  "camera": {
+    "model": "Samsung Galaxy S21",
+    "lens": "W / 1x",
+    "mode": "Pro Video UHD 30",
+    "same_lens_zoom_manual_focus_for_pilot": "Confirmed by user",
+    "same_stabilisation_for_pilot": "Confirmed by user"
+  },
+  "carton_dimensions_m": [0.128, 0.089, 0.04],
+  "policy": "Image-only review completed before new camera fitting. Measured dimensions remain fixed. Existing validation labels are frozen. New confirmation frames are excluded from fitting and model selection; they are temporally near training poses, not independent recording sessions. The six historical checks are development evidence, not blind tests.",
+  "annotation_method": "Corners were marked on face seams in the original image coordinates, excluding protruding closure tabs. Training labels were refined against nearby image edges within 10 px of the manual marks. No camera projections were used. Validation labels were kept fixed.",
+  "exclusions": [
+    "53 and 74 second end faces: bowed/loose closure flaps, not reliable rigid rectangles.",
+    "23 and 77 second views: image-edge clipping or inadequate margin.",
+    "Other unused views: redundant front-only poses or weaker visibility."
+  ],
+  "additional_sources": [
+    {
+      "source_video": "../../Humaniod project/calibration.mp4",
+      "source_sha256": "c329746a61ec9e9a88cff64018ea25bf1ccc719f9b71e19aa0022b5db8004ac7"
+    }
+  ],
+  "review_notes": [
+    "Single-face training views add coverage to the camera fit. They are excluded from depth validation.",
+    "For the three capture1 holdouts, the opposite corner was set aside before fitting the camera."
+  ],
+  "views": [
+    {
+      "id": "capture2_01",
+      "split": "train",
+      "image": "../demonstration/calibration/images/capture2_frames/view_01.png",
+      "timestamp_seconds": 7.99771111111111,
+      "axis_dimensions_m": [0.128, 0.04, 0.089],
+      "fit_points": [
+        {"xyz_m": [0, 0, 0], "uv_px": [1300.996143537609, 810.4164165368164], "manual_uv_px": [1297, 815]},
+        {"xyz_m": [0.128, 0, 0], "uv_px": [2368.0, 1053.5]},
+        {"xyz_m": [0.128, 0.04, 0], "uv_px": [2269.8837464238054, 1403.8297940471543], "manual_uv_px": [2276.5, 1397]},
+        {"xyz_m": [0, 0.04, 0], "uv_px": [1242.757144680652, 1187.674906656582], "manual_uv_px": [1244.5, 1184]},
+        {"xyz_m": [0, 0, 0.089], "uv_px": [1427.5, 713.0]}
+      ],
+      "check_points": []
+    },
+    {
+      "id": "capture2_03",
+      "split": "train",
+      "image": "../demonstration/calibration/images/capture2_frames/view_03.png",
+      "timestamp_seconds": 13.996766666666668,
+      "axis_dimensions_m": [0.128, 0.089, 0.04],
+      "fit_points": [
+        {"xyz_m": [0, 0, 0], "uv_px": [1425.4120021140518, 698.1492321161652], "manual_uv_px": [1426.2, 700.15]},
+        {"xyz_m": [0.128, 0, 0], "uv_px": [2448.0891260307208, 675.265990990776], "manual_uv_px": [2442.6, 680.35]},
+        {"xyz_m": [0.128, 0.089, 0], "uv_px": [2348.1059585284033, 1374.310145492274], "manual_uv_px": [2341.95, 1376.65]},
+        {"xyz_m": [0, 0.089, 0], "uv_px": [1175.3295224847259, 1313.1966153855863], "manual_uv_px": [1183.65, 1317.25]},
+        {"xyz_m": [0, 0.089, 0.04], "uv_px": [1334.088978265065, 1514.5787915752858], "manual_uv_px": [1332.15, 1523.5]},
+        {"xyz_m": [0.128, 0.089, 0.04], "uv_px": [2395.779402498316, 1581.9803876773867], "manual_uv_px": [2398.05, 1586.2]}
+      ],
+      "check_points": []
+    },
+    {
+      "id": "capture2_13",
+      "split": "train",
+      "image": "../demonstration/calibration/images/capture2_frames/view_13.png",
+      "timestamp_seconds": 43.99194444444445,
+      "axis_dimensions_m": [0.128, 0.04, 0.089],
+      "fit_points": [
+        {"xyz_m": [0, 0, 0], "uv_px": [1651.3076489682696, 578.5986204426391], "manual_uv_px": [1655.25, 580.5]},
+        {"xyz_m": [0.128, 0, 0], "uv_px": [2430.456815355951, 671.6240542965512], "manual_uv_px": [2434.95, 672.5]},
+        {"xyz_m": [0.128, 0.04, 0], "uv_px": [2398.714420346475, 944.708878540482], "manual_uv_px": [2403.9, 939.3]},
+        {"xyz_m": [0, 0.04, 0], "uv_px": [1629.5458086787153, 861.080094110186], "manual_uv_px": [1633.4, 856.5]},
+        {"xyz_m": [0, 0.04, 0.089], "uv_px": [1646.631036968493, 915.0689637281608], "manual_uv_px": [1647.2, 917.45]},
+        {"xyz_m": [0.128, 0.04, 0.089], "uv_px": [2295.601701795164, 990.9646134006686], "manual_uv_px": [2294.65, 986.45]}
+      ],
+      "check_points": []
+    },
+    {
+      "id": "capture2_22",
+      "split": "train",
+      "image": "../demonstration/calibration/images/capture2_frames/view_22.png",
+      "timestamp_seconds": 70.98761111111112,
+      "axis_dimensions_m": [0.128, 0.04, 0.089],
+      "fit_points": [
+        {"xyz_m": [0, 0, 0], "uv_px": [1129.4623133615164, 1058.6338691751757], "manual_uv_px": [1126.9, 1052.9]},
+        {"xyz_m": [0.128, 0, 0], "uv_px": [2995.0379116118575, 1220.0475417731573], "manual_uv_px": [2999.85, 1217.4]},
+        {"xyz_m": [0.128, 0.04, 0], "uv_px": [2856.5, 1779.05]},
+        {"xyz_m": [0, 0.04, 0], "uv_px": [1113.0659486734571, 1685.7558576867839], "manual_uv_px": [1117.5, 1678]},
+        {"xyz_m": [0, 0, 0.089], "uv_px": [1272.6, 782.65]}
+      ],
+      "check_points": []
+    },
+    {
+      "id": "capture2_04",
+      "split": "train",
+      "image": "../demonstration/calibration/images/capture2_frames/view_04.png",
+      "timestamp_seconds": 16.996266666666667,
+      "axis_dimensions_m": [0.128, 0.089, 0.04],
+      "fit_points": [
+        {"xyz_m": [0, 0, 0], "uv_px": [1555.8746056517027, 401.00821358025127], "manual_uv_px": [1557.2, 399.2]},
+        {"xyz_m": [0.128, 0, 0], "uv_px": [2581.7880186026446, 588.5853913733546], "manual_uv_px": [2578, 591.2]},
+        {"xyz_m": [0.128, 0.089, 0], "uv_px": [2431.709636001118, 1344.8823409349595], "manual_uv_px": [2426, 1340]},
+        {"xyz_m": [0, 0.089, 0], "uv_px": [1392.515167392872, 1120.576390200703], "manual_uv_px": [1398.8, 1114.4]}
+      ],
+      "check_points": []
+    },
+    {
+      "id": "capture2_07",
+      "split": "train",
+      "image": "../demonstration/calibration/images/capture2_frames/view_07.png",
+      "timestamp_seconds": 25.994822222222222,
+      "axis_dimensions_m": [0.128, 0.089, 0.04],
+      "fit_points": [
+        {"xyz_m": [0, 0, 0], "uv_px": [2784.0761227075477, 426.361899969602], "manual_uv_px": [2792.8, 430.2]},
+        {"xyz_m": [0.128, 0, 0], "uv_px": [3567.9724690593616, 600.352939463293], "manual_uv_px": [3562.8, 602.4]},
+        {"xyz_m": [0.128, 0.089, 0], "uv_px": [3375.5239757953286, 1173.0371887082863], "manual_uv_px": [3373.8, 1166.6]},
+        {"xyz_m": [0, 0.089, 0], "uv_px": [2629.036779335854, 1027.6640621649512], "manual_uv_px": [2633.2, 1022.4]}
+      ],
+      "check_points": []
+    },
+    {
+      "id": "capture2_09",
+      "split": "train",
+      "image": "../demonstration/calibration/images/capture2_frames/view_09.png",
+      "timestamp_seconds": 32.0272,
+      "axis_dimensions_m": [0.128, 0.089, 0.04],
+      "fit_points": [
+        {"xyz_m": [0, 0, 0], "uv_px": [162.0, 32.4]},
+        {"xyz_m": [0.128, 0, 0], "uv_px": [1475.9831825503848, 328.6494785270066], "manual_uv_px": [1467, 331.2]},
+        {"xyz_m": [0.128, 0.089, 0], "uv_px": [1314.0, 1119.6]},
+        {"xyz_m": [0, 0.089, 0], "uv_px": [71.40785365251192, 918.1067336390457], "manual_uv_px": [75.6, 910.8]}
+      ],
+      "check_points": []
+    },
+    {
+      "id": "capture2_11",
+      "split": "train",
+      "image": "../demonstration/calibration/images/capture2_frames/view_11.png",
+      "timestamp_seconds": 37.9929,
+      "axis_dimensions_m": [0.128, 0.089, 0.04],
+      "fit_points": [
+        {"xyz_m": [0, 0, 0], "uv_px": [1674.4, 1169.2]},
+        {"xyz_m": [0.128, 0, 0], "uv_px": [2640.948854657368, 1267.903502949691], "manual_uv_px": [2634.8, 1268.6]},
+        {"xyz_m": [0.128, 0.089, 0], "uv_px": [2542.0655349329004, 1960.138131518536], "manual_uv_px": [2541, 1956]},
+        {"xyz_m": [0, 0.089, 0], "uv_px": [1584.6766106784723, 1916.6840193511387], "manual_uv_px": [1579.2, 1911.2]}
+      ],
+      "check_points": []
+    },
+    {
+      "id": "capture2_12",
+      "split": "train",
+      "image": "../demonstration/calibration/images/capture2_frames/view_12.png",
+      "timestamp_seconds": 40.992422222222224,
+      "axis_dimensions_m": [0.128, 0.089, 0.04],
+      "fit_points": [
+        {"xyz_m": [0, 0, 0], "uv_px": [1791.122345600997, 370.0105552362339], "manual_uv_px": [1795.8333333333333, 372.1666666666667]},
+        {"xyz_m": [0.128, 0, 0], "uv_px": [2532.5841846501953, 466.3415577390923], "manual_uv_px": [2527.3333333333335, 467.83333333333337]},
+        {"xyz_m": [0.128, 0.089, 0], "uv_px": [2448.3109093989983, 993.0660969799267], "manual_uv_px": [2448, 989.3333333333334]},
+        {"xyz_m": [0, 0.089, 0], "uv_px": [1737.960897264851, 903.0907177640428], "manual_uv_px": [1738.6666666666667, 900.6666666666667]}
+      ],
+      "check_points": []
+    },
+    {
+      "id": "capture2_21",
+      "split": "train",
+      "image": "../demonstration/calibration/images/capture2_frames/view_21.png",
+      "timestamp_seconds": 67.9881,
+      "axis_dimensions_m": [0.128, 0.089, 0.04],
+      "fit_points": [
+        {"xyz_m": [0, 0, 0], "uv_px": [1255.85, 642.4]},
+        {"xyz_m": [0.128, 0, 0], "uv_px": [2885.8736419619213, 657.5052569374043], "manual_uv_px": [2883.4, 661.75]},
+        {"xyz_m": [0.128, 0.089, 0], "uv_px": [2888.0396692748823, 1830.694989922271], "manual_uv_px": [2883.4, 1827.05]},
+        {"xyz_m": [0, 0.089, 0], "uv_px": [1249.4672274964216, 1840.9635555511968], "manual_uv_px": [1249.4, 1833.5]}
+      ],
+      "check_points": []
+    },
+    {
+      "id": "capture1_view_01",
+      "split": "train",
+      "image": "../demonstration/calibration/images/frames/view_01.png",
+      "timestamp_seconds": 8.991866666666667,
+      "axis_dimensions_m": [0.128, 0.089, 0.04],
+      "fit_points": [
+        {"xyz_m": [0, 0, 0], "uv_px": [1736.4887209813232, 474.93785469866106], "manual_uv_px": [1737.76, 478.47]},
+        {"xyz_m": [0.128, 0, 0], "uv_px": [2420.907985053833, 716.4870961748528], "manual_uv_px": [2425.82, 710.71]},
+        {"xyz_m": [0.128, 0.089, 0], "uv_px": [2255.304482035247, 1161.198622610153], "manual_uv_px": [2252.88, 1157.88]},
+        {"xyz_m": [0, 0.089, 0], "uv_px": [1623.300466979776, 931.2022432583485], "manual_uv_px": [1625.35, 933.06]},
+        {"xyz_m": [0, 0, 0.04], "uv_px": [1803.9886137739893, 434.6835122503087], "manual_uv_px": [1803.24, 434]},
+        {"xyz_m": [0.128, 0, 0.04], "uv_px": [2433.24, 647.71]}
+      ],
+      "check_points": [],
+      "source_video": "../../Humaniod project/calibration.mp4"
+    },
+    {
+      "id": "capture1_view_11",
+      "split": "train",
+      "image": "../demonstration/calibration/images/frames/view_11.png",
+      "timestamp_seconds": 28.988655555555557,
+      "axis_dimensions_m": [0.128, 0.089, 0.04],
+      "fit_points": [
+        {"xyz_m": [0, 0, 0], "uv_px": [2253.598162919792, 493.1775938457308], "manual_uv_px": [2249.65, 494.59]},
+        {"xyz_m": [0.128, 0, 0], "uv_px": [2676.8100010452126, 719.8615434591071], "manual_uv_px": [2670.88, 721.88]},
+        {"xyz_m": [0.128, 0.089, 0], "uv_px": [2523.8191448133994, 1007.2527908030879], "manual_uv_px": [2516.47, 1004.76]},
+        {"xyz_m": [0, 0.089, 0], "uv_px": [2124.1916433801634, 782.356595676176], "manual_uv_px": [2126.12, 783.65]},
+        {"xyz_m": [0, 0, 0.04], "uv_px": [2304.0, 472.35]}
+      ],
+      "check_points": [],
+      "source_video": "../../Humaniod project/calibration.mp4"
+    },
+    {
+      "id": "capture1_view_12",
+      "split": "train",
+      "image": "../demonstration/calibration/images/frames/view_12.png",
+      "timestamp_seconds": 30.988333333333333,
+      "axis_dimensions_m": [0.128, 0.04, 0.089],
+      "fit_points": [
+        {"xyz_m": [0, 0, 0], "uv_px": [2107, 623], "manual_uv_px": [2105, 629]},
+        {"xyz_m": [0.128, 0, 0], "uv_px": [2627, 659], "manual_uv_px": [2627, 660]},
+        {"xyz_m": [0.128, 0.04, 0], "uv_px": [2611, 849], "manual_uv_px": [2609, 853]},
+        {"xyz_m": [0, 0.04, 0], "uv_px": [2080, 802], "manual_uv_px": [2078, 801]},
+        {"xyz_m": [0, 0.04, 0.089], "uv_px": [2134, 880]}
+      ],
+      "check_points": [],
+      "source_video": "../../Humaniod project/calibration.mp4"
+    },
+    {
+      "id": "capture1_view_13",
+      "split": "train",
+      "image": "../demonstration/calibration/images/frames/view_13.png",
+      "timestamp_seconds": 32.98801111111111,
+      "axis_dimensions_m": [0.128, 0.04, 0.089],
+      "fit_points": [
+        {"xyz_m": [0, 0, 0], "uv_px": [2171, 539], "manual_uv_px": [2174, 542]},
+        {"xyz_m": [0.128, 0, 0], "uv_px": [2717, 590], "manual_uv_px": [2718, 589]},
+        {"xyz_m": [0.128, 0.04, 0], "uv_px": [2685, 785], "manual_uv_px": [2688, 783]},
+        {"xyz_m": [0, 0.04, 0], "uv_px": [2157, 723]},
+        {"xyz_m": [0, 0, 0.089], "uv_px": [2218, 477]}
+      ],
+      "check_points": [],
+      "source_video": "../../Humaniod project/calibration.mp4"
+    },
+    {
+      "id": "capture1_view_16",
+      "split": "train",
+      "image": "../demonstration/calibration/images/frames/view_16.png",
+      "timestamp_seconds": 38.98705555555556,
+      "axis_dimensions_m": [0.128, 0.04, 0.089],
+      "fit_points": [
+        {"xyz_m": [0, 0, 0], "uv_px": [1981.2243233871236, 1511.9698251259201], "manual_uv_px": [1976, 1514.5]},
+        {"xyz_m": [0.128, 0, 0], "uv_px": [2577.4020436476585, 1722.4766889942227], "manual_uv_px": [2570, 1727.9]},
+        {"xyz_m": [0.128, 0.04, 0], "uv_px": [2519.5069369974735, 1917.8679420334167], "manual_uv_px": [2515, 1913.8]},
+        {"xyz_m": [0, 0.04, 0], "uv_px": [1931.2529417611875, 1701.0667141860938], "manual_uv_px": [1934.2, 1705.9]},
+        {"xyz_m": [0, 0, 0.089], "uv_px": [2086.0, 1360.5]}
+      ],
+      "check_points": [],
+      "source_video": "../../Humaniod project/calibration.mp4"
+    },
+    {
+      "id": "capture1_view_33",
+      "split": "train",
+      "image": "../demonstration/calibration/images/frames/view_33.png",
+      "timestamp_seconds": 72.99161111111111,
+      "axis_dimensions_m": [0.128, 0.04, 0.089],
+      "fit_points": [
+        {"xyz_m": [0, 0, 0], "uv_px": [1618.2556030918977, 593.1370483588859], "manual_uv_px": [1618.45, 593.7]},
+        {"xyz_m": [0.128, 0, 0], "uv_px": [2553.0337210835755, 802.8208688917636], "manual_uv_px": [2549.05, 804.9]},
+        {"xyz_m": [0.128, 0.04, 0], "uv_px": [2554.9649688932595, 1095.3674592033442], "manual_uv_px": [2550.7, 1090.35]},
+        {"xyz_m": [0, 0.04, 0], "uv_px": [1578.85, 902.25]},
+        {"xyz_m": [0, 0.04, 0.089], "uv_px": [1465.0, 1182.75]}
+      ],
+      "check_points": [],
+      "source_video": "../../Humaniod project/calibration.mp4",
+      "audit": "Corrected the printed-face corner in the preview from (126, 557) to (100, 535) to mark the endpoint of the edge."
+    },
+    {
+      "id": "capture1_view_02",
+      "split": "train",
+      "image": "../demonstration/calibration/images/frames/view_02.png",
+      "timestamp_seconds": 11.024866666666668,
+      "axis_dimensions_m": [0.128, 0.089, 0.04],
+      "fit_points": [
+        {"xyz_m": [0, 0, 0], "uv_px": [1643.1217687669302, 473.9720286013713], "manual_uv_px": [1642.35, 479.41]},
+        {"xyz_m": [0.128, 0, 0], "uv_px": [2395.576581338247, 610.847338644416], "manual_uv_px": [2392.94, 610.12]},
+        {"xyz_m": [0.128, 0.089, 0], "uv_px": [2317.6365126555247, 1149.1123227310304], "manual_uv_px": [2314, 1145.88]},
+        {"xyz_m": [0, 0.089, 0], "uv_px": [1561.580643579389, 1039.0798711321215], "manual_uv_px": [1564.71, 1038.47]}
+      ],
+      "check_points": [],
+      "source_video": "../../Humaniod project/calibration.mp4"
+    },
+    {
+      "id": "capture1_view_04",
+      "split": "train",
+      "image": "../demonstration/calibration/images/frames/view_04.png",
+      "timestamp_seconds": 15.024233333333335,
+      "axis_dimensions_m": [0.128, 0.04, 0.089],
+      "fit_points": [
+        {"xyz_m": [0, 0, 0], "uv_px": [1551.399594299233, 675.4955707609195], "manual_uv_px": [1547.41, 676]},
+        {"xyz_m": [0.128, 0, 0], "uv_px": [2256.726188311954, 963.305686674795], "manual_uv_px": [2251.53, 962.94]},
+        {"xyz_m": [0.128, 0.04, 0], "uv_px": [2208.9481883344024, 1140.2387448491356], "manual_uv_px": [2210.24, 1132.35]},
+        {"xyz_m": [0, 0.04, 0], "uv_px": [1542.0534344670928, 855.1267761647695], "manual_uv_px": [1537.88, 846.47]},
+        {"xyz_m": [0, 0, 0.089], "uv_px": [1788, 378], "fixed": true}
+      ],
+      "check_points": [],
+      "source_video": "../../Humaniod project/calibration.mp4",
+      "audit": "The far corner above the barcode was added by hand after refinement. Its boundary is soft. The hand hides the opposite far corner. See data/demonstration/calibration/images/refinement_audit/capture1_04_full.png."
+    },
+    {
+      "id": "capture1_view_23",
+      "split": "train",
+      "image": "../demonstration/calibration/images/frames/view_23.png",
+      "timestamp_seconds": 53.004822222222224,
+      "axis_dimensions_m": [0.128, 0.089, 0.04],
+      "fit_points": [
+        {"xyz_m": [0, 0, 0], "uv_px": [1733.2, 713.95]},
+        {"xyz_m": [0.128, 0, 0], "uv_px": [2999.495122029473, 1003.4312095072931], "manual_uv_px": [2993.1, 999.9]},
+        {"xyz_m": [0.128, 0.089, 0], "uv_px": [2783.4048215710386, 1901.9225073555472], "manual_uv_px": [2780.25, 1905.05]},
+        {"xyz_m": [0, 0.089, 0], "uv_px": [1520.4322870206372, 1731.004556492026], "manual_uv_px": [1522.5, 1724.45]}
+      ],
+      "check_points": [],
+      "source_video": "../../Humaniod project/calibration.mp4"
+    },
+    {
+      "id": "capture1_view_25",
+      "split": "train",
+      "image": "../demonstration/calibration/images/frames/view_25.png",
+      "timestamp_seconds": 56.970844444444445,
+      "axis_dimensions_m": [0.128, 0.089, 0.04],
+      "fit_points": [
+        {"xyz_m": [0, 0, 0], "uv_px": [1383.1523839268582, 413.4222880672842], "manual_uv_px": [1390.25, 420.35]},
+        {"xyz_m": [0.128, 0, 0], "uv_px": [2725.4, 785.85]},
+        {"xyz_m": [0.128, 0.089, 0], "uv_px": [2485.781694160698, 1703.9025530744339], "manual_uv_px": [2480.3, 1701.75]},
+        {"xyz_m": [0, 0.089, 0], "uv_px": [1135.0828609702596, 1541.4301213437577], "manual_uv_px": [1140.85, 1540.5]}
+      ],
+      "check_points": [],
+      "source_video": "../../Humaniod project/calibration.mp4"
+    },
+    {
+      "id": "capture1_view_27",
+      "split": "train",
+      "image": "../demonstration/calibration/images/frames/view_27.png",
+      "timestamp_seconds": 60.993544444444446,
+      "axis_dimensions_m": [0.128, 0.089, 0.04],
+      "fit_points": [
+        {"xyz_m": [0, 0, 0], "uv_px": [1721.6587329359836, 571.7533552922467], "manual_uv_px": [1722, 581.35]},
+        {"xyz_m": [0.128, 0, 0], "uv_px": [2314.0541996644447, 700.521616744845], "manual_uv_px": [2313.24, 700.41]},
+        {"xyz_m": [0.128, 0.089, 0], "uv_px": [2217.496643912132, 1116.3160229159128], "manual_uv_px": [2214.47, 1118.47]},
+        {"xyz_m": [0, 0.089, 0], "uv_px": [1636.3395193128824, 1020.78627348307], "manual_uv_px": [1639.47, 1019.71]}
+      ],
+      "check_points": [],
+      "source_video": "../../Humaniod project/calibration.mp4"
+    },
+    {
+      "id": "capture1_view_31",
+      "split": "train",
+      "image": "../demonstration/calibration/images/frames/view_31.png",
+      "timestamp_seconds": 68.99225555555556,
+      "axis_dimensions_m": [0.128, 0.089, 0.04],
+      "fit_points": [
+        {"xyz_m": [0, 0, 0], "uv_px": [1821.7164748916018, 674.0542360682124], "manual_uv_px": [1816.41, 678.53]},
+        {"xyz_m": [0.128, 0, 0], "uv_px": [2516.588008861, 907.5601443011956], "manual_uv_px": [2515.24, 917.29]},
+        {"xyz_m": [0.128, 0.089, 0], "uv_px": [2403.359420741229, 1425.332263436022], "manual_uv_px": [2398.76, 1422]},
+        {"xyz_m": [0, 0.089, 0], "uv_px": [1678.4439645219752, 1236.423903153719], "manual_uv_px": [1682.47, 1239.53]}
+      ],
+      "check_points": [],
+      "source_video": "../../Humaniod project/calibration.mp4"
+    },
+    {
+      "id": "capture2_02",
+      "split": "validation",
+      "image": "../demonstration/calibration/images/capture2_frames/view_02.png",
+      "timestamp_seconds": 11.030566666666667,
+      "axis_dimensions_m": [0.128, 0.089, 0.04],
+      "fit_points": [
+        {"xyz_m": [0, 0, 0], "uv_px": [1209.5, 719.0555555555555]},
+        {"xyz_m": [0.128, 0, 0], "uv_px": [2311.5, 1005.8333333333334]},
+        {"xyz_m": [0.128, 0.089, 0], "uv_px": [2139.1111111111113, 1668]},
+        {"xyz_m": [0, 0.089, 0], "uv_px": [1195, 1374.7777777777778]},
+        {"xyz_m": [0, 0, 0.04], "uv_px": [1373.8333333333333, 586.9444444444445]}
+      ],
+      "check_points": [
+        {"xyz_m": [0.128, 0, 0.04], "uv_px": [2367.8888888888887, 835.0555555555555]}
+      ]
+    },
+    {
+      "id": "capture2_14",
+      "split": "validation",
+      "image": "../demonstration/calibration/images/capture2_frames/view_14.png",
+      "timestamp_seconds": 46.99145555555556,
+      "axis_dimensions_m": [0.128, 0.04, 0.089],
+      "fit_points": [
+        {"xyz_m": [0, 0, 0], "uv_px": [1658, 644.4]},
+        {"xyz_m": [0.128, 0, 0], "uv_px": [2446.3999999999996, 715.2]},
+        {"xyz_m": [0.128, 0.04, 0], "uv_px": [2428.3999999999996, 985.2]},
+        {"xyz_m": [0, 0.04, 0], "uv_px": [1636.4, 904.8]},
+        {"xyz_m": [0, 0.04, 0.089], "uv_px": [1656.8, 1028.4]}
+      ],
+      "check_points": [
+        {"xyz_m": [0.128, 0.04, 0.089], "uv_px": [2321.6, 1092]}
+      ]
+    },
+    {
+      "id": "capture2_19",
+      "split": "validation",
+      "image": "../demonstration/calibration/images/capture2_frames/view_19.png",
+      "timestamp_seconds": 61.98905555555556,
+      "axis_dimensions_m": [0.128, 0.04, 0.089],
+      "fit_points": [
+        {"xyz_m": [0, 0, 0], "uv_px": [1619, 688.3333333333333]},
+        {"xyz_m": [0.128, 0, 0], "uv_px": [2188.5555555555557, 918.1111111111111]},
+        {"xyz_m": [0, 0.04, 0], "uv_px": [1555.4444444444443, 890]},
+        {"xyz_m": [0, 0, 0.089], "uv_px": [1666.6666666666665, 651.6666666666666]}
+      ],
+      "check_points": [
+        {"xyz_m": [0.128, 0.04, 0], "uv_px": [2109.1111111111113, 1103.8888888888887]}
+      ]
+    },
+    {
+      "id": "capture1_holdout_08",
+      "split": "validation",
+      "image": "../demonstration/calibration/images/multiface_holdout/view_00.png",
+      "requested_seconds": 8,
+      "axis_dimensions_m": [0.128, 0.089, 0.04],
+      "check_points": [
+        {"xyz_m": [0.128, 0, 0.04], "uv_px": [2467.1111111111113, 687.3333333333333]}
+      ],
+      "fit_points": [
+        {"xyz_m": [0, 0, 0], "uv_px": [1787.3333333333333, 531.4444444444445]},
+        {"xyz_m": [0.128, 0, 0], "uv_px": [2459.4444444444443, 749.9444444444443]},
+        {"xyz_m": [0.128, 0.089, 0], "uv_px": [2299.722222222222, 1193.3333333333333]},
+        {"xyz_m": [0, 0.089, 0], "uv_px": [1674.888888888889, 981.2222222222222]},
+        {"xyz_m": [0, 0, 0.04], "uv_px": [1844.8333333333333, 493.1111111111111]}
+      ]
+    },
+    {
+      "id": "capture1_holdout_34",
+      "split": "validation",
+      "image": "../demonstration/calibration/images/multiface_extra/view_00.png",
+      "requested_seconds": 34,
+      "axis_dimensions_m": [0.128, 0.04, 0.089],
+      "check_points": [
+        {"xyz_m": [0.128, 0.04, 0], "uv_px": [2723.333333333333, 730]}
+      ],
+      "fit_points": [
+        {"xyz_m": [0, 0, 0], "uv_px": [2161.1111111111113, 605.5555555555555]},
+        {"xyz_m": [0.128, 0, 0], "uv_px": [2721.1111111111113, 562.2222222222222]},
+        {"xyz_m": [0, 0.04, 0], "uv_px": [2182.222222222222, 766.6666666666666]},
+        {"xyz_m": [0, 0, 0.089], "uv_px": [2193.3333333333335, 425.55555555555554]}
+      ]
+    },
+    {
+      "id": "capture1_holdout_80",
+      "split": "validation",
+      "image": "../demonstration/calibration/images/multiface_holdout/view_02.png",
+      "requested_seconds": 80,
+      "axis_dimensions_m": [0.128, 0.04, 0.089],
+      "check_points": [
+        {"xyz_m": [0.128, 0.04, 0], "uv_px": [2471.5, 1330.6]}
+      ],
+      "fit_points": [
+        {"xyz_m": [0, 0, 0], "uv_px": [1771.9, 1231.6]},
+        {"xyz_m": [0.128, 0, 0], "uv_px": [2512.75, 1132.6]},
+        {"xyz_m": [0, 0.04, 0], "uv_px": [1762, 1439.5]},
+        {"xyz_m": [0, 0, 0.089], "uv_px": [1634.95, 886.75]}
+      ]
+    },
+    {
+      "id": "confirmation_14_5",
+      "split": "validation",
+      "image": "../demonstration/calibration/images/refinement_confirmation_multiface/view_00.png",
+      "timestamp_seconds": 14.497,
+      "axis_dimensions_m": [0.128, 0.089, 0.04],
+      "fit_points": [
+        {"xyz_m": [0, 0, 0], "uv_px": [1540, 724]},
+        {"xyz_m": [0.128, 0, 0], "uv_px": [2498, 698]},
+        {"xyz_m": [0.128, 0.089, 0], "uv_px": [2447, 1037]},
+        {"xyz_m": [0, 0.089, 0], "uv_px": [1264, 1040]},
+        {"xyz_m": [0, 0.089, 0.04], "uv_px": [1344, 1382]}
+      ],
+      "check_points": [
+        {"xyz_m": [0.128, 0.089, 0.04], "uv_px": [2465, 1398]}
+      ],
+      "audit": "The middle of the bottom edge is hidden, but both endpoints are visible. The right closure tab was excluded."
+    },
+    {
+      "id": "confirmation_71_5",
+      "split": "validation",
+      "image": "../demonstration/calibration/images/refinement_confirmation_multiface/view_02.png",
+      "timestamp_seconds": 71.488,
+      "axis_dimensions_m": [0.128, 0.04, 0.089],
+      "fit_points": [
+        {"xyz_m": [0, 0, 0], "uv_px": [1165, 1068]},
+        {"xyz_m": [0.128, 0, 0], "uv_px": [3001, 1223]},
+        {"xyz_m": [0, 0.04, 0], "uv_px": [1151, 1712]},
+        {"xyz_m": [0, 0, 0.089], "uv_px": [1264, 811]}
+      ],
+      "check_points": [
+        {"xyz_m": [0.128, 0.04, 0], "uv_px": [2890, 1780]}
+      ],
+      "audit": "The hand hides the right back corner. Four noncoplanar corners define the pose. The right bottom seam is reserved for validation."
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 {
   "provenance": {
-    "observations_sha256": "ed1d7cc2f55edd2bbc0753eb539848e67d938050c01567c151a3803c97027c6c",
+    "observations_sha256": "e4bfabe0d1b04a6795805e9864320c9d6292a104eb72314b973352d97021a08b",
     "camera_sha256": "9f0898f15b862173c1b41aa021c245edf7145c2e412a38022fe70a58c4e139a7",
-    "annotations_sha256": "19c10df73152f90dd82c0baf3860ec8eb67542ffee199f1a160f2e67502ab0fb",
+    "annotations_sha256": "e3cfd386a7633a8129c6f014d2fdeed4bf466a4a917016ce5fd651fafee00b27",
     "reference_sha256": "1d1f72e86ec5fe462c72f5d60e4361ab8c99a28f17c68daee40fd171aded4ced",
     "video_sha256": "f5a53343283cdf23cd99d8aefd342d9796101f1c9d87da7fb2032b7951f0416a",
     "opencv_version": "4.13.0"
@@ -2569,11 +2569,11 @@
     "coordinates": "Original landscape pixels. Camera X right, Y down, Z forward. Per-view local cuboid axes in metres; not a common trajectory frame.",
     "validation_policy": "Image-only review completed before new camera fitting. Measured dimensions remain fixed. Existing validation labels are frozen. New confirmation frames are excluded from fitting and model selection; they are temporally near training poses, not independent recording sessions. The six historical checks are development evidence, not blind tests.",
     "provenance": {
-      "annotations": "C:\\Users\\Oluwaseun\\Documents\\Robot Manipulation\\data\\stage2\\audited_annotations.json",
+      "annotations": "data/stage2/audited_annotations.json",
       "annotation_sha256": "078c515a795207456b54c86d3ff9c3f58867b256000605a622d03a6608a7355b",
-      "calibration_video": "C:\\Users\\Oluwaseun\\Documents\\Robot Manipulation\\Humaniod project\\calibration_2.mp4",
+      "calibration_video": "Humaniod project/calibration_2.mp4",
       "calibration_sha256": "c0476548d22fd56db54aea0c58d59fab0e407468d8a9f60d0599f328170bef03",
-      "pilot_video": "C:\\Users\\Oluwaseun\\Documents\\Robot Manipulation\\Humaniod project\\pilot.mp4",
+      "pilot_video": "Humaniod project/pilot.mp4",
       "pilot_sha256": "f5a53343283cdf23cd99d8aefd342d9796101f1c9d87da7fb2032b7951f0416a",
       "image_sha256": {
         "capture2_01": "37c64eb1cda1825f2cd6b70dcfe21f23e802f2d7ff203c28096c90245a70d683",
@@ -2609,7 +2609,7 @@
       },
       "additional_sources": [
         {
-          "path": "C:\\Users\\Oluwaseun\\Documents\\Robot Manipulation\\Humaniod project\\calibration.mp4",
+          "path": "Humaniod project/calibration.mp4",
           "sha256": "c329746a61ec9e9a88cff64018ea25bf1ccc719f9b71e19aa0022b5db8004ac7"
         }
       ],

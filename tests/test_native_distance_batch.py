@@ -1,4 +1,7 @@
 """The optional native loop preserves MuJoCo distances, witnesses and tie order."""
+import hashlib
+from pathlib import Path
+
 import mujoco
 import numpy as np
 import pytest
@@ -7,6 +10,26 @@ from controller.collisions import collision_limit, robot_collision_groups
 from controller.native import geom_distances
 from environment.config import load_yaml
 from environment.scene import Scene
+
+
+def test_native_provenance_records_artifacts_and_runtime_dispatch(monkeypatch):
+    from controller import native
+    from rl.splits import native_provenance, source_hashes
+
+    runtime = native_provenance()
+    assert runtime["source_sha256"] == source_hashes()["controller/_distance_batch.c"]
+    binary = Path(native.__file__).with_name(runtime["binary"])
+    expected = hashlib.sha256(binary.read_bytes()).hexdigest() if binary.exists() else None
+    assert runtime["binary_sha256"] == expected
+    assert runtime["available"] == (native._batch is not None)
+    assert runtime["active"] == (runtime["available"] and mujoco.mj_geomDistance is native._distance_query)
+
+    # A diagnostic wrapper switches distance queries to the Python backend.
+    monkeypatch.setattr(native, "_batch", object())
+    monkeypatch.setattr(mujoco, "mj_geomDistance", lambda *args: 0.0)
+    assert native_provenance()["available"] and not native_provenance()["active"]
+    monkeypatch.setattr(native, "_batch", None)
+    assert not native_provenance()["available"]
 
 
 @pytest.mark.parametrize('kind', ['carton', 'bottle', 'mug', 'triangular_prism'])

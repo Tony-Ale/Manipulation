@@ -9,10 +9,24 @@ from .ik import InverseKinematics, planning_settings
 from .collisions import collision_limit, robot_collision_groups, penetrations
 
 
+class ApproachRejected(ValueError):
+    """The seeded planner rejected this reach from this starting state."""
+
+
+def approach_key(scene, grasp):
+    """Exact inputs to a reach within one plan (fixed model and settings)."""
+    spec = mujoco.mjtState.mjSTATE_INTEGRATION
+    state = np.empty(mujoco.mj_stateSize(scene.model, spec))
+    mujoco.mj_getState(scene.model, scene.data, state, spec)
+    goal = grasp["joints"].copy()
+    goal[scene.hand_q] = grasp["opening"]
+    return state.tobytes(), grasp["pregrasp"].tobytes(), goal.tobytes()
+
+
 def task_collision_geometries(model):
     """Share native moving-arm and task-obstacle geometry between approach/release."""
     obstacles = {g for g in range(model.ngeom)
-                 if model.geom(g).name in ("table", "ground") or model.geom_bodyid[g] == model.body("carton").id
+                 if model.geom(g).name in ("table", "ground") or model.geom_bodyid[g] == model.body("object").id
                  or model.geom(g).name.startswith("container_")}
     root = model.joint(ARM_NAMES[0]).bodyid[0]
     bodies = {root}
@@ -50,17 +64,22 @@ class ReachGeometry:
         mujoco.mj_fwdPosition(self.scene.model, self.data)
         return not penetrations(self.scene.model, self.data, self.pairs)
 
-    def segment(self, start, goal):
+    def segment(self, start, goal, *, start_valid=False, goal_valid=False):
         """Discrete swept-path check; resolution is explicit, not a continuous guarantee."""
         count = max(1, int(np.ceil(np.max(np.abs(goal - start)) / self.resolution)))
-        return all(self.valid(start + u * (goal - start)) for u in np.linspace(0., 1., count + 1))
+        fractions = np.linspace(0., 1., count + 1)
+        if start_valid:
+            fractions = fractions[1:]
+        if goal_valid and np.array_equal(start + (goal - start), goal):
+            fractions = fractions[:-1]
+        return all(self.valid(start + u * (goal - start)) for u in fractions)
 
 
 def connect_path(start, goal, geometry, settings):
     """Bidirectional RRT-Connect (Kuffner/LaValle); native ranges bound the search."""
     if not geometry.valid(start) or not geometry.valid(goal):
-        raise ValueError("Reaching endpoint intersects task geometry or exceeds native limits")
-    if geometry.segment(start, goal):
+        raise ApproachRejected("Reaching endpoint intersects task geometry or exceeds native limits")
+    if geometry.segment(start, goal, start_valid=True, goal_valid=True):
         return np.array([start, goal])
     trees = [([start.copy()], [-1]), ([goal.copy()], [-1])]
     rng = np.random.default_rng(settings["seed"])
@@ -71,7 +90,7 @@ def connect_path(start, goal, geometry, settings):
         delta = target - nodes[index]
         distance = np.linalg.norm(delta)
         next_q = nodes[index] + delta * min(1., settings["extension_rad"] / max(distance, np.finfo(float).eps))
-        if not geometry.segment(nodes[index], next_q):
+        if not geometry.segment(nodes[index], next_q, start_valid=True):
             return None, False
         parents.append(index)
         nodes.append(next_q)
@@ -101,44 +120,42 @@ def connect_path(start, goal, geometry, settings):
                 short, i = [path[0]], 0
                 while i < len(path) - 1:
                     j = len(path) - 1
-                    while j > i + 1 and not geometry.segment(path[i], path[j]):
+                    while j > i + 1 and not geometry.segment(path[i], path[j], start_valid=True, goal_valid=True):
                         j -= 1
                     short.append(path[j])
                     i = j
                 return np.asarray(short)
-    raise ValueError("Reaching search exhausted its configured iteration budget")
+    raise ApproachRejected("Reaching search exhausted its configured iteration budget")
 
 
 class ReachPath:
     """A planned joint curve and isolated forward-kinematics state."""
 
-    def __init__(self, scene, joints, progress, recovery_steps):
+    def __init__(self, scene, joints, progress):
         self.model, self.joint_q = scene.model, scene.joint_q
         self.data = mujoco.MjData(scene.model)
         self.data.qpos[:] = scene.data.qpos
         self.joints, self.progress = joints, progress
-        self.recovery_steps = recovery_steps
         self.site = scene.model.site("grasp").id
 
     def sample(self, fraction):
         self.data.qpos[self.joint_q] = sample_reaching(self.joints, self.progress, fraction)
-        mujoco.mj_fwdPosition(self.model, self.data)
+        mujoco.mj_kinematics(self.model, self.data)
         pose = np.eye(4)
         pose[:3, 3] = self.data.site_xpos[self.site]
         pose[:3, :3] = self.data.site_xmat[self.site].reshape(3, 3)
         return self.data.qpos.copy(), pose
 
 
-def plan_reaching(scene, target, opening, config, *, goal, via=None):
+def plan_reaching(scene, pregrasp, opening, config, *, goal):
     """ORION Appendix B leaves reaching robot-specific; use native-limit IK and RRT.
 
     This plans only the approach. It neither modifies the demonstration nor tests
     task success to select paths. Failed numerical planning is reported explicitly.
     """
     solver = InverseKinematics(scene, planning_settings(config))
-    geometry = ReachGeometry(scene, config["reaching"]["collision_resolution_rad"])
-    contact_geometry = (geometry if config.get('planning_checks', True) else
-        ReachGeometry(scene, config["reaching"]["collision_resolution_rad"], check_object=False))
+    resolution = config["reaching"]["collision_resolution_rad"]
+    geometry = ReachGeometry(scene, resolution)
     solver.limits.append(collision_limit(scene.model, [([a], [b]) for a, b in geometry.pairs],
                                          resolution=config['ik']['position_tolerance'], recover_penetration=True))
     fixed = np.setdiff1d(np.arange(scene.model.nv), scene.joint_v)
@@ -158,47 +175,35 @@ def plan_reaching(scene, target, opening, config, *, goal, via=None):
         solver.configuration.update(q)
         path.append(q[scene.joint_q].copy())
     if not geometry.valid(q[scene.joint_q]):
-        raise ValueError('Native startup contacts could not be cleared')
-    recovery_steps = len(path)-1
-    path = np.array(path)
+        raise ApproachRejected('Native startup contacts could not be cleared')
     fixed_hand = np.setdiff1d(np.arange(scene.model.nv), scene.joint_v[:7])
     approach_constraints = [mink.DofFreezingTask(scene.model, fixed_hand.tolist())]
-    # Preserve the geometry-derived pregrasp when approaching a low grasp pose;
-    # shortcutting across it would remove the intended open-hand approach.
-    poses = (target,) if via is None else (via, target)
-    for index, pose in enumerate(poses):
-        if index == len(poses)-1:
-            # Preserve the exact arm configuration accepted by the closure probe.
-            next_q = goal.copy()
-            next_q[scene.hand_q] = opening
-        else:
-            # The accepted grasp is next to its pregrasp. Seed from that known
-            # arm solution rather than solving across the workspace from standing.
-            seed = goal.copy()
-            seed[scene.hand_q] = opening
-            next_q, error = solver.fit(seed, pose, constraints=approach_constraints)
-            if not error['converged']:
-                seed = q.copy()
-                seed[scene.hand_q] = opening
-                next_q, error = solver.fit(seed, pose, constraints=approach_constraints)
-            if not error["converged"]:
-                raise ValueError(f"Approach IK did not converge: {error}")
-        # Free-space motion still avoids the object. Only the final approach
-        # may touch it without geometric grasp approval when checks are off.
-        path_geometry = contact_geometry if index == len(poses)-1 else geometry
-        # When both endpoints are clear, route the final free-space segment
-        # around the object too. Intended-contact endpoints retain their handling.
-        if path_geometry is not geometry and geometry.valid(q[scene.joint_q]) and geometry.valid(next_q[scene.joint_q]):
-            path_geometry = geometry
-        segment = connect_path(q[scene.joint_q], next_q[scene.joint_q], path_geometry, config["reaching"])
-        path = np.vstack([path, segment[1:]])
-        q = next_q
+    # The grasp solution is the closest seed for the pregrasp. Keep the open-hand
+    # configuration at both ends of the final approach.
+    grasp_q = goal.copy()
+    grasp_q[scene.hand_q] = opening
+    pregrasp_q, error = solver.fit(grasp_q, pregrasp, constraints=approach_constraints)
+    if not error['converged']:
+        seed = q.copy()
+        seed[scene.hand_q] = opening
+        pregrasp_q, error = solver.fit(seed, pregrasp, constraints=approach_constraints)
+    if not error['converged']:
+        raise ApproachRejected(f"Approach IK did not converge: {error}")
+
+    via, end = pregrasp_q[scene.joint_q], grasp_q[scene.joint_q]
+    reach = connect_path(q[scene.joint_q], via, geometry, config['reaching'])
+    # Free-space motion avoids the object. Only the final approach may touch
+    # it without geometric grasp approval when planning checks are off.
+    if not config.get('planning_checks', True) and not (geometry.valid(via) and geometry.valid(end)):
+        geometry = ReachGeometry(scene, resolution, check_object=False)
+    approach = connect_path(via, end, geometry, config['reaching'])
+    path = np.vstack([np.asarray(path), reach[1:], approach[1:]])
     progress = np.r_[0., np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))]
     if progress[-1] == 0:
         progress = np.linspace(0., 1., len(path))
     else:
         progress /= progress[-1]
-    return ReachPath(scene, path, progress, recovery_steps)
+    return ReachPath(scene, path, progress)
 
 
 def sample_reaching(path, progress, fraction):

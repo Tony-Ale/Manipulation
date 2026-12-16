@@ -9,7 +9,7 @@ import numpy as np
 from .extract import sha256
 from .calibration import Camera, radial_is_monotonic
 from .multiface import evaluate_multiface, fit_joint, load_multiface
-from .run import quality_checks, save_overlay
+from .reporting import quality_checks, save_overlay
 
 
 def parameters(camera: Camera) -> list[float]:
@@ -24,7 +24,8 @@ def run(annotations: Path, pilot: Path, output: Path, model: str = "pinhole",
     document, views = load_multiface(annotations)
     size = tuple(document["image_size"])
     source = (annotations.parent / document["source_video"]).resolve()
-    if sha256(source) != document["source_sha256"]:
+    source_digest = sha256(source)
+    if source_digest != document["source_sha256"]:
         raise ValueError("Source video changed; annotations must be rechecked.")
     additional_sources = []
     for entry in document.get("additional_sources", []):
@@ -76,9 +77,7 @@ def run(annotations: Path, pilot: Path, output: Path, model: str = "pinhole",
     sensitivity["parameter_max"] = values.max(axis=0).tolist() if len(values) else None
     evaluations = [evaluate_multiface(view, camera) for view in views]
     # Reuse the original thresholds, not relaxed thresholds chosen after seeing data.
-    compatible = [{**item, "face_rms_px": item["fit_rms_px"],
-                   "independent_errors_px": item["check_errors_px"]} for item in evaluations]
-    quality = quality_checks(camera, size, compatible, sensitivity)
+    quality = quality_checks(camera, size, evaluations, sensitivity)
     quality["gates"]["no_parameter_bound_hit"] = not any(info["bound_hit"] for _, info in starts)
     start_span = np.ptp(start_values[:, :2], axis=0) / np.asarray(parameters(camera)[:2])
     quality["gates"]["initialisation_focal_span_at_most_1percent"] = bool(max(start_span) <= .01)
@@ -98,7 +97,7 @@ def run(annotations: Path, pilot: Path, output: Path, model: str = "pinhole",
         "coordinates": "Original landscape pixels. Camera X right, Y down, Z forward. Per-view local cuboid axes in metres; not a common trajectory frame.",
         "validation_policy": document["policy"],
         "provenance": {"annotations": str(annotations.resolve()), "annotation_sha256": sha256(annotations),
-                       "calibration_video": str(source), "calibration_sha256": sha256(source),
+                       "calibration_video": str(source), "calibration_sha256": source_digest,
                        "pilot_video": str(pilot.resolve()), "pilot_sha256": sha256(pilot),
                        "image_sha256": image_hashes, "additional_sources": additional_sources,
                        "opencv_version": cv2.__version__,
@@ -117,8 +116,7 @@ def run(annotations: Path, pilot: Path, output: Path, model: str = "pinhole",
     overlays = output / "overlays"
     overlays.mkdir()
     for view, evaluation in zip(views, evaluations):
-        save_overlay(view, {"projected_face_px": evaluation["projected_fit_px"],
-                            "projected_checks_px": evaluation["projected_checks_px"]}, overlays)
+        save_overlay(view, evaluation, overlays)
     (output / "camera.json").write_text(json.dumps(result, indent=2, allow_nan=False), encoding="utf-8")
     lines = ["# Multi-face calibration", "", f"Status: **{result['status']}**.", "",
              f"Ready for metric reconstruction: **{ready}**.", "",

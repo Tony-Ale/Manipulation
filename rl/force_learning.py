@@ -1,85 +1,129 @@
-"""Initialize the same PPO's effort branch from fresh analytical executions.
+"""Fit the frozen grip reference from baseline effort records.
 
 Only the teacher uses analytical preload. Labels invert the native action map;
 the student's inputs contain the neutral command and its own previous action.
 Rajeswaran et al., RSS 2018 motivates demonstration initialization before RL.
 """
+from collections import defaultdict
 from copy import deepcopy
 
 import numpy as np
 import torch
 
-from .actions import FingerEffortResidual
+from environment.cases import object_quotas, sample_case_geometry, sample_object_type
+from .force_policy import ArmHandPolicy
+from .splits import case_seeds
 
 
-def teacher_sample(env, observation, previous, adapter=None):
-    """Read one decision's teacher effort without advancing or altering physics."""
-    if not env.plan_available:
-        return None
+def collect_grip_data(env):
+    """Collect completed pickups held to release on a separate seed stream."""
+    count = env.rl_config['force_learning']['episodes']
+    if count < 2 * len(env.environment_config['objects']['types']):
+        raise ValueError('force_learning.episodes must allow a fit and holdout episode per object type')
+    episodes = []
+    print(f'Collecting baseline grip effort | {count} episodes', flush=True)
+    for row, attempts in baseline_pickups(env, count, stream=1):
+        episodes.append(row)
+        if len(episodes) % 8 == 0 or len(episodes) == count:
+            print(f'Grip data | {len(episodes)}/{count} accepted | {attempts} attempts', flush=True)
+    return episodes
+
+
+def baseline_pickups(env, count, *, stream):
+    """Yield each accepted pickup with the simulator still at release."""
+    environment, config = env.environment_config, env.rl_config
+    types = environment['objects']['types']
+    remaining = object_quotas(types, count)
+    used = set(case_seeds(environment, config['validation']))
+    used.update(case_seeds(environment, config['test']))
+    rng = np.random.default_rng(np.random.SeedSequence(config['seed'], spawn_key=(stream,)))
+    attempts = 0
+    while any(remaining.values()):
+        seed = int(rng.integers(2**32))
+        kind = sample_object_type(types, np.random.default_rng(seed))
+        if seed in used or not remaining[kind]:
+            continue
+        used.add(seed)
+        attempts += 1
+        observation, info = env.reset(seed=seed, sampled_case=sample_case_geometry(environment, seed),
+                                      compute_reward=False, grip_only=True)
+        if info['plan_available']:
+            row = record_baseline_grip(env, observation)
+            if row is not None:
+                remaining[kind] -= 1
+                yield row, attempts
+        if attempts >= 10 * count and any(remaining.values()):
+            raise RuntimeError(f'Insufficient baseline grip data after {attempts} attempts. Still needed {remaining}')
+
+
+def baseline_grip_sample(env, observation, previous):
+    """Read one pre-release effort label without advancing or altering physics."""
     hold = env.controller.acquisition
-    release = env.controller.plan.demonstration.events['release']['start_seconds']
-    if hold.started is None or env.source_time >= release:
+    if hold.started is None:
         return None
-    adapter = FingerEffortResidual(env.scene) if adapter is None else adapter
     desired = env.nominal_command
     neutral = desired.copy()
     ramp = np.clip((env.scene.data.time-hold.started)/hold.duration, 0., 1.)
     neutral[env.scene.hand_u] = hold.pressure_command(ramp*ramp*(3.-2.*ramp), preload_effort=np.zeros(7))
-    action = adapter.inverse_effort(neutral, desired)
-    low, high = neutral.copy(), neutral.copy()
-    low[env.scene.hand_u], high[env.scene.hand_u] = adapter.lower[7:], adapter.upper[7:]
-    center = adapter.effort(neutral)
-    state = observation['state'].copy()
+    action, negative, positive = env.residual.effort_label(neutral, desired)
+    state = observation['state'][:ArmHandPolicy.state_size].copy()
     state[68:75], state[105:119] = neutral[env.scene.hand_u], previous
-    return dict(state=state, geometry=observation['geometry'].copy(), action=action,
-                negative=center-adapter.effort(low), positive=adapter.effort(high)-center)
+    return dict(state=state, action=action,
+                negative=negative, positive=positive)
 
 
-def teacher_episode(env, observation):
-    """One ordinary zero-residual episode, also recording compact effort labels."""
-    adapter = FingerEffortResidual(env.scene)
+def record_baseline_grip(env, observation):
+    """Keep the entire effort trace only if the baseline lifts and holds to release."""
     previous, samples = np.zeros(14), []
+    action = np.zeros(env.action_space.shape, dtype=np.float32)
     while True:
-        sample = teacher_sample(env, observation, previous, adapter)
+        sample = baseline_grip_sample(env, observation, previous)
         previous = np.zeros(14)
         if sample is not None:
             previous[7:] = sample['action']
             samples.append({k:torch.from_numpy(np.asarray(v).astype(np.float32)) for k,v in sample.items()})
-        observation, _, terminated, truncated, info = env.step(np.zeros(14, dtype=np.float32))
+        observation, _, terminated, truncated, info = env.step(action)
+        if env.source_time >= env.offset.release:
+            break
         if terminated or truncated:
-            row = dict(seed=env.case['seed'], family=env.case['object_type'], case=env.case,
-                       success=info['success'], acquired=info['acquired'], samples=samples)
-            return info, row
+            return None
+        # Check contact at the same decision boundary as the next effort sample.
+        if env.lift_rotation is not None and info['metrics']['released']:
+            return None
+    if not samples or not info['acquired'] or env.lift_rotation is None:
+        return None
+    return dict(seed=env.case['seed'], family=env.case['object_type'], samples=samples)
 
 
-def fit_force(model, episodes, *, epochs=512, patience=40, batch_size=256, seed=42):
-    """Scene-held-out native-torque loss, matching the successful experiment.
+def split_grip_episodes(episodes):
+    """Reserve the highest quarter of seeds per object type for validation."""
+    families = defaultdict(list)
+    for episode in episodes:
+        if episode['samples']:
+            families[episode['family']].append(episode)
+    training, holdout = [], set()
+    for family, rows in families.items():
+        if len(rows) < 2:
+            raise ValueError(f'Need at least two force-data scenes for {family}')
+        rows.sort(key=lambda episode: episode['seed'])
+        count = max(1, len(rows) // 4)
+        training.extend(rows[:-count])
+        holdout.update(row['seed'] for row in rows[-count:])
+    return training, holdout
 
-    Actor background/encoder remain fixed; only the effort branch is fitted.
-    Returned history reports fit and held-scene error, not physical success.
-    """
+
+def fit_grip_reference(model, episodes, *, epochs=512, patience=40, batch_size=256, seed=42):
+    """Fit grip effort and select the epoch with lowest torque error on held-out scenes."""
     p = model.policy
-    p.set_learning_stage('force')
-    model.policy_kwargs['learning_stage'] = 'force'
-    # Supervision learns the force representation; PPO subsequently refines
-    # its readout without overwriting the physically qualified backbone.
+    # The supervised optimizer below owns only the force network and grip readout.
     for parameter in p.force_net.parameters():
         parameter.requires_grad_(True)
-    families = sorted({e['family'] for e in episodes if len(e['samples'])})
-    hold = set()
-    for family in families:
-        seeds = sorted(e['seed'] for e in episodes if e['family'] == family and e['samples'])
-        if len(seeds) < 2:
-            raise ValueError(f'Need at least two force-data scenes for {family}')
-        hold.update(seeds[-max(1, len(seeds)//4):])
+    _, hold = split_grip_episodes(episodes)
     samples = [(e['seed'], sample) for e in episodes for sample in e['samples']]
     arrays = {k: torch.as_tensor(np.stack([sample[k] for _, sample in samples]),
                                 dtype=torch.float32, device=model.device)
-              for k in ('state', 'geometry', 'action', 'negative', 'positive')}
-    with torch.no_grad():
-        x = torch.cat([p.features_extractor({k: arrays[k][start:start+batch_size]
-                                            for k in ('state', 'geometry')})
-                       for start in range(0, len(samples), batch_size)])
+              for k in ('state', 'action', 'negative', 'positive')}
+    x = arrays['state']
     masks = torch.tensor([seed in hold for seed, _ in samples], device=model.device)
     train, validation = (~masks).nonzero().flatten(), masks.nonzero().flatten()
     if not len(train) or not len(validation):
@@ -116,19 +160,17 @@ def fit_force(model, episodes, *, epochs=512, patience=40, batch_size=256, seed=
             best, best_epoch = hold_error, epoch
             state = (deepcopy(p.force_net.state_dict()), p.action_net.weight.detach().clone(),
                      p.action_net.bias.detach().clone())
-        if epoch % 20 == 0:
-            print(f'Force pretraining: epoch {epoch}, fit RMSE {fit_error**.5:.4f} Nm, '
-                  f'scene-holdout RMSE {hold_error**.5:.4f} Nm', flush=True)
         if epoch-best_epoch >= patience:
             break
+        if epoch % 20 == 0 and epoch < epochs:
+            print(f'Grip pretraining | epoch {epoch} | validation RMSE {hold_error**.5:.4f} Nm', flush=True)
     p.force_net.load_state_dict(state[0])
     with torch.no_grad():
         p.action_net.weight.copy_(state[1]); p.action_net.bias.copy_(state[2])
-    for parameter in parameters:
-        p.optimizer.state.pop(parameter, None)
     for parameter in p.force_net.parameters():
         parameter.requires_grad_(False)
     exploration = calibrate_exploration(p, x[train], target_std=getattr(model, 'force_initial_std', None))
+    print(f'Grip pretraining complete | best epoch {best_epoch} | validation RMSE {best**.5:.4f} Nm', flush=True)
     return dict(best_epoch=best_epoch, scene_holdout_rmse_nm=best**.5, samples=len(samples),
                 training_seeds=sorted({s for s, _ in samples}-hold), holdout_seeds=sorted(hold), history=history,
                 exploration=exploration)

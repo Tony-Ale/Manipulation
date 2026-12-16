@@ -1,0 +1,195 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="986" viewBox="0 0 1120 986" role="img" aria-labelledby="title desc">
+  <title id="title">How the robot learns to pick and place</title>
+  <desc id="desc">The baseline ranks grasps, checks up to four approach paths and adapts the demonstration to the scene. Its grip effort records train a frozen reference. One PPO actor corrects the planned motion every 50 milliseconds. Acquisition, grip and release share seven finger outputs. Grip combines the frozen prediction with corrections from the actor and in-hand motion. Seven arm outputs and two placement outputs complete the action. From lift-off to release, the placement head adds a correction to each horizontal shift. The same network reads two opposing projected rim gaps per axis and maps them through 32 hidden units to one correction. One critic estimates the return for the whole task.</desc>
+  <defs>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; fill: #1c3449; text-anchor: middle }
+      .left { text-anchor: start }
+      .right { text-anchor: end }
+      .tag { fill: white; font-size: 18px; font-weight: 700 }
+      .title { font-size: 25px; font-weight: 700; text-anchor: start }
+      .label { font-size: 18px; font-weight: 700 }
+      .note { font-size: 16px; fill: #364f62 }
+      .small { font-size: 15px; fill: #364f62 }
+      .col { font-size: 14px; font-weight: 700; letter-spacing: 1.2px; fill: #536b7e; text-anchor: start }
+      .dims { font-family: Consolas, monospace; font-size: 16px; fill: #244567 }
+      .input { fill: #fff; stroke: #b0bfc9; stroke-width: 1.4 }
+      .learn { fill: #eaf1fc; stroke: #87a8d3; stroke-width: 1.4 }
+      .frozen { fill: #dff5ed; stroke: #66a893; stroke-width: 1.4 }
+      .logic { fill: #fff5e4; stroke: #cea860; stroke-width: 1.4 }
+      .flow, .line { fill: none; stroke: #42596a; stroke-width: 1.8; stroke-linejoin: round }
+      .flow { marker-end: url(#arrow) }
+      .rule { stroke: #c4d2db; stroke-width: 1.2 }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L10 5 0 10Z" fill="#42596a"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="986" fill="white"/>
+
+  <g id="pretraining">
+    <rect x="24" y="18" width="30" height="30" rx="5" fill="#1c3449"/>
+    <text x="39" y="40" class="tag">A</text>
+    <text x="66" y="41" class="title">Learn the baseline grip</text>
+    <rect x="638" y="25" width="16" height="16" rx="3" class="logic"/>
+    <text x="663" y="38" class="small left">Control logic</text>
+    <rect x="781" y="25" width="16" height="16" rx="3" class="frozen"/>
+    <text x="806" y="38" class="small left">Frozen during PPO</text>
+    <rect x="959" y="25" width="16" height="16" rx="3" class="learn"/>
+    <text x="984" y="38" class="small left">Trained by PPO</text>
+
+    <rect x="24" y="68" width="201" height="38" rx="6" class="input"/>
+    <text x="124" y="93" class="note">Demonstrated path</text>
+    <rect x="24" y="116" width="201" height="38" rx="6" class="input"/>
+    <text x="124" y="141" class="note">Scene geometry</text>
+    <path d="M225 87H259" class="flow"/>
+    <path d="M225 135H259" class="flow"/>
+    <rect x="262" y="68" width="252" height="86" rx="6" class="logic"/>
+    <text x="388" y="93" class="label">Baseline controller</text>
+    <text x="388" y="118" class="note">Rank grasps, then check</text>
+    <text x="388" y="140" class="note">up to four approach paths</text>
+    <path d="M514 111H548" class="flow"/>
+    <rect x="551" y="68" width="252" height="86" rx="6" class="input"/>
+    <text x="677" y="93" class="label">128 baseline pickups</text>
+    <text x="677" y="118" class="note">Keep finger effort records</text>
+    <text x="677" y="140" class="note">for objects held until release</text>
+    <path d="M803 111H837" class="flow"/>
+    <rect x="840" y="68" width="256" height="86" rx="6" class="frozen"/>
+    <text x="968" y="93" class="label">Grip reference</text>
+    <text x="968" y="118" class="note">Fit on 96 pickups, validate</text>
+    <text x="968" y="140" class="note">on 32 and freeze the weights</text>
+  </g>
+
+  <path d="M24 176H1096" class="rule"/>
+  <g id="policy">
+    <rect x="24" y="196" width="30" height="30" rx="5" fill="#1c3449"/>
+    <text x="39" y="218" class="tag">B</text>
+    <text x="66" y="219" class="title">One PPO actor, five heads</text>
+    <text x="1096" y="217" class="note right">One action with 16 values every 50 ms</text>
+    <text x="24" y="260" class="col">OBSERVATIONS</text>
+    <text x="259" y="260" class="col">NETWORKS</text>
+    <text x="533" y="260" class="col">OUTPUT HEADS</text>
+    <text x="925" y="260" class="col">ACTION</text>
+
+    <rect x="24" y="278" width="198" height="64" rx="6" class="input"/>
+    <text x="123" y="304" class="label">Robot and task</text>
+    <text x="123" y="327" class="note">205 state values</text>
+    <path d="M222 310H256" class="flow"/>
+    <rect x="259" y="278" width="211" height="64" rx="6" class="learn"/>
+    <text x="364.5" y="304" class="label">Actor</text>
+    <text x="364.5" y="327" class="dims">205 → 128 → 128</text>
+
+    <path d="M470 310H530" class="flow"/>
+    <path d="M501 310V424 M501 434V531 M501 541V665" class="line"/>
+    <path d="M501 381H530" class="flow"/>
+    <path d="M501 483H530" class="flow"/>
+    <path d="M501 585H530" class="flow"/>
+    <path d="M501 665H530" class="flow"/>
+    <g fill="#42596a">
+      <circle cx="501" cy="310" r="3"/>
+      <circle cx="501" cy="381" r="3"/>
+      <circle cx="501" cy="483" r="3"/>
+      <circle cx="501" cy="585" r="3"/>
+    </g>
+
+    <rect x="533" y="281" width="199" height="58" rx="6" class="learn"/>
+    <text x="632.5" y="305" class="label">Arm</text>
+    <text x="632.5" y="326" class="note">Joint corrections</text>
+    <path d="M732 310H922" class="flow"/>
+    <rect x="925" y="278" width="171" height="64" rx="6" class="input"/>
+    <text x="1010.5" y="304" class="label">7 arm outputs</text>
+    <text x="1010.5" y="327" class="note">Position offsets</text>
+
+    <rect x="533" y="352" width="199" height="58" rx="6" class="learn"/>
+    <text x="632.5" y="376" class="label">Acquisition</text>
+    <text x="632.5" y="397" class="note">Finger positions</text>
+    <path d="M732 381H814" class="flow"/>
+
+    <path d="M123 342V385" class="flow"/>
+    <rect x="24" y="388" width="198" height="82" rx="6" class="input"/>
+    <text x="123" y="413" class="label">Grip inputs</text>
+    <text x="123" y="437" class="note">Omit the previous</text>
+    <text x="123" y="458" class="note">7 finger actions</text>
+    <path d="M222 429H256" class="flow"/>
+    <rect x="259" y="397" width="211" height="64" rx="6" class="frozen"/>
+    <text x="364.5" y="423" class="label">Grip reference</text>
+    <text x="364.5" y="446" class="dims">198 → 128 → 128 → 7</text>
+    <path d="M470 429H774V466" class="flow"/>
+
+    <rect x="533" y="454" width="199" height="58" rx="6" class="learn"/>
+    <text x="632.5" y="478" class="label">Grip</text>
+    <text x="632.5" y="499" class="note">Effort correction</text>
+    <path d="M732 483H757" class="flow"/>
+    <circle cx="774" cy="483" r="14" fill="white" stroke="#42596a" stroke-width="1.8"/>
+    <path d="M767 483H781 M774 476V490" class="line"/>
+    <path d="M788 483H814" class="flow"/>
+
+    <rect x="24" y="504" width="198" height="64" rx="6" class="input"/>
+    <text x="123" y="530" class="label">In-hand motion</text>
+    <text x="123" y="553" class="small">Pose change since lift</text>
+    <path d="M222 536H256" class="flow"/>
+    <rect x="259" y="504" width="211" height="64" rx="6" class="learn"/>
+    <text x="364.5" y="530" class="label">Grip feedback</text>
+    <text x="364.5" y="553" class="dims">6 → 7</text>
+    <path d="M470 536H774V500" class="flow"/>
+
+    <rect x="533" y="556" width="199" height="58" rx="6" class="learn"/>
+    <text x="632.5" y="580" class="label">Release</text>
+    <text x="632.5" y="601" class="note">Opening effort</text>
+    <path d="M732 585H814" class="flow"/>
+    <path d="M817 357L892 396V570L817 609Z" class="logic"/>
+    <text x="854" y="478" class="note">Phase</text>
+    <text x="854" y="500" class="note">switch</text>
+    <path d="M892 483H922" class="flow"/>
+    <rect x="925" y="451" width="171" height="64" rx="6" class="input"/>
+    <text x="1010.5" y="477" class="label">7 finger outputs</text>
+    <text x="1010.5" y="500" class="note">Position or effort</text>
+
+    <rect x="24" y="646" width="446" height="68" rx="6" class="input"/>
+    <text x="247" y="673" class="label">11 placement measurements</text>
+    <text x="247" y="697" class="note">4 projected and 4 live clearances, height and X/Y shift</text>
+    <path d="M470 695H530" class="flow"/>
+    <rect x="533" y="638" width="199" height="84" rx="6" class="learn"/>
+    <text x="632.5" y="662" class="label">Placement</text>
+    <text x="632.5" y="685" class="note">Shared rim gap network</text>
+    <text x="632.5" y="707" class="dims">2 → 32 → 1 per axis</text>
+    <path d="M732 680H760" class="flow"/>
+    <rect x="763" y="660" width="129" height="40" rx="6" class="logic"/>
+    <text x="827.5" y="685" class="small">Lift-off to release</text>
+    <path d="M892 680H922" class="flow"/>
+    <rect x="925" y="646" width="171" height="68" rx="6" class="input"/>
+    <text x="1010.5" y="673" class="label">2 offsets</text>
+    <text x="1010.5" y="697" class="note">Target shift in X/Y</text>
+
+    <text x="24" y="747" class="note left">Grip starts when all three pads touch or the closing interval ends. At scheduled release, the fingers switch to opening effort.</text>
+    <text x="24" y="775" class="note left">The rim gap network adjusts the actor’s shift before inverse kinematics. The arm head then corrects the joint targets.</text>
+  </g>
+
+  <path d="M24 800H1096" class="rule"/>
+  <g id="updates">
+    <rect x="24" y="820" width="30" height="30" rx="5" fill="#1c3449"/>
+    <text x="39" y="842" class="tag">C</text>
+    <text x="66" y="843" class="title">Learn from each rollout</text>
+    <text x="1096" y="841" class="note right">All five heads share one task reward</text>
+
+    <rect x="24" y="870" width="237" height="92" rx="6" class="input"/>
+    <text x="142.5" y="897" class="label">MuJoCo rollout</text>
+    <text x="142.5" y="922" class="note">Execute the plan with</text>
+    <text x="142.5" y="944" class="note">the actor’s corrections</text>
+    <path d="M261 916H293" class="flow"/>
+    <rect x="296" y="870" width="261" height="92" rx="6" class="learn"/>
+    <text x="426.5" y="897" class="label">One critic</text>
+    <text x="426.5" y="922" class="note">Estimate return from state,</text>
+    <text x="426.5" y="944" class="note">placement and in-hand motion</text>
+    <path d="M557 916H589" class="flow"/>
+    <rect x="592" y="870" width="237" height="92" rx="6" class="learn"/>
+    <text x="710.5" y="897" class="label">PPO update</text>
+    <text x="710.5" y="922" class="note">Train the actor and critic</text>
+    <text x="710.5" y="944" class="note">using rollout rewards</text>
+    <path d="M829 916H861" class="flow"/>
+    <rect x="864" y="870" width="232" height="92" rx="6" class="input"/>
+    <text x="980" y="897" class="label">Evaluation</text>
+    <text x="980" y="922" class="note">Test the checkpoint on</text>
+    <text x="980" y="944" class="note">100 held-out scenes</text>
+  </g>
+</svg>

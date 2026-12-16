@@ -1,12 +1,13 @@
 """Seeded evaluation cases and provenance, independent of controller outcomes."""
 
-from copy import deepcopy
 import hashlib
 import json
+from pathlib import Path
+import sys
 
 import numpy as np
 
-from environment.cases import sample_case
+from environment.cases import object_quotas, sample_case, sample_object_type
 from environment.config import ROOT
 
 
@@ -16,19 +17,31 @@ def digest(value):
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
-def task_configuration(environment, controller):
-    """Viewer and output choices do not change the task's physics or controller."""
-    environment = deepcopy(environment)
-    for key in ("viewer", "output", "run"):
-        environment.pop(key, None)
-    return {"environment": environment, "controller": controller}
-
-
 def source_hashes():
     """Record the runtime revision without requiring a Git repository."""
+    sources = [path for package in ("environment", "controller", "rl")
+               for path in sorted((ROOT / package).rglob("*.py"))]
+    sources.append(ROOT / "controller/_distance_batch.c")
     return {path.relative_to(ROOT).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
-            for package in ("environment", "controller", "rl")
-            for path in sorted((ROOT / package).rglob("*.py"))}
+            for path in sources}
+
+
+def native_provenance():
+    """Identify the optional geometry helper and the dispatch used for rigid G1 scenes."""
+    import controller.native as native
+
+    source = Path(native.__file__).with_name("_distance_batch.c")
+    binary = source.with_suffix(".dll" if sys.platform == "win32" else ".so")
+    available = native._batch is not None
+    return {
+        "source": source.name, "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+        "binary": binary.name,
+        "binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest() if binary.is_file() else None,
+        "available": available,
+        "active": available and native.mujoco.mj_geomDistance is native._distance_query,
+        "contact_derivatives_active_for_rigid_models": native._contact_batch is not None,
+        "mujoco_version": native.mujoco.__version__,
+    }
 
 
 def input_hashes(environment, controller):
@@ -40,16 +53,26 @@ def input_hashes(environment, controller):
             for path in sorted(set(inputs))}
 
 
-def prepare_validation_cases(environment, rl_config):
-    """Fix periodic scenes with a private RNG; experimenters choose split separation."""
-    settings = rl_config["validation"]
-    rng = np.random.default_rng(settings["seed"])
-    seeds = rng.integers(0, 2**32, size=settings["episodes"])
-    return [sample_case(environment, int(seed)) for seed in seeds]
-
-
-def prepare_test_cases(environment, rl_config):
-    """Generate final scenes from consecutive seeds using the shared scene sampler."""
-    settings = rl_config["test"]
+def case_seeds(environment, settings):
+    """Select evaluation seeds without building any scene geometry."""
     first, count = settings["seed"], settings["episodes"]
-    return [sample_case(environment, seed) for seed in range(first, first + count)]
+    if not settings.get("balance_objects", False):
+        return range(first, first + count)
+
+    types = environment["objects"]["types"]
+    remaining = object_quotas(types, count)
+    seeds = []
+    for seed in range(first, 2**32):
+        kind = sample_object_type(types, np.random.default_rng(seed))
+        if remaining[kind] == 0:
+            continue
+        seeds.append(seed)
+        remaining[kind] -= 1
+        if len(seeds) == count:
+            return seeds
+    raise ValueError(f"Cannot balance {count} scenes from seed {first} before the maximum episode seed {2**32 - 1}")
+
+
+def prepare_cases(environment, settings):
+    """Select scenes in seed order, optionally balancing the enabled object types."""
+    return [sample_case(environment, seed) for seed in case_seeds(environment, settings)]

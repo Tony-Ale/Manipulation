@@ -24,7 +24,7 @@ measured interior dimensions and visually identified rim junctions. Its planar f
 accurately surveyed world frame. No robot transform, trustworthy floor-contact estimate,
 or accepted metric container-relative motion is produced.
 
-Support consistency checks, where explicitly annotated, are in `support_checks.json`.
+Rerunning reconstruction writes the individual support checks to `support_checks.json`.
 They compare predicted lowest carton corners with visually inferred support and do
 not force contact into the solution. A nonzero offset can reflect errors in the
 carton pose, camera, reference geometry, or support assumption; it does not isolate
@@ -36,13 +36,9 @@ retained; the reprojection movie shows raw accepted diagnostic poses so smoothin
 hide fitting errors. Thin projected box edges behind the hand are model predictions,
 not newly observed corners. Synthetic tests validate algorithms, not this recording's accuracy.
 
-## Files
+## Retained data
 
-- `trajectory.json`: raw/smoothed poses, XYZW quaternions, inlier IDs, validity, segments and sensitivity.
-- `container_reference.json`: approximate reference fit and the full geometric assumption.
-- `pose_checks.json`: reserved-label projection errors, including unavailable checks.
-- `reprojection.mp4`, `contact_sheet.jpg`, `trajectory_3d.png`: visual review outputs when rendering is enabled.
-- `inputs.json`: frozen camera, reference, source hashes and fixed diagnostic gates.
+[trajectory.json](trajectory.json) contains the raw and smoothed poses, inlier IDs and gaps. [inputs.json](inputs.json) records the camera, container measurements, source hashes and thresholds used to reconstruct them. The [reconstruction guide](../../../controller/demonstration/reconstruction/README.md) shows how to regenerate the detailed checks and visualizations.
 
 Pose candidate generation follows the [OpenCV PnP documentation](https://docs.opencv.org/4.12.0/d5/d1f/calib3d_solvePnP.html).
 Four-point planar and nonplanar ambiguity is checked explicitly; geometric gating is not

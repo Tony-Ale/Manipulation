@@ -17,8 +17,8 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest>=8,<10"]
-environment = ["gymnasium==1.4.0", "PyYAML==6.0.3"]
-rl = ["gymnasium==1.4.0", "PyYAML==6.0.3", "stable-baselines3==2.9.0", "tensorboard==2.20.0"]
+environment = ["gymnasium==1.4.0"]
+rl = ["gymnasium==1.4.0", "stable-baselines3==2.9.0", "tensorboard==2.20.0"]
 
 [tool.setuptools.packages.find]
 include = ["environment*", "controller*", "rl*"]

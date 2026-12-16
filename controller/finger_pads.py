@@ -28,10 +28,15 @@ def closure_position(opening, waypoint, closing, fraction):
     return waypoint+((distance-first)/second)*(closing-waypoint) if second > 0. else closing.copy()
 
 
+def touch_posture(quality, opening, closing):
+    if 'touch_target' in quality:
+        return np.asarray(quality['touch_target'], dtype=float)
+    fractions = np.asarray(quality['contact_fractions'], dtype=float)
+    return opening+np.where(np.isfinite(fractions), fractions, 1.)*(closing-opening)
+
+
 def native_inner_surface(scene, finger, link, index, opening, closing):
     """Recover one native phalanx inner face from its mesh/box and closing axis."""
-    from .grasp import native_hand_targets
-    opening, closing = native_hand_targets(scene)
     model, data = scene.model, scene.data
     body = model.body(f'right_hand_{finger}_{link}_link').id
     geom = next(g for g, name in enumerate(scene.geom_names)
@@ -86,11 +91,13 @@ def _interior_distance(pad, local):
 class FingerPads:
     """Native proximal/distal inner faces; never count a side/back as support."""
 
-    def __init__(self, scene, opening, closing):
+    def __init__(self, scene):
         cached = getattr(scene, '_finger_pad_geometry', None)
         if cached is not None:
             self.pads, self.surfaces = cached
             return
+        from .grasp import native_hand_targets
+        opening, closing = native_hand_targets(scene)
         self.pads, self.surfaces = [], {}
         for number, (finger, distal, index) in enumerate((('thumb', 2, 2), ('index', 1, 4), ('middle', 1, 6))):
             for link, joint in ((distal, index), (distal-1, index-1)):
@@ -161,11 +168,6 @@ class FingerPads:
                 result.extend(group)
         return result
 
-    def contacts_valid(self, data, contacts, spatial, *, loaded_only=True):
-        """Require a valid inner face on each of the three fingers."""
-        support = self.support_contacts(data, contacts, spatial, loaded_only=loaded_only)
-        return {c['finger'] for c in support} == {0, 1, 2}
-
 
 def opening_posture(probe, q, settings):
     """Open along native finger motions that preserve the inner-face orientation.
@@ -208,7 +210,7 @@ def opening_posture(probe, q, settings):
             distance = probe.nearest(geoms)[0]
             if chosen is not None and distance <= 0.:
                 break  # Never select a later opening after passing through the object.
-            if angle <= settings['orientation_tolerance'] and distance > best and probe.unwanted_penetration(allow_carton=True) <= 0.:
+            if angle <= settings['orientation_tolerance'] and distance > best and probe.unwanted_penetration(allow_object=True) <= 0.:
                 best, chosen = distance, data.qpos[scene.hand_q[joints]].copy()
         if chosen is None:
             return None
@@ -218,10 +220,10 @@ def opening_posture(probe, q, settings):
 
 def fit_opposed_pads(scene, width, initials, settings):
     """Fit native pad normals and aperture before choosing the wrist placement."""
-    from .grasp import native_hand_targets, hand_vertices, clearance_vertices
+    from .grasp import hand_collision_meshes, hand_vertices, clearance_vertices
     evaluations = max(1, ceil(settings['iterations']*
                              refinement_multiplier(settings.get('refinement_level', 4))))
-    pads = FingerPads(scene, *native_hand_targets(scene))
+    pads = FingerPads(scene)
     data = mujoco.MjData(scene.model)
     data.qpos[:] = scene.data.qpos
     lower, upper = native_position_bounds(scene.model, HAND_NAMES)
@@ -253,13 +255,14 @@ def fit_opposed_pads(scene, width, initials, settings):
             ((points[0]-(points[1]+points[2])/2) @ tangent)/spatial]
 
     fitted = []
+    meshes = hand_collision_meshes(scene)
     # Retain distinct native-boundary solutions. Full-hand collision checks,
     # not a wrist-distance proxy, select among these postures later.
     for seed in initials:
         fit = least_squares(residual, np.clip(seed, lower, upper), bounds=(lower, upper),
             ftol=settings['solver_recovery']['ftol'], xtol=settings['solver_recovery']['ftol'],
             gtol=settings['solver_recovery']['ftol'], max_nfev=evaluations)
-        if np.max(abs(residual(fit.x))) > 1.:
+        if np.max(abs(fit.fun)) > 1.:
             continue
         if any(np.linalg.norm(fit.x-hand) <= angular for hand, *_ in fitted):
             continue
@@ -270,8 +273,8 @@ def fit_opposed_pads(scene, width, initials, settings):
         separation /= np.linalg.norm(separation)
         frame = np.column_stack([normal, np.cross(separation, normal), separation])
         centre = (points[0]+(points[1]+points[2])/2)/2
-        envelope = clearance_vertices(np.vstack(list(hand_vertices(
-            scene.model, data, scene.grasp_site, include_primitives=True).values())))
+        vertices = hand_vertices(data, scene.grasp_site, meshes)
+        envelope = clearance_vertices(np.vstack(list(vertices.values())))
         fitted.append((fit.x.copy(), centre, frame, envelope))
     return fitted
 
@@ -305,13 +308,11 @@ def refine_pad_pose(probe, q, quality, opening, closing, settings):
     recovery = {**settings['solver_recovery'],
                 'maxiter': max(1, ceil(settings['solver_recovery']['maxiter']*multiplier))}
     scene, model, data = probe.scene, probe.model, probe.data
-    pose = scene.pose('carton')
+    pose = scene.pose('object')
     points = np.asarray(quality['contact_points']) @ pose[:3, :3].T+pose[:3, 3]
     normals = -np.asarray(quality['contact_normals']) @ pose[:3, :3].T
-    fractions = np.asarray(quality['contact_fractions'], dtype=float)
-    touch = np.asarray(quality.get('touch_target', opening+np.where(np.isfinite(fractions), fractions, 1.)*(closing-opening)), dtype=float)
     data.qpos[:] = q
-    data.qpos[scene.hand_q] = touch
+    data.qpos[scene.hand_q] = touch_posture(quality, opening, closing)
     initial = data.qpos[scene.joint_q].copy()
     lower, upper = native_position_bounds(model, ARM_NAMES+HAND_NAMES)
     spatial, angular = settings['position_tolerance'], settings['orientation_tolerance']
@@ -403,7 +404,6 @@ def refine_pad_pose(probe, q, quality, opening, closing, settings):
         jac=jacobian,
         ftol=settings['solver_recovery']['ftol'], xtol=settings['solver_recovery']['ftol'],
         gtol=settings['solver_recovery']['ftol'], max_nfev=evaluations)
-    residual(fit.x)
     def nonpenetration(joints):
         update(joints)
         return contact_clearance.copy()
@@ -438,7 +438,7 @@ def refine_pad_pose(probe, q, quality, opening, closing, settings):
         jac=gradient, method='SLSQP', bounds=list(zip(lower, upper)),
         constraints=[dict(type='ineq', fun=clearance, jac=clearance_jacobian)], options=recovery)
     chosen = recovered.x if recovered.success and np.min(nonpenetration(recovered.x)) >= -settings['solver_recovery']['ftol'] else fit.x
-    residual(chosen)
+    update(chosen)
     refined = data.qpos.copy()
     preshape = opening_posture(probe, refined, settings)
     from .grasp import native_hand_targets

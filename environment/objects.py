@@ -8,21 +8,29 @@ https://mujoco.readthedocs.io/en/stable/XMLreference.html#asset-mesh
 from dataclasses import dataclass
 from itertools import product
 
+from functools import cached_property
+
 import numpy as np
 from scipy.spatial import ConvexHull, QhullError
+from scipy.spatial.distance import pdist
 
 from .config import require_keys
 
 
-DIMENSIONS = {
-    "carton": ("length", "width", "height"),
-    "bottle": ("radius", "height", "neck_radius", "neck_height"),
-    "cup": ("radius", "height", "wall", "floor"),
-    "mug": ("radius", "height", "wall", "floor", "handle_width", "handle_height", "handle_thickness"),
-    "ball": ("radius",),
-    "triangular_prism": ("length", "width", "height"),
-    "l_block": ("length", "width", "height", "thickness"),
+# Nominal sizes in metres. Field order fixes the order of seeded dimension draws.
+NOMINAL_DIMENSIONS = {
+    "carton": {"length": 0.128, "width": 0.089, "height": 0.040},
+    "bottle": {"radius": 0.0375, "height": 0.135, "neck_radius": 0.018, "neck_height": 0.0375},
+    "cup": {"radius": 0.0375, "height": 0.090, "wall": 0.0045, "floor": 0.0045},
+    "mug": {"radius": 0.0375, "height": 0.090, "wall": 0.0045, "floor": 0.0045,
+            "handle_width": 0.027, "handle_height": 0.045, "handle_thickness": 0.009},
+    "ball": {"radius": 0.050},
+    "triangular_prism": {"length": 0.100, "width": 0.090, "height": 0.090},
+    "l_block": {"length": 0.100, "width": 0.090, "height": 0.070, "thickness": 0.035},
+    "t_block": {"length": 0.100, "width": 0.090, "height": 0.070, "thickness": 0.035},
+    "hexagonal_prism": {"radius": 0.050, "height": 0.090},
 }
+DIMENSIONS = {kind: tuple(values) for kind, values in NOMINAL_DIMENSIONS.items()}
 
 
 @dataclass
@@ -76,14 +84,18 @@ The mug handle may make the x bounds asymmetric; it does not shift this frame.
         low, high = -height / 2, height / 2
         if kind == "carton":
             self.parts = [box_part([d["length"], d["width"], height])]
-        elif kind == "l_block":
-            # Two joined, non-overlapping convex arms preserve the inside corner.
+        elif kind in ("l_block", "t_block"):
+            # Preserve the recesses by joining two non-overlapping convex bars.
             length, width, thickness = d['length'], d['width'], d['thickness']
+            stem_x = (thickness-length)/2 if kind == "l_block" else 0.
             self.parts = [
                 box_part([length, thickness, height], [0., (thickness-width)/2, 0.]),
                 box_part([thickness, width-thickness, height],
-                         [(thickness-length)/2, thickness/2, 0.]),
+                         [stem_x, thickness/2, 0.]),
             ]
+        elif kind == "hexagonal_prism":
+            self.parts = [convex_part(np.vstack([ring(d["radius"], low, 6),
+                                                 ring(d["radius"], high, 6)]))]
         elif kind == "triangular_prism":
             # Extrude a triangular yz section along x; its rectangular base
             # rests on the table. Physics, normals and points share this mesh.
@@ -124,31 +136,60 @@ The mug handle may make the x bounds asymmetric; it does not shift this frame.
                 for z in (-(opening + t) / 2, (opening + t) / 2):
                     self.parts.append(box_part([length, t, t], [attach + length / 2, 0., z]))
                 self.parts.append(box_part([t, t, opening], [radius + width + t / 2, 0., 0.]))
+        self._reference_samples = {}
         self.vertices = np.vstack([p.vertices for p in self.parts])
         self.bounds = np.array([self.vertices.min(0), self.vertices.max(0)])
         self.size = self.bounds[1] - self.bounds[0]
 
-    def surface(self):
+    @cached_property
+    def footprint_diameter(self):
+        """Largest horizontal span across all upright yaw angles."""
+        points = np.unique(self.vertices[:, :2], axis=0)
+        return float(pdist(points).max())
+
+    @cached_property
+    def hull_vertices(self):
+        """Vertices needed for linear half-space constraints under rigid motion."""
+        return self.vertices[ConvexHull(self.vertices).vertices]
+
+    def projected_bounds(self, rotation, centre):
+        """Extents in a target frame, using the native radius for spheres."""
+        if self.kind == "ball":
+            radius = self.dimensions["radius"]
+            return centre - radius, centre + radius
+        vertices = self.vertices @ rotation.T + centre
+        return vertices.min(axis=0), vertices.max(axis=0)
+
+    @cached_property
+    def _surface_distribution(self):
         """Return component triangles; point sampling removes covered portions."""
-        return (np.vstack([p.vertices[p.faces] for p in self.parts]),
-                np.vstack([p.normals for p in self.parts]))
+        triangles = np.vstack([p.vertices[p.faces] for p in self.parts])
+        normals = np.vstack([p.normals for p in self.parts])
+        areas = np.linalg.norm(np.cross(triangles[:, 1] - triangles[:, 0],
+                                        triangles[:, 2] - triangles[:, 0]), axis=1) / 2
+        return triangles, normals, areas / areas.sum()
 
     def sample_surface(self, count, seed=0):
         """Area-weighted surface samples with an isolated RNG; never training RNG."""
+        if seed == 0:
+            if count not in self._reference_samples:
+                self._reference_samples[count] = self._sample_surface(count, seed)
+            return tuple(a.copy() for a in self._reference_samples[count])
+        return self._sample_surface(count, seed)
+
+    def _sample_surface(self, count, seed):
         if self.kind == "ball":
             # Isotropic Gaussian directions are uniform on a sphere.
             normals = np.random.default_rng(seed).normal(size=(count, 3))
             normals /= np.linalg.norm(normals, axis=1, keepdims=True)
             return self.dimensions["radius"] * normals, normals
-        triangles, normals = self.surface()
-        areas = np.linalg.norm(np.cross(triangles[:, 1] - triangles[:, 0],
-                                        triangles[:, 2] - triangles[:, 0]), axis=1) / 2
+        triangles, normals, probabilities = self._surface_distribution
         rng = np.random.default_rng(seed)
         planes = [p.planes for p in self.parts]
         epsilon = np.linalg.norm(self.size) * 1e-8  # Floating-point surface probe, not collision clearance.
         accepted, directions, remaining = [], [], count
         while remaining:
-            indices = rng.choice(len(triangles), size=2 * remaining, p=areas / areas.sum())
+            indices = rng.choice(len(triangles), size=2 * remaining, p=probabilities)
             uv = rng.random((len(indices), 2))
             uv[uv.sum(1) > 1] = 1 - uv[uv.sum(1) > 1]
             selected = triangles[indices]
@@ -186,8 +227,8 @@ def validate_dimensions(kind, dimensions):
            for v in dimensions.values()):
         raise ValueError("Object dimensions must be finite and positive")
     d = dimensions
-    if kind == 'l_block' and d['thickness'] >= min(d['length'], d['width']):
-        raise ValueError('L-block thickness must be smaller than both arm lengths')
+    if kind in ('l_block', 't_block') and d['thickness'] >= min(d['length'], d['width']):
+        raise ValueError('Block thickness must be smaller than both outer spans')
     if kind == "bottle" and (d["neck_radius"] > d["radius"] or d["neck_height"] >= d["height"]):
         raise ValueError("Bottle neck must fit its body radius and total height")
     if kind in ("cup", "mug") and (d["wall"] >= d["radius"] or d["floor"] >= d["height"]):
@@ -198,7 +239,7 @@ def validate_dimensions(kind, dimensions):
 
 
 def variation_bounds(entry):
-    """Signed percentage endpoints; numeric values retain saved symmetric settings."""
+    """Return signed percentage bounds for a symmetric value or an explicit range."""
     value = entry["variation_percent"]
     if isinstance(value, dict):
         require_keys(value, "min max")
@@ -206,14 +247,21 @@ def variation_bounds(entry):
     elif isinstance(value, (int, float)) and not isinstance(value, bool) and value >= 0:
         low, high = -value, value
     else:
-        raise ValueError("variation_percent requires min/max percentages")
+        raise ValueError("variation_percent must be a nonnegative percentage or a min/max range")
     if any(isinstance(v, bool) or not isinstance(v, (int, float)) or not np.isfinite(v)
            for v in (low, high)) or not -100 < low <= high:
         raise ValueError("variation_percent requires -100 < min <= max")
     return low, high
 
 
-def validate_objects(settings):
+def resolve_objects(settings):
+    """Expand the public size range or validate the sampler's resolved per-shape limits."""
+    if "variation_percent" in settings:
+        require_keys(settings, "types segments variation_percent")
+        low, high = variation_bounds(settings)
+        settings = {"types": settings["types"], "segments": settings["segments"],
+                    **{kind: {"dimensions": dims.copy(), "variation_percent": {"min": low, "max": high}}
+                       for kind, dims in NOMINAL_DIMENSIONS.items()}}
     available = [kind for kind in DIMENSIONS if kind in settings]
     require_keys(settings, " ".join(("types", "segments", *available)))
     kinds = settings["types"]
@@ -222,15 +270,16 @@ def validate_objects(settings):
     for kind in available:
         entry = settings[kind]
         require_keys(entry, "dimensions variation_percent")
-        validate_dimensions(kind, entry["dimensions"])
         variation_bounds(entry)
+        validate_dimensions(kind, entry["dimensions"])
     if type(settings["segments"]) is not int or settings["segments"] < 8 or settings["segments"] % 4:
         raise ValueError("objects.segments must be a multiple of four >=8")
+    return settings
 
 
 def geometry_from_case(config, case=None):
     """Resolve nominal or sampled geometry without a second source of dimensions."""
-    validate_objects(config["objects"])
-    kind = config["objects"]["types"][0] if case is None else case["object_type"]
-    dimensions = config["objects"][kind]["dimensions"] if case is None else case["object_dimensions"]
-    return ObjectGeometry(kind, dimensions, config["objects"]["segments"])
+    objects = resolve_objects(config["objects"])
+    kind = objects["types"][0] if case is None else case["object_type"]
+    dimensions = objects[kind]["dimensions"] if case is None else case["object_dimensions"]
+    return ObjectGeometry(kind, dimensions, objects["segments"])

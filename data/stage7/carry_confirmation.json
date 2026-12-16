@@ -1,6 +1,0 @@
-[
-  {"name": "center_full", "settings": {"grasp_x_offset_m": 0.0, "grip_fraction": 1.0, "floor_impedance": 0.999}},
-  {"name": "right_20_full", "settings": {"grasp_x_offset_m": 0.02, "grip_fraction": 1.0, "floor_impedance": 0.999}},
-  {"name": "original_80", "settings": {"grasp_x_offset_m": -0.01, "grip_fraction": 0.8, "floor_impedance": 0.999}},
-  {"name": "original_stiff", "settings": {"grasp_x_offset_m": -0.01, "grip_fraction": 1.0, "floor_impedance": 0.999}}
-]

@@ -20,13 +20,23 @@ unattended chain: fitting requires measured geometry and checked image labels.
 The default fit remains **pinhole, free aspect**, using the existing mathematical
 functions unchanged. Failed screening still exits with code 2 and records a
 provisional result. It must not be presented as metric-validated calibration.
-Existing output files are not overwritten. For `refine`, set `output` to the
-annotations' parent directory: image/video paths in annotations are relative to
-that directory. Other stages normally use a fresh output directory.
+Existing output files are not overwritten. Use a fresh output directory for each fit.
+
+## Reviewing corners
+
+Each corner pairs its measured position in metres (`xyz_m`) with its image
+coordinates in pixels (`uv_px`). To refine the training labels, set `action` to
+`refine` and `output` to the annotations' directory so relative image paths still work.
+Review `refined_annotations.json` before using it as the `annotations` input for a fit.
+
+If a corner moves, `manual_uv_px` keeps the original pixel coordinates.
+Each pass starts from the manual marks and accepts shifts of at most 10 pixels.
+Refinement leaves corners marked `"fixed": true`, reserved check points and
+all validation views untouched.
 
 For a new recording, change video/pilot paths, extraction times, labels and output.
 Use its actual image resolution, measured object geometry and source hashes in
-the annotation document. `data/stage2/audited_annotations.json` illustrates the
+the annotation document. `data/annotations/calibration.json` illustrates the
 schema, not labels to reuse blindly. Confirm matching lens/zoom/focus/resolution
 between calibration and demonstration. Natural corners and review remain manual;
 this cleanup does not replace them with an automatic detector.
@@ -34,31 +44,13 @@ this cleanup does not replace them with an automatic detector.
 ## Retained downstream path
 
 1. Review frames and create tracking labels/events (`tracking.review`, `data.py`).
-2. Track points (`tracking.lk`, or CoTracker with its separate dependency/checkpoint).
+2. Track the labelled points with Lucas–Kanade optical flow (`tracking.optical_flow`).
 3. Review/export observations with `tracking.export`; retain rejected/occluded labels.
-4. Recover poses using `reconstruction.run` and the selected camera; review geometry
-   and gap sensitivity with the retained reconstruction/temporal tools.
+4. Recover poses with `reconstruction.run` and the selected camera. Its report gives pose coverage, reprojection errors and sensitivity to calibration.
 5. Build reviewed semantic graphs using `graphs.run` and event/contact annotations.
-6. Assemble and review the self-contained simulation reference,
-   then point `controller.yaml: demonstration` at it. This final promotion was
-   manual in the existing project; it is not an automated new-video export command.
+6. Review the task plan. The original reference was assembled manually. To repeat
+   that choice for the pilot, use `controller.demonstration.export_reference`
+   and set `demonstration` in `configs/controller.yaml` to the exported file.
 7. Use `environment.run`, then train/evaluate through the existing RL commands.
 
-See the tracking, reconstruction and graph READMEs for their inputs. Historical
-`data/stage*` filenames are still real input files, not stages that should be
-deleted merely because their outputs have been frozen.
-
-## Cleanup boundary
-
-Removed the unused GeoCalib/AnyCalib experiment code and the pilot-specific
-`prepare_refinement` merger. Neither participates in the selected camera fit or
-the reusable new-video pipeline. Their result files and original annotations were
-not deleted. Retained refinement/sensitivity mathematics and tests, because they
-can help validate new recordings. Single-face mathematical routines remain where
-they supply multi-face fitting or independent regression tests; they no longer
-have competing command-line entry points.
-
-Source hashes are informational experiment records, not checkpoint-loading gates.
-The simulation reference loads directly without requiring historical source copies.
-Old manifests are untouched; model spaces and saved normalization remain checked
-by the policy loader.
+The [reviewed calibration labels](../../../data/annotations/calibration.json) and [pilot checks](../../../data/annotations/pilot_checks.json) contain the measurements and paths to the images.

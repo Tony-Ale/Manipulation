@@ -10,8 +10,6 @@ import time
 import cv2
 import mujoco
 
-from .config import VisualizationConfig
-
 
 class ViewerClosed(RuntimeError):
     """User interruption, not a successful episode or an RL failure sample."""
@@ -169,7 +167,7 @@ class Visualizer:
         else:
             self._copy_state()
             self.renderer.update_scene(self.display_data, self.camera, scene_option=self.options)
-        rgb = self.renderer.render().copy()
+        rgb = self.renderer.render()
         if self.config.show_status:
             text, _ = self._text()
             cv2.rectangle(rgb, (0, 0), (self.config.width, 38), (20, 20, 20), -1)
@@ -185,9 +183,9 @@ class Visualizer:
         if self.config.live:
             self._refresh()
         if self.config.recording and self.data.time+1e-10 >= self._next_frame:
-            rgb = self.frame()
+            bgr = cv2.cvtColor(self.frame(), cv2.COLOR_RGB2BGR)
             while self.data.time+1e-10 >= self._next_frame:
-                self.writer.write(cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR))
+                self.writer.write(bgr)
                 self.frames += 1
                 self._next_frame += 1/self.config.fps
 

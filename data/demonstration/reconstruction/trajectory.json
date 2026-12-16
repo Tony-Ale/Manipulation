@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "provenance": {
-    "observations_sha256": "ed1d7cc2f55edd2bbc0753eb539848e67d938050c01567c151a3803c97027c6c",
+    "observations_sha256": "e4bfabe0d1b04a6795805e9864320c9d6292a104eb72314b973352d97021a08b",
     "camera_sha256": "9f0898f15b862173c1b41aa021c245edf7145c2e412a38022fe70a58c4e139a7",
-    "annotations_sha256": "19c10df73152f90dd82c0baf3860ec8eb67542ffee199f1a160f2e67502ab0fb",
+    "annotations_sha256": "e3cfd386a7633a8129c6f014d2fdeed4bf466a4a917016ce5fd651fafee00b27",
     "reference_sha256": "1d1f72e86ec5fe462c72f5d60e4361ab8c99a28f17c68daee40fd171aded4ced",
     "video_sha256": "f5a53343283cdf23cd99d8aefd342d9796101f1c9d87da7fb2032b7951f0416a",
     "opencv_version": "4.13.0"

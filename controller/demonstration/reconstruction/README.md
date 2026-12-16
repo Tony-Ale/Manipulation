@@ -1,54 +1,44 @@
 # Provisional 3D trajectory recovery
 
-This stage estimates carton poses from Stage 3's visible image points and the
+This stage estimates carton poses from tracked image points and the
 existing camera calibration. It processes the complete recording, but a processed
 frame need not have a valid pose. Missing observations remain gaps.
 
 **Current result:** `data/demonstration/reconstruction/`. The implementation is complete for
 diagnostic reconstruction; neither the metric trajectory nor the container/world
-reference is accepted for robot execution. Stage 2 calibration failed screening.
+reference is accepted for robot execution. Camera calibration failed screening.
 
 ## Run and view
 
-Separate gap-reconstruction experiments are available in `gap_study.py` and
-`temporal_study.py`. They do not overwrite the accepted reconstruction or make it
-robot-ready. The temporal study uses `data/stage4/temporal_study.yaml`:
-
-```powershell
-python -m controller.demonstration.reconstruction.temporal_study --config data/stage4/temporal_study.yaml
-```
-
-Choose a fresh output directory in a copied configuration to rerun. See
-[reconstruction validation](../../../RECONSTRUCTION_VALIDATION.md) for the mathematical
-objective, excluded-pixel tests, sensitivity, and interpretation limits. An output
-whose `study.json` still says `running` is not a completed experiment.
+Reconstruction leaves missing poses empty. After the task plan has been reviewed,
+the [reference exporter](../export_reference.py) fills those gaps for simulation.
+The [pilot reconstruction report](../../../data/demonstration/reconstruction/REPORT.md) records the 324 observed poses and 127 frames with insufficient visible corners.
 
 From the project root in PowerShell, using the existing main environment:
 
 ```powershell
-# Watch the completed reprojection and synchronized 3D visualization.
-Start-Process ".\data\demonstration\reconstruction\reprojection.mp4"
-
-# Reproduce everything in a NEW directory (no downloads or vision checkpoints).
+# Rebuild from the original pilot recording and the retained measurements.
 python -m controller.demonstration.reconstruction.run --output outputs/reconstruction/my-run
+Start-Process ".\outputs\reconstruction\my-run\reprojection.mp4"
 
-# Numerical diagnostics only; does not generate the visualizations.
+# Rebuild the numerical trajectory from published measurements on a fresh clone.
 python -m controller.demonstration.reconstruction.run --output outputs/reconstruction/my-diagnostics --no-render
 
-# Stage 4 synthetic and end-to-end tests.
-python -m pytest tests/test_stage4.py -q
+# Test pose reconstruction.
+python -m pytest tests/test_pose_reconstruction.py -q
 ```
 
 Existing output directories are never overwritten. An interrupted directory
-without a final report/summary is not a completed run. The main project's
-installed OpenCV, NumPy and SciPy dependencies are sufficient; CoTracker is not
-required. There are no cloud calls or source-video changes.
+without a final report/summary is not a completed run. Reconstruction runs locally with the main project's OpenCV, NumPy and SciPy dependencies.
 
 Optional CLI inputs are `--observations`, `--annotations`, `--camera` and
-`--reference`. Defaults are the verified Stage 3 observations, their original
+`--reference`. Defaults are the reviewed tracking observations, their original
 annotations, `data/demonstration/calibration/camera.json`, and
-`data/stage4/container_reference.json` respectively. Source hashes, point IDs,
-dimensions, timestamps and coordinate spaces must agree.
+`data/annotations/container.json` respectively. Source hashes, point IDs,
+dimensions, timestamps and coordinate spaces must agree. Numerical reconstruction
+checks the tracking annotation checksum against the observations and verifies
+the recorded pilot identity across inputs. Rendering also hashes the original
+pilot file before reading its frames.
 
 ## Code responsibilities
 
@@ -57,7 +47,7 @@ dimensions, timestamps and coordinate spaces must agree.
 | `pose.py` | Pose candidates, deterministic outlier consensus, ambiguity tests, transforms and segment-local smoothing |
 | `run.py` | Input validation, complete trajectory, fixed-camera sensitivity, reference/support checks and reporting |
 | `visualize.py` | Streamed reprojection movie, fixed isometric 3D view and contact sheet |
-| `tests/test_stage4.py` | Known-pose recovery, outliers, ambiguity, missing-data handling, transforms, provenance and video verification |
+| `tests/test_pose_reconstruction.py` | Recovery of a known carton pose when one tracked corner is wrong |
 
 ## Pose estimation and screening
 
@@ -107,7 +97,7 @@ Method reference: [OpenCV PnP documentation](https://docs.opencv.org/4.12.0/d5/d
 The reference uses a separately documented **idealized rectangular opening** at
 52 mm above the interior floor. The rim pixels are approximate visual junctions;
 folded walls, thickness and deformation mean they are not exactly surveyed 3D
-landmarks. The existing Stage 3 points are not silently reclassified as measured
+landmarks. The tracked points are not silently reclassified as measured
 geometry. Even a low residual cannot validate this reference.
 
 Explicit initial/final support intervals compare the predicted lowest carton

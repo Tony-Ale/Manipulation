@@ -2549,11 +2549,11 @@
   "coordinates": "Original landscape pixels. Camera X right, Y down, Z forward. Per-view local cuboid axes in metres; not a common trajectory frame.",
   "validation_policy": "Image-only review completed before new camera fitting. Measured dimensions remain fixed. Existing validation labels are frozen. New confirmation frames are excluded from fitting and model selection; they are temporally near training poses, not independent recording sessions. The six historical checks are development evidence, not blind tests.",
   "provenance": {
-    "annotations": "C:\\Users\\Oluwaseun\\Documents\\Robot Manipulation\\data\\stage2\\audited_annotations.json",
-    "annotation_sha256": "cd3b9b3ef7a6ec2b96b4fce4879b5903a821c55299a5bf63ecc4a3a984865de3",
-    "calibration_video": "C:\\Users\\Oluwaseun\\Documents\\Robot Manipulation\\Humaniod project\\calibration_2.mp4",
+    "annotations": "data/annotations/calibration.json",
+    "annotation_sha256": "d8773a9cd10f175d92d2c31db8c376a7ee8473f1a50be1757a8ef4ff6ca4f2bf",
+    "calibration_video": "Humaniod project/calibration_2.mp4",
     "calibration_sha256": "c0476548d22fd56db54aea0c58d59fab0e407468d8a9f60d0599f328170bef03",
-    "pilot_video": "C:\\Users\\Oluwaseun\\Documents\\Robot Manipulation\\Humaniod project\\pilot.mp4",
+    "pilot_video": "Humaniod project/pilot.mp4",
     "pilot_sha256": "f5a53343283cdf23cd99d8aefd342d9796101f1c9d87da7fb2032b7951f0416a",
     "image_sha256": {
       "capture2_01": "37c64eb1cda1825f2cd6b70dcfe21f23e802f2d7ff203c28096c90245a70d683",
@@ -2589,7 +2589,7 @@
     },
     "additional_sources": [
       {
-        "path": "C:\\Users\\Oluwaseun\\Documents\\Robot Manipulation\\Humaniod project\\calibration.mp4",
+        "path": "Humaniod project/calibration.mp4",
         "sha256": "c329746a61ec9e9a88cff64018ea25bf1ccc719f9b71e19aa0022b5db8004ac7"
       }
     ],

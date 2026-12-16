@@ -1,4 +1,0 @@
-[
-  {"name": "raised_15", "settings": {"grasp_x_offset_m": 0.03, "grasp_z_offset_m": 0.015, "grip_fraction": 0.8}},
-  {"name": "original", "settings": {"grasp_x_offset_m": -0.01, "grasp_z_offset_m": 0.0, "grip_fraction": 1.0}}
-]

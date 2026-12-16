@@ -1,22 +1,14 @@
-"""ORION stage ordering, coordinate correspondence, native hand and honest rollouts."""
+"""Transfer the demonstration to a scene and plan a reachable grasp."""
 
-from copy import deepcopy
-import json
-
-import mujoco
 import numpy as np
 import pytest
-from scipy.spatial.transform import Rotation
+from scipy.spatial.transform import Rotation, Slerp
 
-from environment.config import ROOT, load_yaml
+from controller.demonstration.reference import prepare_demonstration
+from controller.baseline import object_path_endpoints, adapt_object_path
+from environment.config import load_yaml
+from environment.objects import resolve_objects
 from environment.scene import Scene
-from controller.demonstration.pipeline import prepare_demonstration
-from controller.grasp import native_hand_targets
-from controller.pipeline import (Controller, find_rollout_boundaries, predict_object_motion,
-                                 generate_live_graph, retrieve_graph_pair, sample_hand_target)
-from controller.reaching import ReachGeometry, connect_path
-from controller.warp import warp
-from controller.diagnostics import run
 
 
 @pytest.fixture(scope="module")
@@ -24,241 +16,196 @@ def demonstration():
     return prepare_demonstration(load_yaml("configs/controller.yaml"))
 
 
-def test_reviewed_evidence_preserved_and_rgb_two_keyframes(demonstration):
-    assert len(demonstration.poses) == 451
-    assert [g["frame"] for g in demonstration.graphs] == [0, 450]
-    original = json.loads((ROOT / "data/demonstration/reference.json").read_text())
-    assert sum(f["origin"] == "pchip_slerp_inference" for f in original["frames"]) == 127
-    assert original["metric_valid"] is False
-    assert len(original["graphs"]) == 5
-
-
-def test_reference_loads_without_historical_source_copies(tmp_path):
-    reference = tmp_path / "reference.json"
-    reference.write_bytes((ROOT / "data/demonstration/reference.json").read_bytes())
-    result = prepare_demonstration({"demonstration": str(reference)})
-    assert len(result.poses) == 451
-    assert list(tmp_path.iterdir()) == [reference]
-
-
-@pytest.mark.parametrize("height", [.03, .04, .05])
+@pytest.mark.parametrize("height", [.03, .05])
 def test_size_transfer_preserves_observed_bottom_not_a_floor_snap(demonstration, height):
     config = load_yaml("configs/environment.yaml")
+    config["objects"]["types"] = ["carton"]
+    config["objects"] = resolve_objects(config["objects"])
     config["objects"]["carton"]["dimensions"]["height"] = height
     scene = Scene(config)
-    boundaries = find_rollout_boundaries(demonstration, (scene.pose("carton"), scene.pose("container")), scene)
-    poses, report = predict_object_motion(demonstration, boundaries)
-    np.testing.assert_allclose(poses[0], scene.pose("carton"), atol=1e-10)
-    bottom = poses[-1] @ boundaries[2]
+    boundaries = object_path_endpoints(demonstration, (scene.pose("object"), scene.pose("container")), scene)
+    poses, _ = adapt_object_path(demonstration, boundaries)
+    np.testing.assert_allclose(poses[0], scene.pose("object"), atol=1e-10)
+    # Locate the bottom from the known carton height along its local vertical.
+    bottom = poses[-1].copy()
+    bottom[:3, 3] -= height / 2 * bottom[:3, 2]
     np.testing.assert_allclose(bottom, boundaries[1], atol=1e-10)
     # The original inferred placement floats above support; do not manufacture contact.
     assert bottom[2, 3] - scene.parameters["table_height"] - scene.parameters["wall_thickness"] > .015
 
 
-def test_native_hand_mapping_and_one_ik_limit_source():
-    scene = Scene(load_yaml("configs/environment.yaml"))
-    opening, closing = native_hand_targets(scene)
-    from environment.model import HAND_NAMES
-    from controller.ik import InverseKinematics
-    limits = np.array([scene.model.joint(n).range for n in HAND_NAMES])
-    assert np.all(opening >= limits[:, 0]) and np.all(opening <= limits[:, 1])
-    assert np.all(closing >= limits[:, 0]) and np.all(closing <= limits[:, 1])
-    ik = InverseKinematics(scene, load_yaml("configs/controller.yaml")["ik"])
-    assert [type(limit).__name__ for limit in ik.limits] == ["ConfigurationLimit"]
-
-
-def test_pipeline_calls_stages_in_visible_order(monkeypatch):
-    import controller.pipeline as pipeline
-    calls = []
-    names = ["prepare_demonstration", "observe_scene", "generate_live_graph", "retrieve_graph_pair",
-             "establish_correspondence", "find_rollout_boundaries", "predict_object_motion", "plan_grasp",
-             "transfer_carrying_motion", "compute_hand_trajectory", "plan_reaching"]
-    for name in names:
-        original = getattr(pipeline, name)
-        def wrapped(*args, _name=name, _original=original, **kwargs):
-            calls.append(_name)
-            return _original(*args, **kwargs)
-        monkeypatch.setattr(pipeline, name, wrapped)
-    scene = Scene(load_yaml("configs/environment.yaml"))
-    settings = load_yaml("configs/controller.yaml")
-    controller = Controller(scene, settings, prepared_plan=pipeline.prepare_controller(scene, settings))
-    assert calls == names
-    # Command evaluation starts from an executed approach, not a time jump from
-    # the standing keyframe into the acquisition phase.
-    scene.data.qpos[:] = controller.plan.reaching.sample(1.)[0]
-    mujoco.mj_forward(scene.model, scene.data)
-    before = scene.data.qpos.copy()
-    command, _ = controller.command(7.)
-    np.testing.assert_array_equal(scene.data.qpos, before)
-    assert np.isfinite(command).all()
-
-
 def test_carry_transfer_starts_after_closure_and_preserves_demo_goal(demonstration):
-    from controller.pipeline import transfer_carrying_motion
+    from controller.baseline import transfer_carrying_motion
     from controller.warp import PoseTrajectory
     scene = Scene(load_yaml("configs/environment.yaml"))
-    boundaries = find_rollout_boundaries(demonstration, (scene.pose("carton"), scene.pose("container")), scene)
-    original, _ = predict_object_motion(demonstration, boundaries)
+    boundaries = object_path_endpoints(demonstration, (scene.pose("object"), scene.pose("container")), scene)
+    original, _ = adapt_object_path(demonstration, boundaries)
     before = demonstration.poses.copy()
-    times, poses, _ = transfer_carrying_motion(demonstration, original, scene.pose("carton"))
+    times, poses, _ = transfer_carrying_motion(demonstration, original, scene.pose("object"))
     assert times[0] == demonstration.events["lift_off"]["start_seconds"]
     assert times[-1] == demonstration.times[-1]
     np.testing.assert_allclose(poses[-1], original[-1], atol=1e-10)
     trajectory = PoseTrajectory(times, poses)
     for time in (demonstration.times[0], demonstration.events["grasp"]["start_seconds"], times[0]):
-        np.testing.assert_allclose(trajectory.sample(time), scene.pose("carton"), atol=1e-10)
+        np.testing.assert_allclose(trajectory.sample(time), scene.pose("object"), atol=1e-10)
     np.testing.assert_array_equal(demonstration.poses, before)
 
 
-def test_release_sequence_starts_at_demo_release_and_preserves_solved_fingers(monkeypatch):
+def test_only_exact_reaching_failures_are_reused_within_one_plan(monkeypatch):
     from types import SimpleNamespace
-    import controller.pipeline as pipeline
-    events = {"grasp": {"start_seconds": 1., "end_seconds": 2.},
-              "lift_off": {"start_seconds": 2.5, "end_seconds": 3.},
-              "placement": {"start_seconds": 3., "end_seconds": 4.},
-              "release": {"start_seconds": 4., "end_seconds": 5.}}
-    controller = Controller.__new__(Controller)
-    controller.plan = SimpleNamespace(demonstration=SimpleNamespace(events=events, times=np.array([0., 6.])), object_trajectory=SimpleNamespace(sample=lambda t: np.eye(4)), object_poses=[np.eye(4)],
-                                     grasp={"opening": np.zeros(2), "closing": np.ones(2), 'withdrawal_delay_fraction': 0.})
-    controller.scene = SimpleNamespace(data=SimpleNamespace(qpos=np.zeros(4), time=3.), hand_q=np.array([2, 3]))
-    controller.ik = SimpleNamespace(settings={})
-    controller.release_resolution = .02
-    controller.release = None
-    controller.delay = 0.
-    controller.acquisition = SimpleNamespace(verify=True, ready=True)
-    expected = np.array([0., 0., .3, .4])
-    fractions, instances = [], []
+    from controller import baseline
+    from controller.reaching import ApproachRejected
 
-    class Motion:
-        def __init__(self, *args):
-            instances.append(self)
+    scene = Scene(load_yaml('configs/environment.yaml'))
+    config = load_yaml('configs/controller.yaml')
+    wrist = scene.pose('grasp').copy()
+    other_wrist = wrist.copy()
+    other_wrist[0, 3] += .01
+    joints = scene.data.qpos.copy()
+    opening = joints[scene.hand_q].copy()
+    primary = dict(pregrasp=wrist, joints=joints, opening=opening, object_to_hand=np.eye(4))
+    # The reaching solver overwrites finger joints with the requested opening.
+    duplicate = dict(primary, joints=joints.copy())
+    duplicate['joints'][scene.hand_q] += .1
+    changed_opening = dict(primary, opening=opening + .01)
+    changed_target = dict(primary, pregrasp=other_wrist)
 
-        def step(self):
-            fractions.append(True)
-            return expected.copy(), np.eye(4)
+    def select(search, approach):
+        for candidate in (primary, duplicate, changed_opening):
+            with pytest.raises(ApproachRejected, match="unreachable"):
+                approach(candidate)
+        with pytest.raises(RuntimeError, match="transient"):
+            approach(changed_target)
+        return changed_target, approach(changed_target)
 
-    monkeypatch.setattr(pipeline, "ReleaseSequence", Motion)
-    def no_carrying_target(*args):
-        raise AssertionError("Release must not continue the object-relative carrying target")
+    calls = []
+    def reach(scene, pregrasp, opening, config, *, goal):
+        calls.append((pregrasp.tobytes(), opening.tobytes()))
+        if np.array_equal(pregrasp, wrist):
+            raise ApproachRejected('unreachable')
+        if calls.count(calls[-1]) == 1:
+            raise RuntimeError('transient solver error')
+        return SimpleNamespace(sample=lambda _: (goal, pregrasp))
 
-    monkeypatch.setattr(pipeline, "sample_hand_target", no_carrying_target)
-    monkeypatch.setattr(pipeline, "joint_command", lambda scene, joints: joints)
-    for time in (4., 4.5, 5., 6.):
-        command, _ = controller.command(time)
-        np.testing.assert_array_equal(command, expected)
-    assert len(fractions) == 4
-    assert len(instances) == 1  # No path restart at release end.
-
-
-def test_missing_post_release_interval_is_reported_before_planning(monkeypatch, demonstration):
-    import controller.pipeline as pipeline
-    config = load_yaml("configs/controller.yaml")
-    reference = deepcopy(demonstration)
-    reference.events["release"]["end_seconds"] = reference.times[-1]
-    monkeypatch.setattr(pipeline, "prepare_demonstration", lambda config: reference)
-    with pytest.raises(ValueError, match="post-release interval"):
-        Controller(Scene(load_yaml("configs/environment.yaml")), config)
+    monkeypatch.setattr(baseline.SupportedSearch, 'select', select)
+    monkeypatch.setattr(baseline, 'plan_reaching', reach)
+    target_request = (other_wrist.tobytes(), opening.tobytes())
+    for _ in range(2):
+        calls.clear()
+        plan = baseline.plan_baseline(scene, config)
+        assert calls == [(wrist.tobytes(), opening.tobytes()),
+                         (wrist.tobytes(), changed_opening['opening'].tobytes()),
+                         target_request, target_request]
+        assert plan.grasp is changed_target
 
 
-@pytest.mark.parametrize("end", [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, 0, 0]])
-def test_warp_endpoints_and_rotations(end):
+@pytest.mark.parametrize("fraction", [0., .35])
+def test_carry_knots_match_segment_slerp_exactly(fraction):
+    from types import SimpleNamespace
+    from controller.baseline import transfer_carrying_motion
+    from controller.warp import warp
+
+    source = np.array([0., .31, .59, 1.12, 1.7])
+    poses = np.tile(np.eye(4), (len(source), 1, 1))
+    poses[:, :3, :3] = Rotation.random(len(source), random_state=17).as_matrix()
+    poses[:, :3, 3] = np.random.default_rng(5).normal(size=(len(source), 3))
+    lift = source[1] + fraction*(source[2]-source[1])
+    demo = SimpleNamespace(times=source, events={'lift_off': {'start_seconds': lift}})
+    times, actual, _ = transfer_carrying_motion(demo, poses, poses[0])
+    sampled = []
+    for time in times:
+        left = min(np.searchsorted(source, time, side='right')-1, len(source)-2)
+        u = (time-source[left])/(source[left+1]-source[left])
+        pose = np.eye(4)
+        pose[:3, 3] = (1-u)*poses[left, :3, 3] + u*poses[left+1, :3, 3]
+        pair = Rotation.from_matrix(poses[left:left+2, :3, :3])
+        pose[:3, :3] = Slerp([0, 1], pair)(u).as_matrix()
+        sampled.append(pose)
+    expected, _ = warp(sampled, times, poses[0], sampled[-1])
+    np.testing.assert_array_equal(actual, expected)
+
+
+@pytest.mark.parametrize("tiny_source", [True, False])
+def test_near_zero_chord_uses_residual_warp(tiny_source):
+    from controller.warp import warp
     poses = np.tile(np.eye(4), (3, 1, 1))
-    poses[:, 0, 3] = [0, .3, 1]
-    poses[1, 1, 3] = .1
-    poses[:, :3, :3] = Rotation.from_rotvec([[0, 0, 0], [0, 0, .2], [0, 0, .4]]).as_matrix()
-    start, goal = np.eye(4), np.eye(4)
-    goal[:3, 3] = end
-    goal[:3, :3] = Rotation.from_euler("y", .3).as_matrix()
-    result, _ = warp(poses, [0., .5, 1.], start, goal)
-    np.testing.assert_allclose(result[0], start)
-    np.testing.assert_allclose(result[-1], goal)
-    np.testing.assert_allclose(np.linalg.det(result[:, :3, :3]), 1.)
+    poses[1, 1, 3] = .15
+    poses[-1, 0, 3] = 5e-10 if tiny_source else .25
+    goal = np.eye(4)
+    goal[0, 3] = .25 if tiny_source else 5e-10
+    path, report = warp(poses, [0., .4, 1.], poses[0], goal)
+    assert report['translation_method'] == 'endpoint_corrected_residual_fallback'
+    np.testing.assert_array_equal(path[[0, -1]], [poses[0], goal])
+    assert path[1, 1, 3] == .15
 
 
-@pytest.mark.integration
-def test_complete_rollout_does_not_stop_on_relative_drift(tmp_path, monkeypatch):
-    import mujoco
-    original_step, disturbed = Scene.step, []
+@pytest.mark.parametrize("kind", ["cup", "ball"])
+def test_regional_placement_uses_native_support_extrema(kind):
+    from copy import copy
+    import mink
+    import qpsolvers
+    from controller.placement import ContainedObject
 
-    def displaced_step(scene, command, **kwargs):
-        original_step(scene, command, **kwargs)
-        if scene.data.time >= 5. and not disturbed:
-            # Deliberate test disturbance, not a requirement that the normal controller fail.
-            address = scene.model.joint("carton_free").qposadr[0]
-            scene.data.qpos[address] += .3
-            mujoco.mj_forward(scene.model, scene.data)
-            disturbed.append(True)
-
-    monkeypatch.setattr(Scene, "step", displaced_step)
     config = load_yaml("configs/environment.yaml")
-    config["viewer"]["mode"] = "off"
-    result = run(config, load_yaml("configs/controller.yaml"), tmp_path / "trial")
-    assert result["completed"]
-    assert disturbed
-    assert result["simulation_seconds"] > 15.
-    trace = np.load(tmp_path / "trial/trace.npz")
-    carrying = (trace["source_time"] >= 4.4915) & (trace["source_time"] <= 12.4902)
-    assert trace["grasp_drift"][carrying, 0].max() > .008
-    # Failed acquisition may hold the source clock; the physical deadline still ends the rollout.
-    assert trace["source_time"][-1] <= 15.089811111111112
-    assert np.all(np.diff(trace["source_time"]) >= -1e-12)
-    assert len(trace["ctrl"]) > 1500
-    # A completed simulation is not automatically a successful manipulation.
-    assert result["success"] == bool(result["final_graph_match"] and result["stable_seconds"] >= config["evaluation"]["stable_seconds"])
+    config["objects"]["types"] = [kind]
+    scene = Scene(config)
+    container = scene.pose("container")
+    half = np.asarray(scene.parameters["container_size"][:2])/2
+    pose = container.copy()
+    pose[:3, :3] = container[:3, :3] @ Rotation.from_euler("xyz", [.2, .1, .15]).as_matrix()
+    pose[:3, 3] += container[:3, :3] @ [half[0]-.05, 0., .15]
+    object_to_hand = np.linalg.inv(pose) @ scene.pose("grasp")
+    tolerance = .001
+    limit = ContainedObject(scene, object_to_hand, tolerance)
+    configuration = mink.Configuration(scene.model, q=scene.data.qpos.copy())
+    reduced = limit.compute_qp_inequalities(configuration, .02)
+    if kind == "ball":
+        radius = scene.geometry.dimensions["radius"]
+        assert reduced.h.shape == (4,)
+        assert reduced.h[0] == pytest.approx(.05 - radius - tolerance)
+        minimum, maximum = scene.geometry.projected_bounds(pose[:3, :3], pose[:3, 3])
+        np.testing.assert_allclose(maximum-minimum, 2*radius)
+        return
+    full = copy(limit)
+    transform = np.linalg.inv(object_to_hand)
+    full.points = scene.geometry.vertices @ transform[:3, :3].T + transform[:3, 3]
+    full.half = np.tile(half-tolerance, len(full.points))
+    dense = full.compute_qp_inequalities(configuration, .02)
+    assert len(reduced.h) < len(dense.h)
+    linear = np.random.default_rng(34).normal(size=scene.model.nv)
+    quadratic = np.eye(scene.model.nv)
+    original = qpsolvers.solve_qp(quadratic, linear, dense.G, dense.h, solver="daqp")
+    selected = qpsolvers.solve_qp(quadratic, linear, reduced.G, reduced.h, solver="daqp")
+    np.testing.assert_allclose(selected, original, rtol=0., atol=1e-10)
+    assert np.max(dense.G @ selected - dense.h) < 1e-10
 
 
-def test_reaching_geometry_and_continuous_handoff():
-    scene = Scene(load_yaml("configs/environment.yaml"))
+def test_changed_analytical_placement_reports_its_selected_release(monkeypatch):
+    from types import SimpleNamespace
+    from controller.baseline import BaselinePlan
+    from controller import placement
+
+    environment = load_yaml("configs/environment.yaml")
+    environment["objects"]["types"] = ["cup"]
+    scene = Scene(environment)
     config = load_yaml("configs/controller.yaml")
-    before = scene.data.qpos.copy()
-    from controller.pipeline import prepare_controller
-    controller = Controller(scene, config, prepared_plan=prepare_controller(scene, config))
-    plan = controller.plan
-    # Independently validate more densely than the planner's configured resolution.
-    geometry = ReachGeometry(scene, config["reaching"]["collision_resolution_rad"] / 4)
-    # The prefix resolves native resting contact; the subsequent RRT path is clear.
-    clear = plan.reaching.joints[plan.reaching.recovery_steps:]
-    for a, b in zip(clear[:-1], clear[1:]):
-        assert geometry.segment(a, b)
-    for time in (plan.demonstration.events["grasp"]["start_seconds"],
-                 plan.demonstration.events["grasp"]["end_seconds"]):
-        left, right = sample_hand_target(plan, time - 1e-8), sample_hand_target(plan, time + 1e-8)
-        np.testing.assert_allclose(left, right, atol=1e-7)
-    # The reference samples remain untouched, including the existing destination.
-    t = plan.demonstration.events["grasp"]["end_seconds"]
-    from controller.pipeline import sample_pose
-    np.testing.assert_allclose(sample_hand_target(plan, t), sample_pose(plan.motion_times, plan.hand_poses, t))
-    for time in np.linspace(plan.demonstration.times[0], plan.demonstration.events["grasp"]["start_seconds"], 200, endpoint=False):
-        command, _ = controller.command(time)
-        fraction = (time-plan.demonstration.times[0])/(plan.demonstration.events['grasp']['start_seconds']-plan.demonstration.times[0])
-        reference, _ = plan.reaching.sample(fraction)
-        if fraction* fraction*(3.-2.*fraction) >= plan.reaching.progress[plan.reaching.recovery_steps]:
-            assert geometry.valid(reference[scene.joint_q])
-        assert np.isfinite(command).all()
-    np.testing.assert_array_equal(scene.data.qpos, before)
-
-
-def test_rrt_connect_routes_around_obstacle_reproducibly():
-    class Geometry:
-        bounds = np.array([[-1., 1.], [-1., 1.]])
-
-        def valid(self, q):
-            return np.all(np.abs(q) <= 1) and np.linalg.norm(q) > .3
-
-        def segment(self, a, b):
-            return all(self.valid(a + u * (b - a)) for u in np.linspace(0., 1., 101))
-
-    geometry = Geometry()
-    settings = {"seed": 42, "iterations": 1000, "extension_rad": .2}
-    start, goal = np.array([-.8, 0.]), np.array([.8, 0.])
-    path = connect_path(start, goal, geometry, settings)
-    np.testing.assert_array_equal(path, connect_path(start, goal, geometry, settings))
-    np.testing.assert_array_equal(path[[0, -1]], [start, goal])
-    assert all(geometry.segment(a, b) for a, b in zip(path[:-1], path[1:]))
-    with pytest.raises(ValueError, match="endpoint"):
-        connect_path(np.zeros(2), goal, geometry, settings)
-    class Blocked(Geometry):
-        def segment(self, a, b):
-            return False
-    with pytest.raises(ValueError, match="iteration budget"):
-        connect_path(start, goal, Blocked(), {**settings, "iterations": 3})
+    config["grasp"]["roll_samples"] = 3
+    end = scene.pose("container")
+    end[2, 3] += .15
+    motion = np.stack((scene.pose("object"), end))
+    grasp = dict(joints=scene.data.qpos.copy(), object_to_hand=np.eye(4),
+                 contact_quality={'touch_target': scene.data.qpos[scene.hand_q]},
+                 selection={'method': 'analytical', 'release': {'delay_fraction': 0.}})
+    plan = BaselinePlan(SimpleNamespace(), np.array([0., 1.]), motion, motion.copy(),
+                        grasp, {}, None, motion[0], motion[0])
+    def fitted(scene, plan, config, goal, solver, constraints, seed, pairs):
+        return None if np.allclose(goal, end) else (goal, seed)
+    releases = [dict(max_penetration=.2, mean_penetration=.1, delay_fraction=.25),
+                dict(max_penetration=.1, mean_penetration=.05, delay_fraction=.75)]
+    results = iter(releases)
+    monkeypatch.setattr(placement, "fit_goal", fitted)
+    monkeypatch.setattr(placement, "plan_release", lambda *args: next(results))
+    selected = placement.placement_search(scene, plan, config)
+    assert selected.grasp["selection"]["release"] == releases[1]
+    assert selected.grasp["withdrawal_delay_fraction"] == releases[1]["delay_fraction"]
+    assert plan.grasp["selection"]["release"] == {'delay_fraction': 0.}

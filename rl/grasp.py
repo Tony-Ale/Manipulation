@@ -11,11 +11,10 @@ def empty_grasp_feedback():
     """A failed plan has no selected grasp or contact-feedback features."""
     return {"features": np.zeros(33), "alignment": np.zeros(3),
             "contacts": np.zeros(3), "relative_velocity": np.zeros(6), "pad_approach": np.zeros(3),
-            "inner_load": np.zeros(3), "load_support": 0., "geometry_error": np.zeros((3, 4)),
-            "pads_valid": False}
+            "inner_load": np.zeros(3), "load_support": 0., "geometry_error": np.zeros((3, 4))}
 
 
-def measure_grasp(scene, grasp, spatial, observation):
+def measure_grasp(scene, spatial, observation):
     """Measure three inner-face contacts and object motion relative to the hand.
 
     Reuse the baseline's native pad classifier. Alignment is force-weighted,
@@ -23,9 +22,9 @@ def measure_grasp(scene, grasp, spatial, observation):
     Relative velocity removes the common motion of a rigidly carried object.
     """
     data, model = scene.data, scene.model
-    obj, hand = observation['carton'], observation['grasp']
+    obj, hand = observation['object'], observation['grasp']
     jacp, jacr = np.zeros((3, model.nv)), np.zeros((3, model.nv))
-    mujoco.mj_jacBody(model, data, jacp, jacr, scene.body_ids['carton'])
+    mujoco.mj_jacBody(model, data, jacp, jacr, scene.body_ids['object'])
     velocity, omega = jacp @ data.qvel, jacr @ data.qvel
     mujoco.mj_jacSite(model, data, jacp, jacr, scene.grasp_site)
     hand_velocity, hand_omega = jacp @ data.qvel, jacr @ data.qvel
@@ -33,7 +32,7 @@ def measure_grasp(scene, grasp, spatial, observation):
         (velocity-hand_velocity-np.cross(hand_omega, obj[:3, 3]-hand[:3, 3])) @ hand[:3, :3],
         (omega-hand_omega) @ hand[:3, :3]]
     contacts = contact_state(scene)
-    pads = FingerPads(scene, grasp['opening'], grasp['closing'])
+    pads = FingerPads(scene)
     inner = pads.support_contacts(data, contacts, spatial)
     aligned, touching, approach, inner_load, features = np.zeros(3), np.zeros(3), np.zeros(3), np.zeros(3), []
     scale = np.linalg.norm(scene.geometry.size)
@@ -70,11 +69,10 @@ def measure_grasp(scene, grasp, spatial, observation):
         features.extend(np.r_[(point-obj[:3, 3]) @ obj[:3, :3], normal @ obj[:3, :3],
                               load, touching[finger], aligned[finger]])
     gravity = model.opt.gravity
-    weight = model.body_mass[scene.body_ids['carton']]*np.linalg.norm(gravity)
+    weight = model.body_mass[scene.body_ids['object']]*np.linalg.norm(gravity)
     support = (float(np.clip(upward_capacity(inner, -gravity/np.linalg.norm(gravity))/weight, 0., 1.))
                if weight > 0. else float(bool(inner)))
     return {'features': np.r_[features, relative], 'alignment': aligned,
             'contacts': touching, 'relative_velocity': relative, 'pad_approach': approach,
             'inner_load': inner_load, 'load_support': support,
-            'geometry_error': np.asarray(geometry_error),
-            'pads_valid': bool(np.all(touching))}
+            'geometry_error': np.asarray(geometry_error)}

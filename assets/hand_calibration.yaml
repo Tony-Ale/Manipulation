@@ -1,0 +1,30 @@
+# Unitree G1 right hand. Three fingers have seven independently controlled joints.
+# Joint 0 is nearest the palm. Higher numbers run towards the fingertip.
+
+# Training checks these values against the simulated hand before fitting the grip.
+native_fingers:
+  # Joint order is Thumb 0, Thumb 1, Thumb 2, Index 0, Index 1, Middle 0, Middle 1.
+  lower:    [-1.0472, -1.0472, -1.74533, 0.0, 0.0, 0.0, 0.0]  # Minimum target angle (rad)
+  upper:    [1.0472, 0.724312, 0.0, 1.5708, 1.74533, 1.5708, 1.74533]  # Maximum target angle (rad)
+  gain:     [500.0, 500.0, 500.0, 500.0, 500.0, 500.0, 500.0]  # Motor stiffness (N·m/rad)
+  friction: [0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3]  # Joint friction torque (N·m)
+
+# While holding the object, scale each joint's grip effort and exploration noise.
+grip_gain:
+  - 5.997353807977829     # Thumb 0
+  - 10.53889818687951     # Thumb 1
+  - 10.455964624599538    # Thumb 2
+  - 10.417073033407155    # Index 0
+  - 10.425497190252297    # Index 1
+  - 10.473240761954706    # Middle 0
+  - 10.48288867753161     # Middle 1
+
+# At release, these replace the grip gains for opening effort and exploration noise.
+release_gain:
+  - 5.766578922052271     # Thumb 0
+  - 7.62152490470501      # Thumb 1
+  - 7.66558219189889      # Thumb 2
+  - 7.589894405820436     # Index 0
+  - 7.611528462160441     # Index 1
+  - 7.611253765369405     # Middle 0
+  - 7.608575645990769     # Middle 1

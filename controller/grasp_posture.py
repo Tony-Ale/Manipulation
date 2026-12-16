@@ -15,10 +15,11 @@ def private_scene(scene, data):
     return private
 
 
-def with_grasp(plan, grasp):
-    """Reuse immutable trajectories when only release timing changes."""
+def with_release(plan, release):
+    """Apply the chosen delay and its diagnostics to the same plan."""
     updated = copy(plan)
-    updated.grasp = grasp
+    updated.grasp = {**plan.grasp, 'withdrawal_delay_fraction': release['delay_fraction'],
+                     'selection': dict(method='analytical', release=release)}
     return updated
 
 
@@ -31,7 +32,7 @@ def plan_release(scene, plan, config):
     event, grasp = plan.demonstration.events['release'], plan.grasp
     object_pose = plan.object_trajectory.sample(event['start_seconds'])
     start = object_pose @ grasp['object_to_hand']
-    free = scene.model.joint('carton_free').qposadr[0]
+    free = scene.model.joint('object_free').qposadr[0]
     scene.data.qpos[:] = grasp['joints']
     touch = np.asarray(grasp['contact_quality']['touch_target'])
     scene.data.qpos[scene.hand_q] = touch
@@ -49,6 +50,7 @@ def plan_release(scene, plan, config):
     a, b = pairs.T
     radii = scene.model.geom_rbound
     bounded = (radii[a] > 0.) & (radii[b] > 0.)
+    squared_range = (radii[a]+radii[b])**2
     fromto = np.empty(6)
     count = max(1, int(np.ceil(np.max(abs(grasp['opening']-touch))/resolution)))
 
@@ -63,7 +65,7 @@ def plan_release(scene, plan, config):
         matrices = scene.data.geom_xmat[moving].reshape(-1, 3, 3)
         scene.data.geom_xmat[moving] = (rotation @ matrices).reshape(-1, 9)
         delta = scene.data.geom_xpos[a]-scene.data.geom_xpos[b]
-        near = ~bounded | (np.einsum('ij,ij->i', delta, delta) <= (radii[a]+radii[b])**2)
+        near = ~bounded | (np.einsum('ij,ij->i', delta, delta) <= squared_range)
         # Bounding spheres only skip pairs proven unable to penetrate. This
         # does not prune IK constraints or introduce a collision-distance cap.
         return {(int(x), int(y)): mujoco.mj_geomDistance(scene.model, scene.data, int(x), int(y), 0., fromto)
@@ -90,12 +92,7 @@ def plan_release(scene, plan, config):
     return dict(**selected, trials=trials)
 
 
-def select_analytical_grasp(scene, plan, settings):
-    """Retain the geometry-ranked reachable grasp; rank release sweeps without dynamics.
-
-    Unlike G2A's physical candidate evaluation, this inexpensive proposal leaves
-    actual grasp establishment and residual correction to runtime and PPO.
-    """
+def choose_withdrawal_delay(scene, plan, settings):
+    """Choose when the hand withdraws after release for the already selected grasp."""
     release = plan_release(private_scene(scene, scene.data), plan, settings)
-    return with_grasp(plan, {**plan.grasp, 'withdrawal_delay_fraction': release['delay_fraction'],
-        'selection': dict(method='analytical', release=release)})
+    return with_release(plan, release)

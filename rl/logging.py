@@ -7,8 +7,8 @@ from stable_baselines3.common.utils import get_latest_run_id
 
 
 def configure_logger(output, settings, name):
-    """Keep terminal/CSV logs and optionally add one TensorBoard writer per run."""
-    logger = configure(str(output), ["stdout", "csv"])
+    """Store detailed metrics in CSV and optionally TensorBoard."""
+    logger = configure(str(output), ["csv"])
     try:
         if settings["tensorboard"]:
             root = Path(output) / "tensorboard"
@@ -23,7 +23,7 @@ def configure_logger(output, settings, name):
 def record_evaluation(logger, metrics, step):
     """Write evaluation at its actual step without dumping training accumulators.
 
-    Terminal/CSV values still join the next regular dump. Excluding TensorBoard
+    CSV values still join the next regular dump. Excluding TensorBoard
     there prevents duplicate evaluation points with a later rollout timestamp.
     """
     for name, value in metrics.items():

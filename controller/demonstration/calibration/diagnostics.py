@@ -14,7 +14,7 @@ from .calibration import Camera, radial_is_monotonic
 from .extract import sha256
 from .geometry import View, rectangle
 from .multiface import evaluate_multiface, fit_joint, load_multiface, matrix_from, solve_pose
-from .run import save_overlay
+from .reporting import save_overlay
 
 
 def compare_training(path: Path) -> dict:
@@ -88,8 +88,7 @@ def pilot_sensitivity(camera_result: dict, observations: Path, output: Path) -> 
                         "center_span_xyz_mm": (np.ptp(centers, axis=0) * 1000).tolist(),
                         "max_pairwise_center_distance_mm": float(distances.max() * 1000),
                         "max_rotation_change_from_nominal_deg": float(max(angles))})
-        save_overlay(view, {"projected_face_px": evaluation["projected_fit_px"],
-                            "projected_checks_px": evaluation["projected_checks_px"]}, output)
+        save_overlay(view, evaluation, output)
     result = {"views": results, "annotation_sha256": sha256(observations),
               "camera_variants": len(cameras), "interpretation": document["policy"]}
     if len(center_sequences) >= 2:

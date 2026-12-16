@@ -6,12 +6,24 @@ import numpy as np
 from math import ceil
 from scipy.spatial.transform import Rotation
 from scipy.optimize import linprog, minimize
+from .collisions import collision_limit, robot_collision_groups
 from .finger_pads import refinement_multiplier
 
 
 def planning_settings(config):
     """Pass the refinement level to pose fitting without changing execution IK."""
     return {**config['ik'], 'refinement_level': config['grasp'].get('refinement_level', 4)}
+
+
+def arm_solver(scene, settings):
+    """Arm-only IK for placement planning and controller execution."""
+    arm = scene.joint_v[:7]
+    solver = InverseKinematics(scene, settings, controlled_dofs=arm)
+    solver.limits.append(collision_limit(scene.model, robot_collision_groups(scene.model),
+                                         resolution=settings['position_tolerance'],
+                                         recover_penetration=True, controlled_dofs=arm))
+    fixed = np.setdiff1d(np.arange(scene.model.nv), arm)
+    return solver, [mink.DofFreezingTask(scene.model, fixed.tolist())]
 
 
 class InfeasibleIK(RuntimeError):
@@ -145,7 +157,7 @@ class InverseKinematics:
             velocity = displacement / self.dt
         # Never scale afterward: recovery constraints need not contain zero.
         self.configuration.integrate_inplace(velocity, self.dt)
-        return self.configuration.q.copy()
+        return self.configuration.q
 
     def fit(self, seed, target, *, constraints=None):
         """Numerical pose fitting for grasp selection; residuals are not task guards."""

@@ -1,4 +1,4 @@
-"""Recover and audit provisional carton poses without changing Stage 2/3 inputs."""
+"""Recover and audit provisional carton poses without changing calibration and tracking inputs."""
 
 import argparse
 from collections import Counter
@@ -30,8 +30,8 @@ def validate_camera(matrix, distortion):
     return matrix, distortion
 
 
-def load_inputs(observations, camera_path, annotations, reference_path):
-    annotation, video = load_annotations(annotations)
+def load_inputs(observations, camera_path, annotations, reference_path, *, verify_video=True):
+    annotation, video = load_annotations(annotations, verify_video=verify_video)
     tracks, camera, reference = map(read_json, (observations, camera_path, reference_path))
     fingerprint = annotation["video_sha256"]
     if (tracks.get("schema_version") != 1 or tracks["coordinate_space"] != "original_image_pixels"
@@ -39,7 +39,7 @@ def load_inputs(observations, camera_path, annotations, reference_path):
             or camera["provenance"]["pilot_sha256"] != fingerprint):
         raise ValueError("Inputs must use the same original pilot and coordinate space")
     if tracks["annotation_sha256"] != sha256(annotations) or tracks["points"] != annotation["points"]:
-        raise ValueError("Stage 3 observations do not match the supplied annotations")
+        raise ValueError("Tracked points do not match the supplied annotations")
     if (camera["image_size"] != annotation["image_size"] or reference["image_size"] != annotation["image_size"]
             or not np.allclose(camera["carton_dimensions_m"], annotation["carton_dimensions_m"])):
         raise ValueError("Image sizes or measured carton dimensions disagree")
@@ -125,10 +125,14 @@ def serial_pose(matrix):
             "quaternion_xyzw": Rotation.from_matrix(matrix[:3,:3]).as_quat().tolist()}
 
 
-def sensitivity_rows(results, xyz_rows, uv_rows, centre, cameras, reference, reference_pose, gates):
+def sensitivity_rows(results, xyz_rows, uv_rows, centre, cameras, reference, inverse_reference, gates):
     ref_xyz = np.array([point["xyz_m"] for point in reference["points"]])
     ref_uv = np.array([point["uv_px"] for point in reference["points"]])
-    reference_variants = [solve(ref_xyz, ref_uv, camera, gates, robust=False) for camera in cameras]
+    # The container stays fixed across frames for each camera fit.
+    inverse_variants = []
+    for camera in cameras:
+        pose = solve(ref_xyz, ref_uv, camera, gates, robust=False)
+        inverse_variants.append(inverse(pose["matrix"]) if pose["valid"] else None)
     output = []
     for index, nominal in enumerate(results):
         if not nominal["valid"]:
@@ -136,10 +140,10 @@ def sensitivity_rows(results, xyz_rows, uv_rows, centre, cameras, reference, ref
             continue
         centres = [apply(nominal["matrix"], centre)]
         angles, relative_centres = [0.], []
-        if reference_pose["valid"]:
-            relative_centres.append(apply(inverse(reference_pose["matrix"]) @ nominal["matrix"], centre))
+        if inverse_reference is not None:
+            relative_centres.append(apply(inverse_reference @ nominal["matrix"], centre))
         failed = 0
-        for camera, ref_pose in zip(cameras, reference_variants):
+        for camera, inverse_variant in zip(cameras, inverse_variants):
             # Hold the nominal inlier identities fixed across camera variants.
             ids = nominal["inliers"]
             fit = solve(xyz_rows[index][ids], uv_rows[index][ids], camera, gates, robust=False)
@@ -148,8 +152,8 @@ def sensitivity_rows(results, xyz_rows, uv_rows, centre, cameras, reference, ref
                 continue
             centres.append(apply(fit["matrix"], centre))
             angles.append(rotation_distance(nominal["matrix"], fit["matrix"]))
-            if ref_pose["valid"]:
-                relative_centres.append(apply(inverse(ref_pose["matrix"]) @ fit["matrix"], centre))
+            if inverse_variant is not None:
+                relative_centres.append(apply(inverse_variant @ fit["matrix"], centre))
         values = np.array(centres)
         distances = np.linalg.norm(values[:,None]-values[None,:], axis=2)
         relative_span = None
@@ -167,7 +171,8 @@ def run(observations, camera_path, annotations, reference_path, output, render=T
     if output.exists():
         raise FileExistsError(f"Refusing to overwrite {output}")
     (annotation, video, tracks, camera_document, camera, reference,
-     times, xyz_rows, uv_rows, id_rows) = load_inputs(observations, camera_path, annotations, reference_path)
+     times, xyz_rows, uv_rows, id_rows) = load_inputs(
+         observations, camera_path, annotations, reference_path, verify_video=render)
     gates = Gates()
     cv2.setNumThreads(1)
     centre = np.array(annotation["carton_dimensions_m"])/2
@@ -186,8 +191,8 @@ def run(observations, camera_path, annotations, reference_path, output, render=T
                            [p["uv_px"] for p in reference["points"]], camera, gates)
     print(f"Nominal poses: {sum(row['valid'] for row in results)}/{len(results)} pass diagnostic gates", flush=True)
     variants = camera_variants(camera_document)
-    sensitivity = sensitivity_rows(results, xyz_rows, uv_rows, centre, variants, reference, reference_pose, gates)
     inverse_reference = inverse(reference_pose["matrix"]) if reference_pose["valid"] else None
+    sensitivity = sensitivity_rows(results, xyz_rows, uv_rows, centre, variants, reference, inverse_reference, gates)
     rows = []
     segment = -1
     previous_valid = False
@@ -270,7 +275,7 @@ def run(observations, camera_path, annotations, reference_path, output, render=T
     else:
         summary["visualization"] = {"status": "not_requested"}
     save_json(output / "summary.json", summary)
-    report = f"""# Stage 4: provisional 3D pose recovery
+    report = f"""# Provisional 3D pose recovery
 
 The implementation has processed all {len(rows)} source frames. This is a diagnostic
 reconstruction, **not an accepted metric or robot-ready trajectory**.
@@ -286,7 +291,7 @@ reconstruction, **not an accepted metric or robot-ready trajectory**.
 
 ## Interpretation
 
-Stage 2 calibration remains provisional. Low image residual does not establish accurate depth.
+Camera calibration remains provisional. Low image residual does not establish accurate depth.
 The nominal camera is the previously retained audited geometric camera; it was not selected
 using this demonstration. Camera sensitivity failures are counted rather than hidden.
 
@@ -318,7 +323,7 @@ not newly observed corners. Synthetic tests validate algorithms, not this record
 
 Pose candidate generation follows the [OpenCV PnP documentation](https://docs.opencv.org/4.12.0/d5/d1f/calib3d_solvePnP.html).
 Four-point planar and nonplanar ambiguity is checked explicitly; geometric gating is not
-equivalent to metric validation. Earlier Stage 2/3 inputs and outputs are unchanged.
+equivalent to metric validation. Earlier calibration and tracking inputs and outputs are unchanged.
 """
     (output / "REPORT.md").write_text(report, encoding="utf-8")
     return summary
@@ -328,8 +333,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--observations", type=Path, default=Path("data/demonstration/tracking/observations.json"))
     parser.add_argument("--camera", type=Path, default=Path("data/demonstration/calibration/camera.json"))
-    parser.add_argument("--annotations", type=Path, default=Path("data/stage3/annotations.json"))
-    parser.add_argument("--reference", type=Path, default=Path("data/stage4/container_reference.json"))
+    parser.add_argument("--annotations", type=Path, default=Path("data/annotations/tracking.json"))
+    parser.add_argument("--reference", type=Path, default=Path("data/annotations/container.json"))
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--no-render", action="store_true", help="Numerical diagnostics only; no video/plot")
     args = parser.parse_args()

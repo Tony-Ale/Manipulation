@@ -1,6 +1,0 @@
-[
-  {"name": "right_30_80", "settings": {"grasp_x_offset_m": 0.03, "grip_fraction": 0.8}},
-  {"name": "right_40_80", "settings": {"grasp_x_offset_m": 0.04, "grip_fraction": 0.8}},
-  {"name": "right_40_full", "settings": {"grasp_x_offset_m": 0.04, "grip_fraction": 1.0}},
-  {"name": "right_30_80_stiff", "settings": {"grasp_x_offset_m": 0.03, "grip_fraction": 0.8, "floor_impedance": 0.999}}
-]

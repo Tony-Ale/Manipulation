@@ -42,9 +42,8 @@ validate the transport interval; inspect the overlay and retain motion-blur gaps
 ## Reproduction and limits
 
 Source SHA-256: `f5a53343283cdf23cd99d8aefd342d9796101f1c9d87da7fb2032b7951f0416a`.
-Backend provenance and runtime: `outputs/stage3/lk_aligned/run.json`.
-The movie is a cropped, constant-frame-rate review copy; frame IDs and source timestamps
-in observations.json remain authoritative. The original recording is unchanged.
+The [tracking observations](observations.json) give the frame IDs and timestamps
+from the original recording. The compressed video is for viewing.
 Stage 2 calibration remains provisional and failed screening. These observations support
 2D analysis, not a claim of accurate metric reconstruction. Container references describe
 a deformable opening in image space, not exact measured 3D landmarks.

@@ -27,24 +27,24 @@ def failure_reason(result):
 
 
 def record_episode(directory, step, row):
-    """One paired row per policy and seed; retain planning failures in the data."""
+    """Write one row per controller and seed, including planning failures."""
     baseline = row.get("baseline")
     records = []
-    for name, policy in (row["policies"] or {"baseline": baseline}).items():
+    for name, policy in (row["policies"] or {"baseline": None}).items():
         record = {"step": step, "seed": row["case"]["seed"], "policy": name}
         record["object_type"] = row["case"].get("object_type", "")
-        dimensions = row["case"].get("carton_size", ("", "", ""))
-        record.update(zip(("size_x", "size_y", "size_z"), dimensions))
         for prefix, result in (("baseline", baseline), ("policy", policy)):
             if result is None:
                 record.update({f"{prefix}_{key}": "" for key in
-                               ("success", "planned", "completed", "failure", "collision_seconds")})
+                               ("success", "planned", "completed", "failure", "collision_seconds", "error_phase", "error")})
                 continue
             record.update({f"{prefix}_success": int(result["success"]),
                            f"{prefix}_planned": int(result["plan_available"]),
                            f"{prefix}_completed": int(result["completed"]),
                            f"{prefix}_failure": failure_reason(result),
-                           f"{prefix}_collision_seconds": result.get("collision_seconds", "")})
+                           f"{prefix}_collision_seconds": result.get("collision_seconds", ""),
+                           f"{prefix}_error_phase": result.get("error_phase", ""),
+                           f"{prefix}_error": result.get("error", "")})
         records.append(record)
     append_rows(Path(directory) / "episodes.csv", records)
 

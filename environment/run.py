@@ -3,12 +3,13 @@
 import argparse
 from copy import deepcopy
 
-from environment.cases import prepare_sampling, sample_case, validate_sampling_domain
+from environment.cases import prepare_sampling, sample_case_geometry, validate_sampling_domain
 from environment.config import ROOT, load_yaml, new_output, require_keys
 from environment.visualization.config import VisualizationConfig
 from environment.visualization.session import ViewerClosed
+from rl.checkpoint import policy_checkpoint
 from rl.config import load_config
-from rl.env import ResidualEnv
+from rl.seated_env import SeatedFeedbackEnv
 from rl.evaluate import rollout
 from rl.training import checkpoint_metadata, load_agent
 
@@ -26,7 +27,7 @@ def run(environment, controller, config):
     viewer = VisualizationConfig(**environment["viewer"])
     environment = prepare_sampling(environment)
     validate_sampling_domain(environment)
-    case = sample_case(environment, settings["seed"])
+    case, geometry = sample_case_geometry(environment, settings["seed"])
     modes = ("baseline", "baseline_ppo") if settings["compare"] else (settings["controller"],)
     normalized = None
     results = {}
@@ -34,10 +35,8 @@ def run(environment, controller, config):
         if "baseline_ppo" in modes:
             if not isinstance(settings["checkpoint"], str) or not settings["checkpoint"].strip():
                 raise ValueError("run.checkpoint must name a policy directory")
-            path = (ROOT / settings["checkpoint"]).resolve()
-            saved_config, metadata = checkpoint_metadata(path)
-            if metadata["status"] != "complete":
-                raise ValueError(f"Checkpoint is incomplete: {path}")
+            path = policy_checkpoint(ROOT / settings["checkpoint"])
+            saved_config, _ = checkpoint_metadata(path)
             # Researchers may deliberately compare revised controllers/scene
             # settings with a frozen policy. Loading still checks model spaces.
             if config["episode"] != saved_config["episode"]:
@@ -45,9 +44,8 @@ def run(environment, controller, config):
             # This environment only supplies spaces to the loader; never reset it.
             headless = deepcopy(environment)
             headless["viewer"]["mode"] = "off"
-            model, normalized = load_agent(path, lambda: ResidualEnv(
+            model, normalized = load_agent(path, lambda: SeatedFeedbackEnv(
                 headless, controller, config, case=case), device=config["device"])
-            normalized.training, normalized.norm_reward = False, False
             print(f"PPO checkpoint: {path}", flush=True)
 
             def predict(observation):
@@ -57,12 +55,11 @@ def run(environment, controller, config):
         for mode in modes:
             print(f"Replay | seed {case['seed']} | {mode.upper()}", flush=True)
             destination = None if output is None else output / mode
-            result = rollout(lambda fixed_case: ResidualEnv(
-                environment, controller, config, case=fixed_case, output=destination,
-                grasp_network=getattr(model, 'grasp_generator', None) if mode == 'baseline_ppo' else None,
-                learned_force=mode == 'baseline_ppo' and hasattr(model, 'grasp_generator')),
-                case, predict if mode == "baseline_ppo" else None,
-                policy_outputs=mode == "baseline_ppo")
+            learned = mode == "baseline_ppo"
+            result = rollout(lambda fixed_case: SeatedFeedbackEnv(
+                environment, controller, config, case=fixed_case, case_geometry=geometry, output=destination,
+                learned_force=learned),
+                case, predict if learned else None, policy_outputs=learned)
             results[mode] = result
             print_result(mode, result)
         if output is not None:

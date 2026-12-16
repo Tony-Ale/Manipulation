@@ -1,4 +1,0 @@
-[
-  {"name": "contact_2ms_dt1", "settings": {"floor_time_constant_s": 0.002, "timestep_s": 0.001}},
-  {"name": "contact_2ms_dt05", "settings": {"floor_time_constant_s": 0.002, "timestep_s": 0.0005}}
-]

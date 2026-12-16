@@ -1,51 +1,24 @@
-# ORION vs the current controller
+# From ORION to the baseline controller
 
-The stage-based engineered controller has been removed. Historical comparison
-results remain under `outputs/`; they do not describe the new active runtime.
+In the [demonstration](Humaniod%20project/pilot_compressed.mp4), a person sets a carton inside a container. If the container moves, the destination moves with it. I adapted [ORION’s method for colour video](https://doi.org/10.1007/s10514-026-10253-8) to reproduce that motion with a simulated Unitree G1 and its three-fingered hand.
 
-Source: [ORION paper](https://doi.org/10.1007/s10514-026-10253-8), Section 4,
-Algorithms 1–4, Appendix A.2 and Appendix B. The local copy is
-[orion.pdf](<Humaniod project/orion.pdf>).
+| Step | ORION with colour video | This project |
+|---|---|---|
+| Recover the motion | Vision models identify the objects and estimate their positions and angles throughout the video. | I measured the carton and container, marked corners and labelled grasp and release. Tracking gave usable carton poses in 324 of 451 frames. I estimated the missing poses from the motion on either side. [Reconstruction steps](README.md#how-to-reproduce-the-baseline) |
+| Identify the goal | ORION records which objects touch in the first and last frames. It matches those relationships to the robot’s surroundings. | The [baseline](controller/baseline.py) checks the starting contacts in simulation. It uses the carton’s final position and angle relative to the container to set the destination. |
+| Adapt the path | ORION adjusts the recorded motion to connect the new start and goal. | I applied the paper’s [path calculations](controller/warp.py) to the centre of the object’s base so the same motion works for objects of different heights. |
+| Choose a grasp | The robot uses the estimated shape and pose to choose a grip. | [Grasp search](controller/grasp_search.py) looks for opposing surfaces that support the finger pads. The planner checks up to four approaches in order of preference. |
+| Move the hand | ORION combines the grasp and object path to guide the arm and time the gripper commands. | The G1 closes its fingers, adjusts their effort as they make contact and follows the planned motion. During the carry, [inverse kinematics](controller/planned_tilt.py) tracks the object’s centre and tilt. The hand opens and withdraws at release. |
 
-## Follow the implementation
+## What the learned controller adds
 
-| Stage | ORION | Current code / difference |
-| --- | --- | --- |
-| Identify objects | VLM object naming/classification | Known carton/container identities supplied in annotations |
-| Track objects | RGB: masks, estimated mesh/depth and FoundationPose | Preserved reviewed LK/PnP observations; `demonstration/pipeline.load_observations` |
-| Missing observations | Learned perception/tracking | 127 explicitly labelled PCHIP/SLERP estimates; not relabelled measurements |
-| Object geometry | Estimated meshes/point clouds | Measured cuboids and native G1 hand meshes |
-| Keyframes | RGB permits first/last frames | `select_keyframes` uses first/last; original five annotated graphs remain untouched in source data |
-| OOG creation | Object/grasp/trajectory nodes and contact edges | `build_object_graphs` reuses reviewed annotations; no fabricated point clouds |
-| Rollout perception | Visual localization/contact inference | `observe_scene` and `generate_live_graph` use privileged MuJoCo state |
-| Graph retrieval | Match current contact relations; retrieve successor | `retrieve_graph_pair` matches the two-keyframe RGB plan |
-| Correspondence | RGB uses relative object poses | `establish_correspondence` uses known IDs; `find_rollout_boundaries` uses relative poses |
-| Different carton sizes | Object geometry/pose correspondence | Bottom-face-centre cuboid frames preserve the observed placement relation; explicit known-geometry adaptation |
-| Translation warp | Algorithm 3 | `predict_object_motion → warp`: endpoint direction alignment and distance-ratio scaling |
-| Rotation warp | Algorithm 4 | Relative rotations plus SLERP boundary correction, in the paper's multiplication order |
-| Zero displacement | Algorithm 3 has undefined zero-chord division | Explicit mathematical residual interpolation for a numerically zero chord; no 5 mm task threshold |
-| Grasp selection | RGB geometry heuristic | `sample_grasp_candidates → select_grasp`: complete native collision geometry; wrist/thumb-posture search; predicted contact opposition/centring and IK feasibility. G1 adaptation, not force-closure certification |
-| Hand trajectory | RGB applies one object-to-hand transform | `compute_hand_trajectory`; no RGB-D Equation 1 optimizer |
-| IK | Robot-specific IK | Mink differential IK with model-owned joint ranges |
-| Reaching | Robot-specific primitives, Appendix B | Native-limit RRT-Connect approach against task geometry; continuous acquisition handoff, timed by reviewed demo events |
-| Post-release motion | Appendix B says resetting is not necessary; no dexterous withdrawal method specified | No forced return home. G1-specific opening/withdrawal from measured state, geometry-derived clearance and local collision-aware IK; demo tail supplies duration |
-| Grip information | Grip node/status added to joint commands | `grip_status → add_grip_information`; native G1 hand range mapping |
-| Execution | Deoxys joint impedance | Native MuJoCo position actuators; fixed-base G1, not the paper's real robot |
-| Physical result | Final graph plus task satisfaction | Independent containment/support/release/stability measurement after full rollout |
-| RL | Not this paper's controller | SB3 residual PPO changes native arm/finger targets; not an ORION method |
+The baseline and the learned controller share the same grasp search and planned motion. I trained one policy with Proximal Policy Optimization (PPO) to correct that motion as the scene unfolds.
 
-## Runtime entry points
+| Stage | What PPO can change |
+|---|---|
+| Pickup | Adjust the arm and finger positions to bring the pads into contact. |
+| Carry | Add to or subtract from the grip effort predicted by a network trained on baseline commands. |
+| Placement | Shift the arm’s target horizontally using the estimated gaps between the object and the four sides of the opening. |
+| Release | Adjust how much effort the finger motors use to open the hand. |
 
-- `controller/demonstration/pipeline.py::prepare_demonstration`: Algorithm 1 stages.
-- `controller/pipeline.py::prepare_controller`: observation through hand trajectory.
-- `controller/pipeline.py::Controller.command`: target → IK → grip → commands.
-- `controller/release.py::ReleaseMotion`: G1-specific post-release execution.
-- `environment/run.py::run`: shared baseline/PPO execution and viewer.
-
-The implementation retains the original provisional calibration and demonstrated
-destination. It does not add a successful lift, replace the goal with the container
-centre, weld/teleport the object or terminate because of arbitrary grasp drift.
-
-The G1-specific grasp mapping and reaching primitives are documented adaptations,
-not claims of exact paper equivalence. Passing software tests does not establish
-physical task success or metric reconstruction accuracy.
+The [README](README.md#replay-a-controller) explains how to replay both controllers. The [research write-up](FROM_ORION_TO_LEARNED_MANIPULATION.md) explains why I added each correction and how it affected placement.

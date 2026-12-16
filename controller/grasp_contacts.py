@@ -15,7 +15,13 @@ from .native import geom_distances
 
 
 class GraspContacts:
-    """Probe position-only closure; never clamp or move the live carton."""
+    """Probe position-only closure; never clamp or move the live object."""
+
+    @classmethod
+    def from_config(cls, scene, config):
+        grasp = config['grasp']
+        return cls(scene, grasp['closure_samples'], grasp['contact_fraction_tolerance'],
+                   method=grasp['method'], height_tolerance=config['ik']['position_tolerance'])
 
     def __init__(self, scene, samples, tolerance, method="cuboid", height_tolerance=0.):
         self.scene, self.samples, self.tolerance = scene, samples, tolerance
@@ -23,9 +29,8 @@ class GraspContacts:
         self.height_tolerance = height_tolerance
         self.model = scene.model
         self.data = mujoco.MjData(self.model)
-        from .grasp import native_hand_targets
-        self.pads = FingerPads(scene, *native_hand_targets(scene))
-        self.cartons = scene.object_geoms
+        self.pads = FingerPads(scene)
+        self.object_geoms = scene.object_geoms
         self.nearest_part = 0
         self.moving, self.obstacles = task_collision_geometries(self.model)
         self.contact_fractions = np.full(len(scene.hand_q), np.nan)
@@ -33,25 +38,28 @@ class GraspContacts:
         self.touch_waypoint = self.touch_target.copy()
         self.fingers = []
         self._distance_buffers = {}
-        self._object_parts = {geom: part for part, geom in enumerate(sorted(self.cartons))}
+        self._part_geoms = sorted(self.object_geoms)
+        self._object_parts = {geom: part for part, geom in enumerate(self._part_geoms)}
         for name, joints in (("thumb", slice(1, 3)), ("index", slice(3, 5)),
                              ("middle", slice(5, 7))):
             geoms = [g for g in self.moving if self.model.geom(g).name.startswith("right_hand_" + name)
                      and (self.model.geom_contype[g] or self.model.geom_conaffinity[g])]
             self.fingers.append((name, joints, geoms))
+        self._finger_geoms = {g for _, _, geoms in self.fingers for g in geoms}
+        self._sweep_fractions = np.linspace(0., 1., self.samples)
 
     def nearest(self, geoms):
-        """Return the closest native finger surface and its point on the carton."""
+        """Return the closest native finger surface and its point on the object."""
         key = tuple(geoms)
         if key not in self._distance_buffers:
-            pairs = np.array([(geom, carton) for geom in geoms for carton in self.cartons], dtype=np.int64)
+            pairs = np.array([(geom, object_geom) for geom in geoms for object_geom in self.object_geoms], dtype=np.int64)
             self._distance_buffers[key] = pairs, np.empty(len(pairs)), np.empty((len(pairs), 6))
         pairs, distances, witnesses = self._distance_buffers[key]
         index = geom_distances(self.model, self.data, pairs, np.inf, distances, witnesses)
         if index < 0:
             return None
-        geom, carton = pairs[index]
-        self.nearest_part = self._object_parts[int(carton)]
+        geom, object_geom = pairs[index]
+        self.nearest_part = self._object_parts[int(object_geom)]
         return float(distances[index]), witnesses[index, 3:].copy(), int(geom)
 
     def first_contact(self, opening, closing, joints, geoms, via=None):
@@ -75,7 +83,9 @@ class GraspContacts:
         previous = 0.
         if distance(previous) <= 0:
             return None  # An intersecting open hand is not a valid initial contact.
-        fractions = np.unique(np.r_[np.linspace(0., 1., self.samples), split])
+        fractions = self._sweep_fractions
+        if split not in fractions:
+            fractions = np.insert(fractions, np.searchsorted(fractions, split), split)
         for fraction in fractions[1:]:
             if distance(fraction) <= 0:
                 root = brentq(distance, previous, fraction, xtol=self.tolerance)
@@ -84,11 +94,11 @@ class GraspContacts:
                 self.touch_target[joints] = self.data.qpos[self.scene.hand_q[joints]]
                 self.touch_waypoint[joints] = (waypoint[joints] if root >= split else self.touch_target[joints])
                 self.sweep_penetration = max(self.sweep_penetration,
-                                             self.unwanted_penetration(allow_carton=True))
+                                             self.unwanted_penetration(allow_object=True))
                 _, point, geom = self._nearest
                 return point, geom, self.nearest_part
             self.sweep_penetration = max(self.sweep_penetration,
-                                         self.unwanted_penetration(allow_carton=True))
+                                         self.unwanted_penetration(allow_object=True))
             previous = fraction
         return None
 
@@ -104,14 +114,14 @@ class GraspContacts:
         self.touch_waypoint = closing.copy()
         self.data.qpos[self.scene.hand_q] = opening
         _update_contact_geometry(self.model, self.data)
-        opening_penetration = self.unwanted_penetration(allow_carton=False)
+        opening_penetration = self.unwanted_penetration(allow_object=False)
         self.sweep_penetration = 0.
         contacts = []
         for _, joints, geoms in self.fingers:
             contacts.append(self.first_contact(opening, closing, joints, geoms, via))
         # Analytic normals of the measured cuboid at each predicted contact.
-        pose = self.scene.pose("carton")
-        half = np.asarray(self.scene.parameters["carton_size"]) / 2
+        pose = self.scene.pose("object")
+        half = np.asarray(self.scene.parameters["object_size"]) / 2
         normals, points = [], []
         for finger, contact in enumerate(contacts):
             if contact is None:
@@ -138,7 +148,7 @@ class GraspContacts:
                 direction = delta / max(np.linalg.norm(delta), np.finfo(float).eps)
                 alignment.append(min(-normals[0] @ direction, normal @ direction))
                 centring.append(np.linalg.norm((points[0] + point) / (2 * half)))
-        centre = self.model.body_ipos[self.scene.body_ids['carton']]
+        centre = self.model.body_ipos[self.scene.body_ids['object']]
         up = -self.model.opt.gravity/np.linalg.norm(self.model.opt.gravity)
         heights = [None if p is None else float((pose[:3, :3] @ (p-centre)) @ up) for p in points]
         bottom = float(np.min((self.scene.geometry.vertices @ pose[:3, :3].T) @ up))
@@ -157,7 +167,7 @@ class GraspContacts:
                 'contact_points': [None if p is None else p.tolist() for p in points],
                 'contact_normals': [None if n is None else n.tolist() for n in normals],
                 'contact_geoms': [None if c is None else int(c[1]) for c in contacts],
-                'object_geoms': [None if c is None else int(sorted(self.cartons)[c[2]]) for c in contacts],
+                'object_geoms': [None if c is None else int(self._part_geoms[c[2]]) for c in contacts],
                 'contact_height_com_m': heights,
                 'below_com_contacts': sum(h is not None and h < -self.height_tolerance for h in heights),
                 'underside_contacts': int(underside),
@@ -169,9 +179,9 @@ class GraspContacts:
                 "opposition": min(alignment, default=-1.),
                 "centring": max(centring, default=None)}
 
-    def unwanted_penetration(self, *, allow_carton):
-        """Measure native collisions, excluding intended finger/carton contacts."""
-        fingers = {g for _, _, geoms in self.fingers for g in geoms}
+    def unwanted_penetration(self, *, allow_object):
+        """Measure native collisions, excluding intended finger/object contacts."""
+        fingers = self._finger_geoms
         depth = 0.
         for contact in self.data.contact:
             a, b = int(contact.geom1), int(contact.geom2)
@@ -179,8 +189,8 @@ class GraspContacts:
                     or (b in self.moving and a in self.obstacles)
                     or (a in self.moving and b in self.moving)):
                 continue
-            if allow_carton and ((a in fingers and b in self.cartons)
-                                 or (b in fingers and a in self.cartons)):
+            if allow_object and ((a in fingers and b in self.object_geoms)
+                                 or (b in fingers and a in self.object_geoms)):
                 continue
             depth = max(depth, -float(contact.dist))
         # Root/pose resolution only removes floating-point overlap at a contact

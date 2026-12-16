@@ -2,7 +2,7 @@
 action: fit  # extract, crop, refine, fit, or diagnose; annotation/review remains manual.
 video: Humaniod project/calibration_2.mp4  # Stationary-camera calibration recording.
 pilot: Humaniod project/pilot.mp4  # Demonstration; same lens, zoom, focus and resolution.
-annotations: data/stage2/audited_annotations.json  # Reviewed multi-face labels and measured geometry.
+annotations: data/annotations/calibration.json  # Reviewed multi-face labels and measured geometry.
 output: outputs/calibration  # Output directory; for refine, use the annotations' parent directory.
 extract:
   start: 7.0  # First frame time, seconds.
@@ -16,4 +16,4 @@ fit:
   aspect: free  # free or square focal aspect; selected method is free.
 diagnose:
   camera: data/demonstration/calibration/camera.json  # Existing camera result to inspect.
-  pilot_observations: data/stage2/pilot_calibration_checks.json  # Independent pilot corner checks.
+  pilot_observations: data/annotations/pilot_checks.json  # Independent pilot corner checks.

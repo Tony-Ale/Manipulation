@@ -1,6 +1,0 @@
-[
-  {"name": "raised_15", "settings": {"grasp_x_offset_m": 0.03, "grasp_z_offset_m": 0.015, "grip_fraction": 0.8}},
-  {"name": "raised_20", "settings": {"grasp_x_offset_m": 0.03, "grasp_z_offset_m": 0.02, "grip_fraction": 0.8}},
-  {"name": "raised_15_dt1", "settings": {"grasp_x_offset_m": 0.03, "grasp_z_offset_m": 0.015, "grip_fraction": 0.8, "floor_time_constant_s": 0.002, "timestep_s": 0.001}},
-  {"name": "original_dt1", "settings": {"floor_time_constant_s": 0.002, "timestep_s": 0.001}}
-]

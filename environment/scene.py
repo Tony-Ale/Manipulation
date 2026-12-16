@@ -4,16 +4,15 @@ import mujoco
 import numpy as np
 
 from .model import ARM_NAMES, HAND_NAMES, build_model, resolve_scene, native_position_bounds
-from .config import require_keys
+from .config import environment_fields, require_keys
 from .objects import geometry_from_case
 
 
-def thumb_and_finger_contact(observation):
-    """Positive native thumb and index/middle forces; not a force-closure proof."""
-    touching = {name for name, force in observation["forces"].items() if force > 0}
-    thumb = any(name.startswith("right_hand_thumb_") for name in touching)
-    finger = any(name.startswith(("right_hand_index_", "right_hand_middle_")) for name in touching)
-    return bool(thumb and finger)
+def object_bounds(scene, container, pose):
+    """Object extents along the container axes, in metres."""
+    rotation = container[:3, :3].T
+    centre = rotation @ (pose[:3, 3] - container[:3, 3])
+    return scene.geometry.projected_bounds(rotation @ pose[:3, :3], centre)
 
 
 def placement_ready(metrics, criteria):
@@ -25,16 +24,17 @@ def placement_ready(metrics, criteria):
 
 
 class Scene:
-    def __init__(self, config, case=None):
-        config = {key: value for key, value in config.items() if key != "run"}
-        require_keys(config, "robot keyframe timestep controller_timestep contact_friction_tail scene objects variation evaluation sampling output viewer")
-        require_keys(config["scene"], "table_height table_xy table_size carton_xy carton_mass carton_yaw_deg container_xy container_size wall_thickness sliding_friction")
-        require_keys(config["variation"], "carton_xy container_xy carton_mass sliding_friction")
-        require_keys(config["evaluation"], "upright_degrees linear_speed angular_speed settle_seconds stable_seconds")
+    def __init__(self, config, case=None, *, geometry=None):
+        config = {key: value for key, value in environment_fields(config).items() if key != "run"}
+        require_keys(config, "robot keyframe timestep controller_timestep contact_friction_tail scene objects variation evaluation sampling output viewer"
+                     + (" scene_variation" if "scene_variation" in config else ""))
+        require_keys(config["scene"], "table_height table_xy table_size object_xy object_mass object_yaw_deg container_xy container_size wall_thickness sliding_friction")
+        require_keys(config["variation"], "object_xy container_xy object_mass sliding_friction")
+        require_keys(config["evaluation"], "upright_degrees linear_speed angular_speed stable_seconds")
         if not np.isfinite(list(config["evaluation"].values())).all() or min(config["evaluation"].values()) <= 0:
             raise ValueError("Evaluation settings must be positive and finite")
         self.config = config
-        self.geometry = geometry_from_case(config, case)
+        self.geometry = geometry if geometry is not None else geometry_from_case(config, case)
         self.parameters = resolve_scene(config, self.geometry, case)
         self.model, self.home, self.xml = build_model(config, self.parameters, self.geometry)
         self.data = mujoco.MjData(self.model)
@@ -44,9 +44,8 @@ class Scene:
         self.hand_u = np.array([self.model.actuator(n).id for n in HAND_NAMES])
         self.arm_command_gain = self.model.actuator_gainprm[self.arm_u, 0].copy()
         self.arm_command_bounds = native_position_bounds(self.model, ARM_NAMES)
-        self.object_geoms = set(np.flatnonzero(self.model.geom_bodyid == self.model.body("carton").id))
+        self.object_geoms = set(np.flatnonzero(self.model.geom_bodyid == self.model.body("object").id))
         self.geom_names = tuple(self.model.geom(g).name for g in range(self.model.ngeom))
-        self.object_names = {self.geom_names[g] for g in self.object_geoms}
         self.body_ids = {self.model.body(b).name: b for b in range(self.model.nbody)}
         self.grasp_site = self.model.site("grasp").id
         self.joint_q = np.r_[self.arm_q, self.hand_q]
@@ -101,16 +100,10 @@ class Scene:
         self.data.ctrl[limited] = np.clip(command[limited], self.model.actuator_ctrlrange[limited, 0], self.model.actuator_ctrlrange[limited, 1])
 
     def step(self, command, *, feedback=None):
-        """Advance one controller tick, optionally refreshing inputs at physics rate.
-
-        Feedback returns actuator targets; the same native validation/clipping is
-        always applied. With no feedback, ordinary held-target physics is unchanged.
-        """
+        """Apply the supplied command first, then refresh feedback after each physics step."""
         self._set_control(command)
         self.unwanted_contact_seconds = 0.
         for _ in range(round(self.config["controller_timestep"] / self.model.opt.timestep)):
-            if feedback is not None:
-                self._set_control(feedback())
             mujoco.mj_step(self.model, self.data)
             # Integrate actual contact time at physics resolution, not PPO rate.
             if self.unwanted_contact():
@@ -120,55 +113,64 @@ class Scene:
                         mujoco.mjtWarning.mjWARN_BADQPOS, mujoco.mjtWarning.mjWARN_BADQVEL,
                         mujoco.mjtWarning.mjWARN_BADQACC, mujoco.mjtWarning.mjWARN_BADCTRL))):
                 raise FloatingPointError("Invalid physics: this rollout cannot be scored")
-        if feedback is not None:
-            self._set_control(feedback())
+            if feedback is not None:
+                self._set_control(feedback())
         mujoco.mj_forward(self.model, self.data)
 
-    def observe(self):
-        """Read actual contacts and state; no invented contact-distance threshold."""
-        contacts, forces = [], {}
+    def observe(self, *, contact_details=False):
+        """Read contact relations and floor support; raw contacts are optional diagnostics."""
+        if contact_details:
+            contacts, forces = [], {}
+        floor = container = grasp = False
         support_force = 0.
         up = self.data.xmat[self.body_ids['container']].reshape(3, 3)[:, 2]
+        wrench = np.empty(6)
         for index, contact in enumerate(self.data.contact):
             if contact.efc_address < 0:
                 continue
-            a, b = self.geom_names[contact.geom1], self.geom_names[contact.geom2]
-            contacts.append((a, b))
-            if contact.geom1 in self.object_geoms or contact.geom2 in self.object_geoms:
-                wrench = np.zeros(6)
-                mujoco.mj_contactForce(self.model, self.data, index, wrench)
-                other = b if contact.geom1 in self.object_geoms else a
-                forces[other] = forces.get(other, 0.) + max(0., float(wrench[0]))
-                if other == 'container_floor':
-                    # Contact normals point geom1 -> geom2. Only an upward
-                    # floor load supports the object; underside/side impacts do not.
-                    sign = 1. if contact.geom2 in self.object_geoms else -1.
-                    support_force += max(0., float(wrench[0])) * sign * float(contact.frame[:3] @ up)
-        object_names = self.object_names
-        touching = {b if a in object_names else a for a, b in contacts if a in object_names or b in object_names}
-        return {"carton": self.pose("carton"), "container": self.pose("container"),
-                "grasp": self.pose("grasp"), "contacts": contacts, "forces": forces,
-                "support_force": support_force,
-                "relations": {"floor": "table" in touching,
-                              "container": any(n.startswith("container_") for n in touching),
-                              "grasp": any(n.startswith("right_hand_") for n in touching)}}
+            a, b = contact.geom1, contact.geom2
+            if contact_details:
+                contacts.append((self.geom_names[a], self.geom_names[b]))
+            if a in self.object_geoms:
+                other = self.geom_names[b]
+            elif b in self.object_geoms:
+                other = self.geom_names[a]
+            else:
+                continue
+            floor = floor or other == "table"
+            container = container or other.startswith("container_")
+            grasp = grasp or other.startswith("right_hand_")
+            if other != "container_floor" and not contact_details:
+                continue
+            mujoco.mj_contactForce(self.model, self.data, index, wrench)
+            normal_force = max(0., float(wrench[0]))
+            if contact_details:
+                forces[other] = forces.get(other, 0.) + normal_force
+            if other == "container_floor":
+                # Contact normals point geom1 -> geom2. Count only upward floor load.
+                sign = 1. if b in self.object_geoms else -1.
+                support_force += normal_force * sign * float(contact.frame[:3] @ up)
+        state = {"object": self.pose("object"), "container": self.pose("container"),
+                 "grasp": self.pose("grasp"), "support_force": support_force,
+                 "relations": {"floor": floor, "container": container, "grasp": grasp}}
+        if contact_details:
+            state.update(contacts=contacts, forces=forces)
+        return state
 
     def metrics(self, observation=None):
         """Evaluate placement, separately from execution; thresholds live in YAML."""
         if observation is None:
             observation = self.observe()
-        pose, scene = observation["carton"], self.parameters
-        corners = self.geometry.vertices
-        container = observation['container']
-        relative = np.linalg.inv(container) @ pose
-        corners = corners @ relative[:3, :3].T + relative[:3, 3]
-        inside = np.all(np.abs(corners[:, :2]) <= np.asarray(scene["container_size"][:2]) / 2)
-        if self.geometry.kind == "ball":
-            # Sphere extents are independent of its arbitrary body orientation.
-            inside = np.all(np.abs(relative[:2, 3])
-                            + self.geometry.dimensions["radius"] <= np.asarray(scene["container_size"][:2]) / 2)
-        velocity = np.empty(6)
-        mujoco.mj_objectVelocity(self.model, self.data, mujoco.mjtObj.mjOBJ_BODY, self.body_ids["carton"], velocity, 0)
+        return self.measure(observation)[0]
+
+    def measure(self, observation):
+        """Read placement metrics, container-frame bounds and world velocity at one state."""
+        pose, container = observation["object"], observation["container"]
+        bounds = object_bounds(self, container, pose)
+        half = np.asarray(self.parameters["container_size"][:2]) / 2
+        inside = np.all(bounds[0][:2] >= -half) and np.all(bounds[1][:2] <= half)
+        velocity = self.object_velocity()
+        relative = container[:3, :3].T @ pose[:3, :3]
         tilt = float(np.degrees(np.arccos(np.clip(relative[2, 2], -1, 1))))
         if self.geometry.kind == "ball":
             tilt = 0.  # A uniform sphere has no upright direction.
@@ -177,7 +179,12 @@ class Scene:
                   "linear_speed": float(np.linalg.norm(velocity[3:])), "angular_speed": float(np.linalg.norm(velocity[:3]))}
         criteria = self.config["evaluation"]
         result["placed"] = bool(result['released'] and placement_ready(result, criteria))
-        return result
+        return result, bounds, velocity
+
+    def object_velocity(self):
+        velocity = np.empty(6)
+        mujoco.mj_objectVelocity(self.model, self.data, mujoco.mjtObj.mjOBJ_BODY, self.body_ids["object"], velocity, 0)
+        return velocity
 
     def unwanted_contact(self):
         """Positive-force hand/wrist contact with table/container, never object support."""

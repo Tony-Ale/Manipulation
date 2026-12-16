@@ -7,6 +7,7 @@ the backend's NPZ file; hiding a point is never treated as measuring it.
 import argparse
 import json
 from pathlib import Path
+from shutil import copyfile
 
 import cv2
 import numpy as np
@@ -146,7 +147,7 @@ def export(annotations: Path, run: Path, output: Path):
     if output.exists():
         raise FileExistsError(output)
     document, video = load_annotations(annotations)
-    snapshot = json.loads((run / "input_annotations.json").read_text(encoding="utf-8"))
+    snapshot, _ = load_annotations(run / "input_annotations.json", verify_video=False)
     metadata = json.loads((run / "run.json").read_text(encoding="utf-8"))
     if not metadata["complete_video"]:
         raise ValueError("Cannot export a partial inference run as complete")
@@ -161,7 +162,7 @@ def export(annotations: Path, run: Path, output: Path):
     if metadata["frame_count"] != len(times) or metadata["point_ids"] != [p["id"] for p in document["points"]]:
         raise ValueError("Run metadata does not match tracks")
     output.mkdir(parents=True)
-    save_json(output / "annotations.json", document)
+    copyfile(annotations, output / "annotations.json")
     observations = []
     for frame, seconds in enumerate(times):
         observations.append({"frame": frame, "timestamp_seconds": float(seconds), "points": [
@@ -190,7 +191,7 @@ def export(annotations: Path, run: Path, output: Path):
     save_json(output / "summary.json", summary)
     rows = "\n".join(f"| {key} | {value:.1%} |" for key, value in coverage.items())
     timing = "\n".join(f"- {e['name']}: {e['start_seconds']:.3f}–{e['end_seconds']:.3f} s. {e['evidence']}" for e in events)
-    report = f"""# Stage 3: reviewed 2D tracking
+    report = f"""# Reviewed 2D tracking
 
 Backend: {metadata['backend']}. All {len(times)} source frames processed.
 No accepted metric 3D pose or contact-force inference is produced.
@@ -224,7 +225,7 @@ Source SHA-256: `{document['video_sha256']}`.
 Backend provenance and runtime: `{run.as_posix()}/run.json`.
 The movie is a cropped, constant-frame-rate review copy; frame IDs and source timestamps
 in observations.json remain authoritative. The original recording is unchanged.
-Stage 2 calibration remains provisional and failed screening. These observations support
+Camera calibration remains provisional and failed screening. These observations support
 2D analysis, not a claim of accurate metric reconstruction. Container references describe
 a deformable opening in image space, not exact measured 3D landmarks.
 """
@@ -234,7 +235,7 @@ a deformable opening in image space, not exact measured 3D landmarks.
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--annotations", type=Path, default=Path("data/stage3/annotations.json"))
+    parser.add_argument("--annotations", type=Path, default=Path("data/annotations/tracking.json"))
     parser.add_argument("--run", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()

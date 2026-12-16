@@ -20,14 +20,22 @@ class NativeResidual:
 
     def apply(self, baseline, action):
         """Scale each residual toward its native endpoint, never a hand-tuned cap."""
+        return self._position_command(baseline, self._validated(action), slice(None))
+
+    def _validated(self, action):
         action = np.asarray(action, dtype=float)
         if action.shape != self.lower.shape or not np.isfinite(action).all() or np.any(np.abs(action) > 1):
             raise ValueError("Expected 14 finite residual actions in [-1, 1]")
+        return action
+
+    def _position_command(self, baseline, action, joints):
+        ids, lower, upper = self.actuators[joints], self.lower[joints], self.upper[joints]
+        action = action[joints]
         command = np.asarray(baseline, dtype=float).copy()
         # Native clipping also removes round-off at a joint endpoint, as Scene does.
-        centre = np.clip(command[self.actuators], self.lower, self.upper)
-        scale = np.where(action >= 0, self.upper - centre, centre - self.lower)
-        command[self.actuators] = np.clip(centre + action * scale, self.lower, self.upper)
+        centre = np.clip(command[ids], lower, upper)
+        scale = np.where(action >= 0, upper - centre, centre - lower)
+        command[ids] = np.clip(centre + action * scale, lower, upper)
         return command
 
     def requires_feedback(self, action):
@@ -79,37 +87,42 @@ class FingerEffortResidual(NativeResidual):
 
     def effort(self, command):
         """Predict joint actuator effort at the current state, before dynamics evolve."""
-        bias = self._bias()
-        return np.clip(self.gain * np.asarray(command)[self.actuators[self.hand]] + bias,
-                       self.force_lower, self.force_upper)
+        return self._effort(np.asarray(command)[self.actuators[self.hand]], self._bias())
+
+    def _effort(self, targets, bias):
+        return np.clip(self.gain * targets + bias, self.force_lower, self.force_upper)
 
     def _bias(self):
         return (self.bias[:, 0] + self.bias[:, 1] * self.data.qpos[self.qpos]
                 + self.bias[:, 2] * self.data.qvel[self.qvel])
 
-    def inverse_effort(self, nominal, desired):
-        """Teacher action in the existing native map; used only during training."""
-        nominal = np.asarray(nominal).copy()
-        nominal[self.actuators[7:]] = np.clip(nominal[self.actuators[7:]], self.lower[7:], self.upper[7:])
-        low, high = nominal.copy(), nominal.copy()
-        low[self.actuators[7:]], high[self.actuators[7:]] = self.lower[7:], self.upper[7:]
-        center = self.effort(nominal)
-        delta = self.effort(desired) - center
-        span = np.where(delta >= 0., self.effort(high)-center, center-self.effort(low))
-        return np.clip(np.divide(delta, span, out=np.zeros(7), where=span > 0.), -1., 1.)
+    def effort_label(self, nominal, desired):
+        """Return the teacher action and the available effort change in each direction."""
+        ids = self.actuators[self.hand]
+        lower, upper = self.lower[self.hand], self.upper[self.hand]
+        bias = self._bias()
+        center = self._effort(np.clip(nominal[ids], lower, upper), bias)
+        negative = center - self._effort(lower, bias)
+        positive = self._effort(upper, bias) - center
+        delta = self._effort(desired[ids], bias) - center
+        span = np.where(delta >= 0., positive, negative)
+        action = np.divide(delta, span, out=np.zeros_like(delta), where=span > 0.)
+        return np.clip(action, -1., 1.), negative, positive
 
     def apply(self, baseline, action):
-        command = super().apply(baseline, action)  # Existing validation and arm mapping.
-        action = np.asarray(action)[self.hand]
+        action = self._validated(action)
+        command = self._position_command(baseline, action, slice(0, self.hand.start))
+        action = action[self.hand]
         active = action != 0
+        lower, upper = self.lower[self.hand], self.upper[self.hand]
+        centre = np.clip(np.asarray(baseline)[self.actuators[self.hand]], lower, upper)
+        command[self.actuators[self.hand]] = centre
         if not np.any(active):
             return command
         bias = self._bias()
-        lower, upper = self.lower[self.hand], self.upper[self.hand]
-        centre = np.clip(np.asarray(baseline)[self.actuators[self.hand]], lower, upper)
-        nominal = np.clip(self.gain * centre + bias, self.force_lower, self.force_upper)
-        lo = np.clip(self.gain * lower + bias, self.force_lower, self.force_upper)
-        hi = np.clip(self.gain * upper + bias, self.force_lower, self.force_upper)
+        nominal = self._effort(centre, bias)
+        lo = self._effort(lower, bias)
+        hi = self._effort(upper, bias)
         desired = nominal + action * np.where(action >= 0, hi - nominal, nominal - lo)
         targets = np.clip((desired - bias) / self.gain, lower, upper)
         # If effort cannot change in this direction, retain the saturated command.
@@ -117,7 +130,6 @@ class FingerEffortResidual(NativeResidual):
         changed = active & (desired != nominal)
         ids = self.actuators[self.hand][changed]
         command[ids] = targets[changed]
-        command[self.actuators[self.hand][~changed]] = centre[~changed]
         return command
 
     def requires_feedback(self, action):

@@ -8,8 +8,17 @@ from stable_baselines3 import PPO
 class LoggedPPO(PPO):
     """Count executed Adam steps without extra inference, gradients, or rollouts."""
 
+    @property
+    def optimizer_steps(self):
+        """Lifetime Adam steps, including the restored checkpoint and partial PPO epochs.
+
+        The critic receives a gradient on every optimized minibatch. Other parameters
+        may have fewer steps if a branch was inactive.
+        """
+        return max((int(state['step']) for state in self.policy.optimizer.state.values()), default=0)
+
     def _excluded_save_params(self):
-        return [*super()._excluded_save_params(), 'grasp_learner', 'grasp_generator', 'run_output']
+        return [*super()._excluded_save_params(), 'after_update']
 
     def learn(self, *args, **kwargs):
         """Cumulative metrics describe this learn call, including after loading."""
@@ -23,15 +32,6 @@ class LoggedPPO(PPO):
         as skipped even when it is the last minibatch of the last epoch.
         Exceptions propagate without publishing a completed-update record.
         """
-        force_steps = getattr(self, 'force_training_steps', None)
-        if force_steps is not None:
-            stage = 'force' if self.num_timesteps <= force_steps else 'task'
-            if self.policy.learning_stage != stage:
-                self.policy.set_learning_stage(stage)
-                self.policy_kwargs['learning_stage'] = stage
-            self.logger.record('train/force_stage', int(stage == 'force'))
-            self.logger.record('train/force_features_trainable', int(any(
-                p.requires_grad for p in self.policy.force_net.parameters())))
         planned = self.n_epochs * ceil(
             self.rollout_buffer.buffer_size * self.rollout_buffer.n_envs / self.batch_size)
         actual = 0
@@ -66,34 +66,6 @@ class LoggedPPO(PPO):
             "skipped_optimizer_steps_percent": self.optimization_stats["skipped_percent"],
         }.items():
             self.logger.record(f"train/{name}", value)
-        # SB3 calls rollout-end callbacks before train(). Supervised updates must
-        # follow this optimizer block so each rollout uses one generator version.
-        self.update_grasp_generator()
-
-    def update_grasp_generator(self, *, final=False):
-        learner = getattr(self, 'grasp_learner', None)
-        if learner is not None:
-            from .callbacks import isolated_randomness, save_policy_bundle
-            learner.training_step = self.num_timesteps
-            refresh = not final and learner.refresh_due(self.num_timesteps)
-            # The generator refresh must not perturb policy/scene random streams.
-            with isolated_randomness():
-                output = getattr(self, 'run_output', None)
-                if refresh and output is not None:
-                    save_policy_bundle(self, self.get_env(), output/'checkpoints/before_generator_refresh',
-                                       'before_generator_refresh')
-                loss = learner.online_update(final=final)
-                if refresh and output is not None:
-                    save_policy_bundle(self, self.get_env(), output/'checkpoints/after_generator_refresh',
-                                       'after_generator_refresh')
-            if loss is not None:
-                self.logger.record('grasp_generator/loss', loss)
-            self.logger.record('grasp_generator/successful_examples', learner.samples)
-            self.logger.record('grasp_generator/replay_examples', len(learner.buffer))
-            self.logger.record('grasp_generator/epochs', learner.epochs)
-            self.logger.record('grasp_generator/online_updates', learner.online_blocks)
-            self.logger.record('grasp_generator/pending_episodes', learner.pending_episodes)
-            if learner.fit_state is not None and learner.fit_state['finished']:
-                self.logger.record('grasp_generator/holdout_loss', learner.fit_state['best_loss'])
-                self.logger.record('grasp_generator/best_epoch', learner.fit_state['best_epoch'])
-                self.logger.record('grasp_generator/stopped_epoch', learner.fit_state['stopped_epoch'])
+        # SB3's rollout-end event precedes optimization. Save/evaluate only after the update.
+        if getattr(self, 'after_update', None) is not None:
+            self.after_update()

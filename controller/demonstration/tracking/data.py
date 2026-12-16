@@ -13,10 +13,34 @@ def save_json(path: Path, value: dict):
     path.write_text(json.dumps(value, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
 
-def load_annotations(path: Path) -> tuple[dict, Path]:
+def _expand_labels(document: dict) -> None:
+    """Expand shared annotations into the point order used by the tracker."""
+    seed = document.pop("seed_frame")
+    if seed != 0:
+        raise ValueError("Initial seeds must be at frame zero; use corrections for later anchors")
+    document["points"] = [
+        {"id": p["id"], "object": name, "xyz_m": p.get("xyz_m"),
+         "seed_frame": seed, "seed_uv_px": p["seed_uv_px"]}
+        for name, points in document["points"].items() for p in points
+    ]
+    for field in ("corrections", "checks"):
+        document[field] = [
+            {"frame": group["frame"], "point": label["point"], "uv_px": label["uv_px"],
+             "source_seconds": group["source_seconds"]}
+            for group in document[field] for label in group["labels"]
+        ]
+    document["invalid_intervals"] = [
+        {"point": point, "start_frame": interval["start_frame"],
+         "end_frame": interval["end_frame"], "reason": interval["reason"]}
+        for interval in document["invalid_intervals"] for point in interval["points"]
+    ]
+
+
+def load_annotations(path: Path, *, verify_video: bool = True) -> tuple[dict, Path]:
     document = json.loads(path.read_text(encoding="utf-8"))
-    if document.get("schema_version") != 1:
+    if document.get("schema_version") != 2:
         raise ValueError("Unsupported annotation schema")
+    _expand_labels(document)
     size = np.asarray(document["image_size"])
     roi = np.asarray(document["roi_xyxy"])
     if (size.shape != (2,) or np.any(size <= 0) or roi.shape != (4,)
@@ -34,8 +58,6 @@ def load_annotations(path: Path) -> tuple[dict, Path]:
         xy = np.asarray(point["seed_uv_px"], dtype=float)
         if xy.shape != (2,) or not np.isfinite(xy).all() or np.any(xy < roi[:2]) or np.any(xy >= roi[2:]):
             raise ValueError("Seed outside tracking ROI")
-        if point["seed_frame"] != 0:
-            raise ValueError("Initial seeds must be at frame zero; use corrections for later anchors")
         if point["object"] not in {"carton", "container"}:
             raise ValueError("Unknown object")
         if point["object"] == "carton":
@@ -71,7 +93,7 @@ def load_annotations(path: Path) -> tuple[dict, Path]:
             raise ValueError("Invalid or unordered event interval")
         last_start = start
     video = (path.parent / document["video"]).resolve()
-    if sha256(video) != document["video_sha256"]:
+    if verify_video and sha256(video) != document["video_sha256"]:
         raise ValueError("Video changed since annotation")
     return document, video
 
@@ -89,10 +111,10 @@ def to_original(points: np.ndarray, roi: list[int], size: tuple[int, int]) -> np
     return (np.asarray(points) + .5) / scale - .5 + offset
 
 
-def frames(video: Path, roi: list[int], width: int, limit: int | None = None):
+def frames(video: Path, roi: list[int], width: int):
     """Stream decoded frames with actual timestamps; never load a 4K clip at once."""
-    if width < 1 or (limit is not None and limit < 1):
-        raise ValueError("Working width and optional frame limit must be positive")
+    if width < 1:
+        raise ValueError("Working width must be positive")
     capture = cv2.VideoCapture(str(video), cv2.CAP_FFMPEG, [cv2.CAP_PROP_N_THREADS, 1])
     if not capture.isOpened():
         raise ValueError(f"Cannot open {video}")
@@ -107,10 +129,10 @@ def frames(video: Path, roi: list[int], width: int, limit: int | None = None):
     try:
         index = 0
         previous_time = -1.
-        while limit is None or index < limit:
+        while True:
             ok, image = capture.read()
             if not ok:
-                if index < expected_count and (limit is None or index < limit):
+                if index < expected_count:
                     raise ValueError(f"Video decoding stopped early at frame {index}/{expected_count}")
                 break
             seconds = capture.get(cv2.CAP_PROP_POS_MSEC) / 1000

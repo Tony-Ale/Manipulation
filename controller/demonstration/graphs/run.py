@@ -87,7 +87,7 @@ def build_plan(trajectory, inputs, events, annotations, provenance):
     validate_trajectory(rows)
     phases = timeline(events["events"], rows)
     if annotations.get("schema_version") != 1:
-        raise ValueError("Unsupported Stage 5 annotation schema")
+        raise ValueError("Unsupported keyframe annotation schema")
     keys = annotations["keyframes"]
     if [key["state"] for key in keys] != list(STATES):
         raise ValueError("Keyframes must follow the five demonstrated stable states")
@@ -156,15 +156,15 @@ def build_plan(trajectory, inputs, events, annotations, provenance):
     return plan
 
 
-def run(stage3, stage4, labels, output, render=True, source_annotations=Path("data/stage3/annotations.json")):
+def run(tracking, reconstruction, labels, output, render=True, source_annotations=Path("data/annotations/tracking.json")):
     """Validate all inputs before making a new output directory; never overwrite a run."""
     if output.exists():
         raise FileExistsError(f"Use a fresh output directory: {output}")
-    paths = {"trajectory": stage4 / "trajectory.json", "inputs": stage4 / "inputs.json",
-             "events": stage3 / "events.json", "annotations": labels,
-             "source_annotations": source_annotations, "observations": stage3 / "observations.json"}
-    documents = {key: read_json(path) for key, path in paths.items()}
-    source, video = load_annotations(paths["source_annotations"])
+    paths = {"trajectory": reconstruction / "trajectory.json", "inputs": reconstruction / "inputs.json",
+             "events": tracking / "events.json", "annotations": labels,
+             "source_annotations": source_annotations, "observations": tracking / "observations.json"}
+    documents = {key: read_json(path) for key, path in paths.items() if key != "source_annotations"}
+    source, video = load_annotations(paths["source_annotations"], verify_video=render)
     trajectory, inputs = documents["trajectory"], documents["inputs"]
     fingerprint = source["video_sha256"]
     hashes = {key + "_sha256": sha256(path) for key, path in paths.items()}
@@ -173,7 +173,7 @@ def run(stage3, stage4, labels, output, render=True, source_annotations=Path("da
             or documents["annotations"]["video_sha256"] != fingerprint
             or trajectory["provenance"]["observations_sha256"] != hashes["observations_sha256"]
             or trajectory["provenance"]["annotations_sha256"] != hashes["source_annotations_sha256"]):
-        raise ValueError("Stage 3/4/5 provenance mismatch")
+        raise ValueError("Tracking labels, observations and reconstructed poses must share the same source")
     if (inputs["camera"]["image_size"] != source["image_size"]
             or inputs["camera"]["carton_dimensions_m"] != source["carton_dimensions_m"]
             or inputs["container_reference"]["video_sha256"] != fingerprint):
@@ -182,7 +182,7 @@ def run(stage3, stage4, labels, output, render=True, source_annotations=Path("da
     if (len(observed) != len(trajectory["frames"])
             or any(a["frame"] != b["frame"] or a["timestamp_seconds"] != b["timestamp_seconds"]
                    for a, b in zip(observed, trajectory["frames"]))):
-        raise ValueError("Stage 4 timestamps differ from Stage 3")
+        raise ValueError("Reconstructed poses and tracked points have different timestamps")
     # Event files add timestamps, but must retain the original reviewed labels.
     reviewed = [{key: event[key] for key in ("name", "start_frame", "end_frame", "evidence")}
                 for event in documents["events"]["events"]]
@@ -191,7 +191,7 @@ def run(stage3, stage4, labels, output, render=True, source_annotations=Path("da
     plan = build_plan(trajectory, inputs, documents["events"], documents["annotations"],
                       {**hashes, "video_sha256": fingerprint,
                        "source_paths": {key: str(path.resolve()) for key, path in paths.items()},
-                       "stage4": trajectory["provenance"]})
+                       "reconstruction": trajectory["provenance"]})
     output.mkdir(parents=True)
     save_json(output / "plan.json", plan)
     save_json(output / "annotations.json", documents["annotations"])
@@ -206,13 +206,13 @@ def run(stage3, stage4, labels, output, render=True, source_annotations=Path("da
     if render:
         from .visualize import render_plan
         summary["visualization"] = render_plan(plan, video, source["roi_xyxy"], output)
-    report = ("# Stage 5: OOG manipulation plan\n\n"
+    report = ("# Demonstration task graphs\n\n"
               f"Built {summary['graphs']} graphs and {summary['timeline_phases']} timeline phases over "
               f"{summary['frames']} source frames. {summary['valid_pose_frames']} diagnostic poses and "
               f"{summary['missing_pose_frames']} missing poses are preserved across "
               f"{summary['source_valid_runs']} disconnected valid runs.\n\n"
               "Sequence: floor rest -> grasped on floor -> held -> placed while held -> released.\n\n"
-              "Stage 5 representation is complete, but it is **not ready for robot execution**. "
+              "The task graphs are complete, but it is **not ready for robot execution**. "
               "Contact transitions remain intervals, hidden support is inferred, and absent poses stay null. "
               "The placed-while-held keyframe has no pose; it is not borrowed from a later frame.\n\n"
               f"Object-relative grasp cue: `{summary['grasp_cue_status']}`. A manually selected thumb-area "
@@ -231,8 +231,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tracking", type=Path, default=Path("data/demonstration/tracking"))
     parser.add_argument("--reconstruction", type=Path, default=Path("data/demonstration/reconstruction"))
-    parser.add_argument("--annotations", type=Path, default=Path("data/stage5/annotations.json"))
-    parser.add_argument("--source-annotations", type=Path, default=Path("data/stage3/annotations.json"),
+    parser.add_argument("--annotations", type=Path, default=Path("data/annotations/keyframes.json"))
+    parser.add_argument("--source-annotations", type=Path, default=Path("data/annotations/tracking.json"),
                         help="Source tracking annotations, whose video path is relative to their location")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--no-render", action="store_true", help="Build JSON/report only; skip images/video")

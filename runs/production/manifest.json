@@ -1,0 +1,451 @@
+{
+  "resolved_environment": {
+    "robot": "assets/menagerie/unitree_g1/g1_with_hands.xml",
+    "keyframe": "stand",
+    "timestep": 0.002,
+    "controller_timestep": 0.01,
+    "contact_friction_tail": [
+      0.005,
+      0.0001
+    ],
+    "scene": {
+      "object_mass": 0.1,
+      "sliding_friction": 1.0,
+      "table_height": 0.77,
+      "table_xy": [
+        0.48,
+        -0.2
+      ],
+      "table_size": [
+        0.6,
+        0.8,
+        0.05
+      ],
+      "object_xy": [
+        0.25,
+        -0.34
+      ],
+      "object_yaw_deg": 90.0,
+      "container_xy": [
+        0.3,
+        -0.13
+      ],
+      "container_size": [
+        0.207,
+        0.205,
+        0.052
+      ],
+      "wall_thickness": 0.0015
+    },
+    "scene_variation": {
+      "object_yaw_deg": [
+        0,
+        360
+      ],
+      "minimum_opening_clearance": 0.005,
+      "fit_demonstration": "data/demonstration/reference.json"
+    },
+    "objects": {
+      "types": [
+        "bottle",
+        "triangular_prism",
+        "cup",
+        "l_block"
+      ],
+      "segments": 16,
+      "carton": {
+        "dimensions": {
+          "length": 0.128,
+          "width": 0.089,
+          "height": 0.04
+        },
+        "variation_percent": {
+          "min": -20,
+          "max": 20
+        }
+      },
+      "bottle": {
+        "dimensions": {
+          "radius": 0.0375,
+          "height": 0.135,
+          "neck_radius": 0.018,
+          "neck_height": 0.0375
+        },
+        "variation_percent": {
+          "min": -20,
+          "max": 20
+        }
+      },
+      "cup": {
+        "dimensions": {
+          "radius": 0.0375,
+          "height": 0.09,
+          "wall": 0.0045,
+          "floor": 0.0045
+        },
+        "variation_percent": {
+          "min": -20,
+          "max": 20
+        }
+      },
+      "mug": {
+        "dimensions": {
+          "radius": 0.0375,
+          "height": 0.09,
+          "wall": 0.0045,
+          "floor": 0.0045,
+          "handle_width": 0.027,
+          "handle_height": 0.045,
+          "handle_thickness": 0.009
+        },
+        "variation_percent": {
+          "min": -20,
+          "max": 20
+        }
+      },
+      "ball": {
+        "dimensions": {
+          "radius": 0.05
+        },
+        "variation_percent": {
+          "min": -20,
+          "max": 20
+        }
+      },
+      "triangular_prism": {
+        "dimensions": {
+          "length": 0.1,
+          "width": 0.09,
+          "height": 0.09
+        },
+        "variation_percent": {
+          "min": -20,
+          "max": 20
+        }
+      },
+      "l_block": {
+        "dimensions": {
+          "length": 0.1,
+          "width": 0.09,
+          "height": 0.07,
+          "thickness": 0.035
+        },
+        "variation_percent": {
+          "min": -20,
+          "max": 20
+        }
+      },
+      "t_block": {
+        "dimensions": {
+          "length": 0.1,
+          "width": 0.09,
+          "height": 0.07,
+          "thickness": 0.035
+        },
+        "variation_percent": {
+          "min": -20,
+          "max": 20
+        }
+      },
+      "hexagonal_prism": {
+        "dimensions": {
+          "radius": 0.05,
+          "height": 0.09
+        },
+        "variation_percent": {
+          "min": -20,
+          "max": 20
+        }
+      }
+    },
+    "evaluation": {
+      "upright_degrees": 10.0,
+      "linear_speed": 0.01,
+      "angular_speed": 0.05,
+      "stable_seconds": 1.0
+    },
+    "sampling": {
+      "minimum_dimension": 0.04,
+      "grasp_clearance": 0.02,
+      "minimum_clearance": 0.02,
+      "max_attempts": 1000
+    },
+    "output": "outputs/baseline",
+    "run": {
+      "seed": 14,
+      "controller": "baseline",
+      "compare": false,
+      "checkpoint": null
+    },
+    "viewer": {
+      "mode": "off",
+      "lookat": [
+        0.23,
+        -0.22,
+        0.86
+      ],
+      "distance": 1.45,
+      "azimuth": 135.0,
+      "elevation": -30.0,
+      "refresh_hz": 30.0,
+      "speed": 1.0,
+      "realtime": true,
+      "start_paused": false,
+      "width": 960,
+      "height": 720,
+      "fps": 25.0,
+      "video_name": "execution.mp4",
+      "show_status": true,
+      "show_contacts": false,
+      "show_frames": false,
+      "hide_collision_meshes": true
+    },
+    "variation": {
+      "object_xy": [
+        [
+          0.0,
+          0.03
+        ],
+        [
+          -0.01,
+          0.04
+        ]
+      ],
+      "container_xy": [
+        [
+          -0.013,
+          0.0
+        ],
+        [
+          0.0,
+          0.06
+        ]
+      ],
+      "object_mass": [
+        0.09,
+        0.11
+      ],
+      "sliding_friction": [
+        0.9,
+        1.1
+      ]
+    }
+  },
+  "resolved_controller": {
+    "demonstration": "data/demonstration/reference.json",
+    "planning_checks": false,
+    "analytical_placement_search": false,
+    "unloaded_finger_correction": true,
+    "ik": {
+      "solver": "daqp",
+      "solver_recovery": {
+        "ftol": 1e-06,
+        "maxiter": 100
+      },
+      "position_cost": 1.0,
+      "orientation_cost": 0.5,
+      "posture_cost": 0.0001,
+      "damping": 0.001,
+      "iterations": 100,
+      "position_tolerance": 0.001,
+      "orientation_tolerance": 0.01,
+      "joint_waypoint_step_rad": 0.5
+    },
+    "grasp": {
+      "method": "surface",
+      "refinement_level": 1,
+      "surface_points": 128,
+      "candidate_count": 32,
+      "wrist_samples": 3,
+      "closure_samples": 11,
+      "roll_samples": 5,
+      "thumb_samples": 5,
+      "contact_fraction_tolerance": 1e-06
+    },
+    "acquisition": {
+      "solver": "highs",
+      "solver_tolerance": 1e-07
+    },
+    "reaching": {
+      "seed": 42,
+      "iterations": 2000,
+      "extension_rad": 0.2,
+      "collision_resolution_rad": 0.005
+    },
+    "release": {
+      "opening_resolution_rad": 0.02,
+      "sequence_samples": 2
+    }
+  },
+  "source_sha256": {
+    "environment/__init__.py": "2a26e64ea7934e1f9a7c57b91d4cba03d15a4ea700c2d2c3db8f79ed6adc5e26",
+    "environment/cases.py": "4477ef0ad9cd53bd07196a775bb026912b9ec54181aa25a66867f4376fb97adf",
+    "environment/config.py": "43dca2ce06cf4301ba6e72013e53ca55b3ef8f1121ac7f81e609e9783d537270",
+    "environment/fetch_robot.py": "6d5cbc3aaccf75269a7fee33f18a84f2fa57d10e9b202b828e6b69bea67ef5be",
+    "environment/model.py": "2618d72f4f7e252fd9abb28bd4486285c0312272d405af9efb702044faf0ee3b",
+    "environment/objects.py": "ff48e1aa14af6672784442d9d9375810d9e0efdc03724ab6fa6230ea8de80c76",
+    "environment/planned_opening.py": "1115bcf58db922a18cb9e655fb45183b0da1f7c697ac70bd77c6beda83032cf5",
+    "environment/run.py": "9a128843494841d63a640100c8d3d09b000f918c7d58f9343a698906789119ee",
+    "environment/scene.py": "2ceb30cb30732018fa8ed3d6c9caafe6226563b5d64f6335ab5af5d9e370f2e5",
+    "environment/visualization/__init__.py": "3b8762b1d21600c10fc122f2984b0f3a4f9408f15fece5f62987e2c78ffaf545",
+    "environment/visualization/config.py": "8077501182f7a963c1f3fc0cfbc3b3f25053b6cbed5f82e1a1e8d132c01cccfb",
+    "environment/visualization/session.py": "57eeaf356cb39810d4ec582a80f6a1b3c6847741b5ddea469c2ac70f72136d46",
+    "controller/__init__.py": "6a68f07448a3c873b166838ff8d7c1a9e2aae2a8ff5380baea9417e28e448dac",
+    "controller/acquisition.py": "7ac15f0a3ffa41afaad2615ce96b122c7cdbd1bc00e30ea70046469020384f69",
+    "controller/baseline.py": "340565f219c075ec672b6ec50d90127cf164f3122b196f01b625daad72f9d2d4",
+    "controller/build_native.py": "fb0998bc7ed5e950d406e3d206e3c801ba63a27a7cc4fc2d1dabefe828ff6fa6",
+    "controller/collisions.py": "aa5abc6080ebe5d689c198ec9466385ceb7668f997a44ed40852a607cda1885d",
+    "controller/demonstration/__init__.py": "90f75e73c17d30fd1530cee969348f1d8a1971fba96f23c06a4fac34a1e5a7f6",
+    "controller/demonstration/calibration/__init__.py": "bc68999e8414679e37994eacca9b2a7dccea853efe77b31216ace5a9aba5fbca",
+    "controller/demonstration/calibration/__main__.py": "1cb954cf8458e6f6741abfe691bd8da73f0b6de76a7709c0a54fc6e269164f7a",
+    "controller/demonstration/calibration/calibration.py": "4f2ed3498ac28ad23374d9443320eeacb553add5952e6abf4af07fa76cf8f0b4",
+    "controller/demonstration/calibration/diagnostics.py": "54734cc3a17783a7264dfc4eb0ca688425cff0f1316492b2db376de5783d9d42",
+    "controller/demonstration/calibration/extract.py": "07f7a95f9fcc40b0ce5ab1df98a65e6fc8a8bae835726bcd52b4a200220ffa4a",
+    "controller/demonstration/calibration/geometry.py": "c3889a3267e8d5e15d5a5f0e38385d5dd168376f21b39723c5bdb4db8e8f3f84",
+    "controller/demonstration/calibration/multiface.py": "8faebd79a106895f55a58e857e1a6fb8dd72f57a8607b0e11edff706260c9643",
+    "controller/demonstration/calibration/refine_edges.py": "2dfd4d4ad88da51264740293e0ce1e45cd7a827b47bd8c068b6bc6e3e16ebc83",
+    "controller/demonstration/calibration/reporting.py": "b84582eb34f9c1122157fed3d9671376a3776d7672d8d46d39c6f0a50a4330e2",
+    "controller/demonstration/calibration/review_crops.py": "19879f76426764be6d5b5add4437a538316e75e74be8750e76559d06aa9ac460",
+    "controller/demonstration/calibration/run_multiface.py": "7ec70a520dd1ca621b1fcc9dcc20aa2fb75d4303aa2521ee71ae6e4ca9d0d64b",
+    "controller/demonstration/export_reference.py": "f998cfb88c3fbb56a51ebde8de05e70e792512f3a5bcb64fec3266adbc9a1104",
+    "controller/demonstration/graphs/__init__.py": "1659c6bda729bc7c68f1ce4db40ed196136355ab5df93b93c82477804cfa8d45",
+    "controller/demonstration/graphs/model.py": "8ceddbb89a0da045fb6690fc3153106c6db5e86e5ca64e1d8abf0688ccd308c2",
+    "controller/demonstration/graphs/run.py": "41764ff54ff51a312ea949770733a0caa3a6cb1850b691c0d3e1407aa4a25db7",
+    "controller/demonstration/graphs/visualize.py": "a73d430992f18c9d140bdefdb1ec57de82fa99948d906b25f35780463cfc0f2a",
+    "controller/demonstration/reconstruction/__init__.py": "e1c7abcf9087fabb4b9ceb5f5703d78b97c2a14936a30263dd2fb084f2818b0e",
+    "controller/demonstration/reconstruction/pose.py": "f4a8fe2dcd6d09d711433376d5048a557309bc50142afa036c475edd8728d01a",
+    "controller/demonstration/reconstruction/run.py": "8b6d80dcda98bc37f6009b2b7c4dadfc350b40014e03de1fc5dc89375e18455f",
+    "controller/demonstration/reconstruction/visualize.py": "15173a995b25180e926a567f587c4b75cc5f0df4e067b6769203ff6d649fbf01",
+    "controller/demonstration/reference.py": "ecee0fe9b851ad513d7e9eda5a0fbf38e998f6217344d5ccd9e97e51840cbe24",
+    "controller/demonstration/tracking/__init__.py": "6090431ed16fbaf8372109b2a87c3fead4b8057cde6e966706afa4b937b9798e",
+    "controller/demonstration/tracking/data.py": "9a8da9ba8781105ae2bcc523c05fe7b3ca2891674d479a7d9152c56ede67af45",
+    "controller/demonstration/tracking/export.py": "b5dbfa6b015728ec01aa4156d4385019ad4fcef75ef9ab821fffe576106a924d",
+    "controller/demonstration/tracking/optical_flow.py": "a436b5bb529479979a4285f51a48667c32e1e6471e006ceb80d2b3fb37c5d379",
+    "controller/demonstration/tracking/review.py": "5f6bbd2a293aa5e9b9e5fb8df64d245e713fe21393349953ab07a44fc708f659",
+    "controller/finger_pads.py": "569769b5f756cf8852bd7f925565aa0cd0bc3c4500f343962b43a6f04a231e71",
+    "controller/grasp.py": "611599ddc3fac1ac6cf05c302161070ef0a6ed38c775dfc9136a9e036b5e900e",
+    "controller/grasp_contacts.py": "59746d16517fd565599dec328ae49463cc6704d24d0a40a391ba7eb933d7c229",
+    "controller/grasp_order.py": "cada530cdb528c80d1fc31d1666d4766135b3485fde71cbf8baf714ecd1ddb5f",
+    "controller/grasp_posture.py": "71c5f610323e5ee53c1bd36e6792f0fb210c6160f8b535128bf502311ac74a5e",
+    "controller/grasp_refinement.py": "a13ae2a193277b9149f4a4348b439cea7b00d49969a69baa8405c5c2133af71b",
+    "controller/grasp_search.py": "97043a44b73c8e48fe1ef2056701ce37969bb6f8eaacd01f01d1ec7d503ce762",
+    "controller/grasp_support.py": "4ad0f4a44f302a00aec77339f70f638fd0efcf767e850919697eb9875ddb116e",
+    "controller/hand_calibration.py": "9d957f76e4f1401e7635e7674231f29300800a593c24e4bb812cb910f9b99591",
+    "controller/ik.py": "14ed02d134b99e9259029b9b5264cce92a36e67edd6b5d508a81db81280846c8",
+    "controller/native.py": "be1cda8cc9d381b6e839afefdd2ee73857714df05dd0b98d73f07ba790e00222",
+    "controller/placement.py": "8d2b2ad92516d3dd20e00b04faaa328821e0d7d5a06a134a59880c7c5b1372ec",
+    "controller/planned_tilt.py": "924913dc743447dd190e9f3c34374f02344676f3cabc83708760e95ffeb1654c",
+    "controller/reaching.py": "2331b386eec6582d394656edcefc645423d5e264e8ba6f29b5f067346971b706",
+    "controller/release.py": "1b2a0df96c477f3c038f6b8e3238b029d4efb59c9d3bd746ef0406b19b1bfa56",
+    "controller/warp.py": "6172dada0f6c004f25d1b5b02f85078d51a9cc7f3d39c330c3bb3d8ea9d0cc29",
+    "rl/__init__.py": "e5f054b80ed0e35cf64135b81144d6f8e0cfe6cb5a93c0746778164038d161a5",
+    "rl/actions.py": "77fe6ad165dc307d5c4f88b8756b3368c6892147bcafe1348310a38daef6b3d4",
+    "rl/callbacks.py": "c6d3bba82db32b3328e676354d94082c078258aa04788e0967c84d2d7c36c058",
+    "rl/checkpoint.py": "8b2ed58a02dc05511889b4cce100fa501cd243ac319bf56a8f3483cf4df93d21",
+    "rl/config.py": "d5f61099f7fe1e330762b70295276aa14d5d962cc5765c9733ccbe55e6a5418d",
+    "rl/env.py": "676ec2775259da4a04f57933cd392f718eb33e3fae137e039a4770b62f5871e5",
+    "rl/evaluate.py": "a5e0b70067e3cf8ce4f3c69ab65c2ef8a8c2c22242da919e4e42c886d9d13bdb",
+    "rl/force_learning.py": "bf8d8291141ad8ad3f3a4fb95695bf247e66ba6de42cb345a0f3d6092598bb3f",
+    "rl/force_policy.py": "5a0adab10ebe0046556d5b671596d762eec500bd3319c8ba349825ce78c6d055",
+    "rl/grasp.py": "88f359fef32739275e80f958269808f2ed2deed8d852c30062d6070aad37b4f8",
+    "rl/logging.py": "9ba17058da629cb0ba2f289c7ed6f42c8e22465b6523466739c67ba2849299c6",
+    "rl/observations.py": "a03211d97e0e675c02787d832cb443223e348f7bd6f76d66fc6893b1ce88aa12",
+    "rl/placement_env.py": "f93513323ced95c49f8ab24303f1dcc153fd8fa18e748468f504f432a8a637a3",
+    "rl/placement_offset.py": "a5dde60e9dc8fa64b6f00d328b62b3e629fdf9fa90fc161156d37b7f17107f63",
+    "rl/placement_policy.py": "9ba836f18e6f11d72850ba4564f23f5436632179073136baeb1a6d62656b381e",
+    "rl/placement_training.py": "7aa78579460b5c61a66f699cc4982d882e8bbd1ffbc63631cb749614bb329765",
+    "rl/ppo.py": "5e206835c47ec60444e466cb6110a63556c674819e6d7cda6779f61efb0216fd",
+    "rl/records.py": "7837a6ef297a59664e381bb8cc3d74151538eddd10fcaf60eb7fed1c92d86cbe",
+    "rl/reward.py": "3c1c8dfb6a8a5bf35d922744a3a85dafad465823290f20d95bad320844616c9f",
+    "rl/seated_env.py": "5671c3562d61c77efc13437f3082fc581b534e5fb44444a746b67aed3b86533d",
+    "rl/seated_policy.py": "4d0a721663fe9b15014957711b84a0d9775675b960fc6ea42b7e8e62f0192994",
+    "rl/splits.py": "e66aef08cd5697ffebe7ab125d6641930059a4130347d37a4e83fbc3a08e58ef",
+    "rl/training.py": "53c1d041fceeaa7b54b21260535060ce691f91dcb7536cc78d5db11fb24aa4ff",
+    "controller/_distance_batch.c": "b2d79bde2f5746472e7049f7c19a82a98dc1b9e72432ef5ff21805cafe344631"
+  },
+  "input_sha256": {
+    "assets/menagerie/unitree_g1/assets/head_link.STL": "005fb67fbd3eff94aa8bf4a6e83238174e9f91b6721f7111594322f223724411",
+    "assets/menagerie/unitree_g1/assets/left_ankle_pitch_link.STL": "d49e3abc6f5b12e532062cd575b87b5ef40cd2a3fc18f54a1ca5bba4f773d51d",
+    "assets/menagerie/unitree_g1/assets/left_ankle_roll_link.STL": "c4092af943141d4d9f74232f3cfa345afc6565f46a077793b8ae0e68b39dc33f",
+    "assets/menagerie/unitree_g1/assets/left_elbow_link.STL": "fa752198accd104d5c4c3a01382e45165b944fbbc5acce085059223324e5bed3",
+    "assets/menagerie/unitree_g1/assets/left_hand_index_0_link.STL": "6b35f2f77211d5a366f0b9a4e47c4ee35e536731266f1a34e9efa12db579b892",
+    "assets/menagerie/unitree_g1/assets/left_hand_index_1_link.STL": "9e315ebc8a7a0cb98e033985b586b20d81cf8aa761181ae61ce56fcb14077a06",
+    "assets/menagerie/unitree_g1/assets/left_hand_middle_0_link.STL": "6b35f2f77211d5a366f0b9a4e47c4ee35e536731266f1a34e9efa12db579b892",
+    "assets/menagerie/unitree_g1/assets/left_hand_middle_1_link.STL": "9e315ebc8a7a0cb98e033985b586b20d81cf8aa761181ae61ce56fcb14077a06",
+    "assets/menagerie/unitree_g1/assets/left_hand_palm_link.STL": "23a486b75bd78a9bf03cec25d84d87f97f3dae038cf21a743b6d469b337e4004",
+    "assets/menagerie/unitree_g1/assets/left_hand_thumb_0_link.STL": "a90c721661c0622685488a3c74d1e122c7da89242d3a1daef75edb83422d05e0",
+    "assets/menagerie/unitree_g1/assets/left_hand_thumb_1_link.STL": "445c54a45bc13ce36001556f66bc0f49c83cb40321205ae4d676bb2874325684",
+    "assets/menagerie/unitree_g1/assets/left_hand_thumb_2_link.STL": "3d8dbe5085acfc213d21aa8b0782e89cd79084e9678f3a85fc7b04a86b029db5",
+    "assets/menagerie/unitree_g1/assets/left_hip_pitch_link.STL": "4725168105ee768ee31638ef22b53f6be2d7641bfd7cfefe803488d884776fa4",
+    "assets/menagerie/unitree_g1/assets/left_hip_roll_link.STL": "91f25922ee8a7c3152790051bebad17b4d9cd243569c38fe340285ff93a97acf",
+    "assets/menagerie/unitree_g1/assets/left_hip_yaw_link.STL": "a16d88aa6ddac8083aa7ad55ed317bea44b1fa003d314fba88965b7ed0f3b55b",
+    "assets/menagerie/unitree_g1/assets/left_knee_link.STL": "8d92b9e3d3a636761150bb8025e32514c4602b91c7028d523ee42b3e632de477",
+    "assets/menagerie/unitree_g1/assets/left_shoulder_pitch_link.STL": "f0d1cfd02fcf0d42f95e678eeca33da3afbcc366ffba5c052847773ec4f31d52",
+    "assets/menagerie/unitree_g1/assets/left_shoulder_roll_link.STL": "fb9df21687773522598dc384f1a2945c7519f11cbc8bd372a49170316d6eee88",
+    "assets/menagerie/unitree_g1/assets/left_shoulder_yaw_link.STL": "1aa97e9748e924336567992181f78c7cd0652fd52a4afcca3df6b2ef6f9e712e",
+    "assets/menagerie/unitree_g1/assets/left_wrist_pitch_link.STL": "b251d8e05047f695d0f536cd78c11973cfa4e78d08cfe82759336cc3471de3a9",
+    "assets/menagerie/unitree_g1/assets/left_wrist_roll_link.STL": "edc387c9a0ba8c2237e9b296d32531426fabeb6f53e58df45c76106bca74148c",
+    "assets/menagerie/unitree_g1/assets/left_wrist_yaw_link.STL": "83f8fb3a726bf9613d65dd14f0f447cb918c3c95b3938042a0c9c09749267d3b",
+    "assets/menagerie/unitree_g1/assets/logo_link.STL": "8571a0a19bc4916fa55f91449f51d5fdefd751000054865a842449429d5f155b",
+    "assets/menagerie/unitree_g1/assets/pelvis.STL": "5ba6bbc888e630550140d3c26763f10206da8c8bd30ed886b8ede41c61f57a31",
+    "assets/menagerie/unitree_g1/assets/pelvis_contour_link.STL": "5cc5c2c7a312329e3feeb2b03d3fc09fc29705bd01864f6767e51be959662420",
+    "assets/menagerie/unitree_g1/assets/right_ankle_pitch_link.STL": "15be426539ec1be70246d4d82a168806db64a41301af8b35c197a33348c787a9",
+    "assets/menagerie/unitree_g1/assets/right_ankle_roll_link.STL": "4b66222ea56653e627711b56d0a8949b4920da5df091da0ceb343f54e884e3a5",
+    "assets/menagerie/unitree_g1/assets/right_elbow_link.STL": "1be925d7aa268bb8fddf5362b9173066890c7d32092c05638608126e59d1e2ab",
+    "assets/menagerie/unitree_g1/assets/right_hand_index_0_link.STL": "12ab4300c95e437e834f9aef772b3b431c671bf34338930b52ad11aef73bbd0d",
+    "assets/menagerie/unitree_g1/assets/right_hand_index_1_link.STL": "c9c34efce4563cacdcfd29fc838a982976d40f5442c71219811dcbbf3923a33d",
+    "assets/menagerie/unitree_g1/assets/right_hand_middle_0_link.STL": "12ab4300c95e437e834f9aef772b3b431c671bf34338930b52ad11aef73bbd0d",
+    "assets/menagerie/unitree_g1/assets/right_hand_middle_1_link.STL": "c9c34efce4563cacdcfd29fc838a982976d40f5442c71219811dcbbf3923a33d",
+    "assets/menagerie/unitree_g1/assets/right_hand_palm_link.STL": "86c0b231cc44477d64a6493e5a427ba16617a00738112dd187c652675b086fb9",
+    "assets/menagerie/unitree_g1/assets/right_hand_thumb_0_link.STL": "544298d0ea1088f5b276a10cc6a6a9e533efdd91594955fdc956c46211d07f83",
+    "assets/menagerie/unitree_g1/assets/right_hand_thumb_1_link.STL": "0a9a820da8dd10f298778b714f1364216e8a5976f4fd3a05689ea26327d44bf6",
+    "assets/menagerie/unitree_g1/assets/right_hand_thumb_2_link.STL": "3f1bfb37668e8f61801c8d25f171fa1949e08666be86c67acad7e0079937cc45",
+    "assets/menagerie/unitree_g1/assets/right_hip_pitch_link.STL": "e4f3c99d7f4a7d34eadbef9461fc66e3486cb5442db1ec50c86317d459f1a9c6",
+    "assets/menagerie/unitree_g1/assets/right_hip_roll_link.STL": "4c254ef66a356f492947f360dd931965477b631e3fcc841f91ccc46d945d54f6",
+    "assets/menagerie/unitree_g1/assets/right_hip_yaw_link.STL": "e479c2936ca2057e9eb2f7dff6c189b7419d7b8484dea0b298cbb36a2a6aa668",
+    "assets/menagerie/unitree_g1/assets/right_knee_link.STL": "63c4008449c9bbe701a6e2b557b7a252e90cf3a5abcf54cee46862b9a69f8ec8",
+    "assets/menagerie/unitree_g1/assets/right_shoulder_pitch_link.STL": "24cdb387e0128dfe602770a81c56cdce3a0181d34d039a11d1aaf8819b7b8c02",
+    "assets/menagerie/unitree_g1/assets/right_shoulder_roll_link.STL": "962b97c48f9ce9e8399f45dd9522e0865d19aa9fd299406b2d475a8fc4a53e81",
+    "assets/menagerie/unitree_g1/assets/right_shoulder_yaw_link.STL": "a0b76489271da0c72461a344c9ffb0f0c6e64f019ea5014c1624886c442a2fe5",
+    "assets/menagerie/unitree_g1/assets/right_wrist_pitch_link.STL": "d22f8f3b3127f15a63e5be1ee273cd5075786c3142f1c3d9f76cbf43d2a26477",
+    "assets/menagerie/unitree_g1/assets/right_wrist_roll_link.STL": "a7ee9212ff5b94d6cb7f52bb1bbf3f352194d5b598acff74f4c77d340c5b344f",
+    "assets/menagerie/unitree_g1/assets/right_wrist_yaw_link.STL": "bc9dece2d12509707e0057ba2e48df8f3d56db0c79410212963a25e8a50f61a6",
+    "assets/menagerie/unitree_g1/assets/torso_link_rev_1_0.STL": "11ddb46f2098efbbd8816b1d65893632d8e78be936376c7cdcd6771899ccc723",
+    "assets/menagerie/unitree_g1/assets/waist_roll_link_rev_1_0.STL": "b67c347a05abc3e8ddae600d98a082bee273bb39f8e651647708b0a7140a8a97",
+    "assets/menagerie/unitree_g1/assets/waist_yaw_link_rev_1_0.STL": "ec6db442b11f25eed898b5add07940c85d804f300de24dcbd264ccd8be7d554c",
+    "assets/menagerie/unitree_g1/CHANGELOG.md": "d565c3f15f4ea776fea95d9da6dee29ee7c2d450b48d5adf585a27390ac3ff2c",
+    "assets/menagerie/unitree_g1/g1_with_hands.xml": "2d41a3c6783fbf9e17349608d9c2222d970163b1db315ce9f30c4a97631fc078",
+    "assets/menagerie/unitree_g1/LICENSE": "98335465f43a20b5850e4651db6e74c4aa1e9fc8e8813d38f345178045c0da50",
+    "assets/menagerie/unitree_g1/README.md": "e0ca5e85f68ff9554631c3ea6ac624b469d6018a37e273daa1234e43e3ad4395",
+    "data/demonstration/reference.json": "f38f102a273e5aee07988d14c6beaa57f34b05590dd84fc002a1b8fbb6ad9d2e"
+  },
+  "native_helper": {
+    "source": "_distance_batch.c",
+    "source_sha256": "b2d79bde2f5746472e7049f7c19a82a98dc1b9e72432ef5ff21805cafe344631",
+    "binary": "_distance_batch.dll",
+    "binary_sha256": "12d6133610698e993c586241e1f69e4573d2712d9e9db71ecc1cc3a3a51d4292",
+    "available": true,
+    "active": true,
+    "contact_derivatives_active_for_rigid_models": true,
+    "mujoco_version": "3.15.0"
+  },
+  "config_sha256": "31adc436bc68964b7af2bf5ad8fafda05a86f73ad8ffa7d6cabc4912f73af5d9",
+  "packages": {
+    "mujoco": "3.15.0",
+    "mink": "1.3.0",
+    "gymnasium": "1.4.0",
+    "stable-baselines3": "2.9.0",
+    "torch": "2.14.1+cpu",
+    "numpy": "2.5.4"
+  },
+  "evaluation_case_sha256": "07a20c5b45646ecfcfe755e646e8636046ce976370451f5c8bcb0cb49e0d77ca",
+  "pipeline": "numerical_grip",
+  "experiment_name": "single_actor",
+  "run_id": "20261216_184615_496946_single_actor",
+  "status": "complete",
+  "requested_timesteps": 50000,
+  "grasp_source": "analytical",
+  "actual_timesteps": 50176,
+  "grip_reference_sha256": "8e5131a1b822a99043032024e0dd900ae78edc0e341d9a8024c2943be398e890",
+  "final_checkpoint": "checkpoints/step_000050176"
+}

@@ -1,7 +1,7 @@
 """Extract timestamped calibration candidates without modifying the source video.
 
-Example: python -m controller.demonstration.calibration.extract --video "Humaniod project/calibration.mp4"
-         --output outputs/calibration_frames --start 7 --stop 82 --interval 2
+Set `action: extract` in `configs/calibration.yaml` and run
+`python -m controller.demonstration.calibration`.
 """
 
 import hashlib

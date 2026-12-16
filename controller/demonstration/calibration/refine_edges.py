@@ -5,8 +5,8 @@ Occluded, weak, inconsistent, or excessively shifted edges retain their manual
 labels. This is image localisation, not a claim of subpixel physical ground truth.
 """
 
-import copy
 import json
+import re
 from pathlib import Path
 
 import cv2
@@ -45,7 +45,7 @@ def edge_line(gray: np.ndarray, first: np.ndarray, second: np.ndarray) -> tuple[
     return fitted_normal, offset
 
 
-def refine_points(gray: np.ndarray, xyz: np.ndarray, uv: np.ndarray) -> tuple[np.ndarray, list[dict]]:
+def refine_points(gray: np.ndarray, xyz: np.ndarray, uv: np.ndarray) -> np.ndarray:
     incident = [[] for _ in uv]
     for first in range(len(uv)):
         for second in range(first + 1, len(uv)):
@@ -56,9 +56,7 @@ def refine_points(gray: np.ndarray, xyz: np.ndarray, uv: np.ndarray) -> tuple[np
                 incident[first].append(line)
                 incident[second].append(line)
     refined = uv.copy()
-    audit = []
     for index, lines in enumerate(incident):
-        accepted = False
         if len(lines) >= 2:
             normals = np.array([line[0] for line in lines])
             offsets = np.array([line[1] for line in lines])
@@ -66,11 +64,15 @@ def refine_points(gray: np.ndarray, xyz: np.ndarray, uv: np.ndarray) -> tuple[np
                 point = np.linalg.lstsq(normals, offsets, rcond=None)[0]
                 if np.linalg.norm(point - uv[index]) <= 10:
                     refined[index] = point
-                    accepted = True
-        audit.append({"index": index, "accepted": accepted,
-                      "shift_px": float(np.linalg.norm(refined[index] - uv[index])),
-                      "supporting_edges": len(lines)})
-    return refined, audit
+    return refined
+
+
+def format_annotations(document: dict) -> str:
+    """Keep each corner and each dimension vector on one line."""
+    text = json.dumps(document, indent=2, allow_nan=False)
+    corner = r'\{\n +"xyz_m": [^{}]+\}'
+    vector = r'\[\n +[-0-9][0-9eE+., \n-]*\]'
+    return re.sub(f"{corner}|{vector}", lambda m: json.dumps(json.loads(m[0])), text) + "\n"
 
 
 def refine_file(source: Path, output: Path) -> None:
@@ -80,19 +82,22 @@ def refine_file(source: Path, output: Path) -> None:
         raise ValueError("Keep refined annotations beside their source to preserve relative paths.")
     document = json.loads(source.read_text(encoding="utf-8"))
     for view in document["views"]:
+        if view["split"] != "train":
+            continue
+        points = [p for p in view["fit_points"] if not p.get("fixed")]
+        if not points:
+            continue
         image = cv2.imread(str((source.parent / view["image"]).resolve()), cv2.IMREAD_GRAYSCALE)
         if image is None:
             raise ValueError(f"Cannot read {view['image']}")
-        # Keep original coordinates for audit and never overwrite source annotations.
-        points = view["fit_points"] + view["check_points"]
-        view["manual_points"] = copy.deepcopy(points)
+        # Every pass starts from the manual labels, even on a previously refined file.
+        seeds = [p.get("manual_uv_px", p["uv_px"]) for p in points]
         xyz = np.array([p["xyz_m"] for p in points])
-        uv = np.array([p["uv_px"] for p in points])
-        refined, audit = refine_points(image.astype(np.float32), xyz, uv)
-        for point, pixel in zip(points, refined):
+        refined = refine_points(image.astype(np.float32), xyz, np.array(seeds))
+        for point, seed, pixel in zip(points, seeds, refined):
             point["uv_px"] = pixel.tolist()
-        view["edge_refinement"] = audit
-    document["annotation_method"] += " Nearby image-edge refinement, at most 10 px movement; manual seeds retained. Edge evidence may be shared between labels; held-out errors are not statistically independent samples."
-    output.write_text(json.dumps(document, indent=2), encoding="utf-8")
-
-
+            if point["uv_px"] != seed:
+                point["manual_uv_px"] = seed
+            else:
+                point.pop("manual_uv_px", None)
+    output.write_text(format_annotations(document), encoding="utf-8")

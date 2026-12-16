@@ -2,9 +2,7 @@
 
 New exports use contact evidence version 2: the fixed container/floor edge is
 explicitly a `static_scene_assumption`, not an observed contact. Only version 2
-plans are accepted by the validator. The redundant older saved plan and its
-`plan_input.json` copy were removed; annotations and the active simulation
-reference remain available.
+plans are accepted by the validator. The [simulation reference](../../../data/demonstration/reference.json) contains the five reviewed graphs.
 
 This stage converts the reviewed demonstration into ordinary Python dictionaries
 and JSON graphs. It does **not** retarget motion, run a robot, or improve calibration.
@@ -13,14 +11,14 @@ From the repository root:
 
 ```powershell
 python -m controller.demonstration.graphs.run --output outputs/graphs/my_run
-python -m pytest tests/test_stage5.py -q
+python -m pytest tests/test_task_graphs.py -q
 ```
 
 Use a new output directory each time. Existing runs are protected. `--no-render`
-builds the same numerical plan and report without images/video. No model download
-or new recording is required. The reviewed graph export is in
-`data/demonstration/graphs/`. Default inputs are `data/demonstration/tracking/`,
-`data/demonstration/reconstruction/`, and `data/stage5/annotations.json`.
+builds the numerical plan from the saved observations and their source hashes.
+Rendering the frames requires the original pilot recording.
+The [graph report](../../../data/demonstration/graphs/REPORT.md) summarizes the recorded result. Default inputs are `data/demonstration/tracking/`,
+`data/demonstration/reconstruction/`, and `data/annotations/keyframes.json`.
 
 ## What the graphs mean
 
@@ -43,7 +41,14 @@ terminal sample, with no outgoing motion. `runs` explicitly splits every missing
 pose and upstream segment boundary. No interpolation, smoothing, extrapolation,
 or gap bridging is added here. The placed-held keyframe genuinely has a null pose.
 
-The carton frame and units match Stage 4: metres, origin A on the top face,
+For simulation, the reference exporter fills the 127 missing poses using PCHIP
+translation and SLERP rotation. The controller then prepares two graphs with
+motion in approximate container coordinates, measured at the carton's bottom-face
+centre. The starting graph indexes frames 0–450 of `demonstration.poses`; each
+run records whether the pose came from image observations or interpolation. The
+terminal graph indexes only frame 450.
+
+The carton frame and units use the reconstruction convention: metres, origin A on the top face,
 X along the 128 mm edge, Y along the 89 mm edge, Z into the 40 mm carton.
 `T_camera_carton` maps carton coordinates to camera coordinates. The container
 frame remains approximate; there is no accepted robot/world transform.
@@ -51,7 +56,7 @@ frame remains approximate; there is no accepted robot/world transform.
 ## Grasp cue, not an executable grasp
 
 The manually selected thumb-area pixel at source frame 177 is intersected with
-the hypothesised front face, Y=89 mm, using the frozen Stage 4 camera and pose.
+the hypothesised front face, Y=89 mm, using the reconstructed pose and its camera calibration.
 The result is expressed in carton coordinates. The selected surface assumption
 and pixel are visible in `grasp_annotation.png` and preserved in the annotations.
 This is an approximate surface cue; actual contact is hidden. Opposing contact
@@ -79,7 +84,7 @@ This is not a claim to reproduce ORION's open-world perception or full pipeline.
 - `oog_review.mp4`: all source frames beside the time-aligned graph; transitions explicit.
 - `keyframe_review.jpg`, `keyframe_*.jpg`: source-image/keyframe review.
 - `grasp_annotation.png`: the manually selected image cue and its assumption.
-- `annotations.json`: frozen Stage 5 labels.
+- `annotations.json`: reviewed keyframe labels.
 
 Input hashes and video identity must agree across stages; event labels and frame
 timestamps must match the reviewed sources. Graph validation checks connectivity,

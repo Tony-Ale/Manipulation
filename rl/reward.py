@@ -2,10 +2,7 @@
 
 Ng et al. (1999) supplies gamma * Phi(next) - Phi(now). Robosuite PickPlace
 motivates taking the maximum of approach/acquisition/transport/placement scores.
-Our transport reference is the frozen ORION-derived demonstration, not a new
-scripted trajectory. Neither ORION nor robosuite prescribes this exact reward.
-Direct grasp and hand/obstacle terms change the objective; they are not
-policy-invariant shaping. Their weights are experimental, not paper constants.
+Their weights are experimental.
 """
 
 import numpy as np
@@ -53,13 +50,7 @@ def grasp_components(feedback, criteria):
                 retention=float(retention))
 
 
-def grasp_quality(feedback, criteria):
-    """Average the three shared grasp goals for dense potential-based progress."""
-    terms = grasp_components(feedback, criteria)
-    return float((terms['pose']+terms['contacts']+terms['security'])/3.)
-
-
-def grasp_objective(terms, settings, *, hold_required, time_fraction, acquired=True):
+def grasp_objective(terms, settings, *, hold_required, time_fraction):
     """Pay secure holding; charge missing contacts and object-in-hand motion.
 
     Unlike potential shaping these contribute to complete returns. The weights
@@ -77,8 +68,25 @@ def grasp_objective(terms, settings, *, hold_required, time_fraction, acquired=T
                 slip=-settings['contact_loss_weight']*fraction*terms['finger_fraction']*(1.-terms['grasp_retention'])/3.)
 
 
+def grasp_terms(feedback, criteria):
+    components = grasp_components(feedback, criteria)
+    grasp = float((components['pose'] + components['contacts'] + components['security']) / 3.)
+    return dict(reach=components['pose'], grasp=grasp, grasp_security=components['security'],
+                finger_fraction=components['contacts'], grasp_retention=components['retention'])
+
+
+def placement_terms(metrics, criteria, stable_seconds):
+    settling = np.exp(-metrics["linear_speed"] / criteria["linear_speed"]
+                      - metrics["angular_speed"] / criteria["angular_speed"])
+    stability = float(np.clip(stable_seconds / criteria["stable_seconds"], 0., 1.))
+    return dict(supported_inside=bool(metrics["inside"] and metrics["supported"]),
+                upright=float(np.exp(-metrics['tilt_degrees']/criteria['upright_degrees'])),
+                completion=float((float(metrics["released"]) + settling + stability) / 3.))
+
+
 def potential_terms(scene, plan, source_time, *, grasp_feedback,
-                    stable_seconds=0., observation=None, metrics=None, desired_object=None):
+                    stable_seconds=0., observation=None, metrics=None, desired_object=None, grip=None,
+                    placement=None):
     """Return physical progress factors; no clock-gated grasp or invented lift height.
 
     Approach is active before grasping. Contact enables tracking of the warped
@@ -88,28 +96,22 @@ def potential_terms(scene, plan, source_time, *, grasp_feedback,
     """
     if observation is None:
         observation = scene.observe()
-    carton = observation["carton"]
-    scale = np.linalg.norm(scene.parameters["carton_size"])
+    object_pose = observation["object"]
+    scale = np.linalg.norm(scene.parameters["object_size"])
     criteria = scene.config['evaluation']
-    components = grasp_components(grasp_feedback, criteria)
-    reach = components['pose']
-    grasp = float((components['pose']+components['contacts']+components['security'])/3.)
+    if grip is None:
+        grip = grasp_terms(grasp_feedback, criteria)
     desired = (plan.object_trajectory.sample(source_time)
                if desired_object is None else desired_object)
-    transport = pose_similarity(carton, desired, scale, ignore_rotation=scene.geometry.kind == "ball")
+    transport = pose_similarity(object_pose, desired, scale, ignore_rotation=scene.geometry.kind == "ball")
 
-    if metrics is None:
-        metrics = scene.metrics(observation)
-    supported_inside = bool(metrics["inside"] and metrics["supported"])
-    settling = np.exp(-metrics["linear_speed"] / criteria["linear_speed"]
-                      - metrics["angular_speed"] / criteria["angular_speed"])
-    upright = np.exp(-metrics['tilt_degrees']/criteria['upright_degrees'])
-    stability = float(np.clip(stable_seconds / criteria["stable_seconds"], 0., 1.))
-    placement = (float(metrics["released"]) + settling + stability) / 3.
-    return {"reach": reach, "grasp": grasp, "transport": transport,
-            "grasp_security": components['security'], "finger_fraction": components['contacts'],
-            "grasp_retention": components['retention'],
-            "supported_inside": supported_inside, "upright": float(upright), "placement": float(placement)}
+    if placement is None:
+        if metrics is None:
+            metrics = scene.metrics(observation)
+        placement = placement_terms(metrics, criteria, stable_seconds)
+    return {**grip, "transport": transport,
+            "supported_inside": placement["supported_inside"], "upright": placement["upright"],
+            "placement": placement["completion"]}
 
 
 def stage_scores(terms, settings):
@@ -124,13 +126,6 @@ def stage_scores(terms, settings):
             "transport": terms["grasp"] * (grasp + (transport - grasp) * terms["transport"]),
             "placement": float(terms["supported_inside"]) * terms['upright'] * (
                 transport + (placement - transport) * terms["placement"])}
-
-
-def potential(scene, plan, source_time, settings, *, grasp_feedback, stable_seconds=0.):
-    """Best achieved current stage; state can regress, so no progress is latched."""
-    terms = potential_terms(scene, plan, source_time, grasp_feedback=grasp_feedback,
-                            stable_seconds=stable_seconds)
-    return float(max(stage_scores(terms, settings).values()))
 
 
 def shaped_reward(previous_potential, next_potential, success, terminated, gamma, settings, *, collision_seconds=0.):

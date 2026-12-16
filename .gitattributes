@@ -1,2 +1,17 @@
-# Preserve hashed cloud-reference JSON bytes across Windows and Linux.
-outputs/cloud_reference_20261115/*.json -text whitespace=cr-at-eol
+*.mp4 binary
+*.pt binary
+*.pkl binary
+*.zip binary
+
+# Menagerie verifies these files against their upstream Git blob hashes.
+assets/menagerie/unitree_g1/g1_with_hands.xml text eol=lf
+assets/menagerie/unitree_g1/README.md text eol=lf
+assets/menagerie/unitree_g1/CHANGELOG.md text eol=lf
+assets/menagerie/unitree_g1/LICENSE text eol=lf
+
+# Calibration and reconstruction records contain SHA-256 hashes of these raw files.
+data/**/*.json text eol=crlf
+data/annotations/pilot_checks.json text eol=lf
+data/annotations/tracking.json text eol=lf
+data/annotations/container.json text eol=lf
+data/annotations/keyframes.json text eol=lf

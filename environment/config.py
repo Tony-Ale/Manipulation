@@ -1,5 +1,6 @@
 """Small shared YAML and artifact helpers; paths are relative to the project."""
 
+from copy import deepcopy
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -7,6 +8,23 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+
+SCENE_SAMPLING_RANGES = {
+    "object_xy": [[0.0, 0.03], [-0.01, 0.04]],  # x/y offsets from the object start, metres
+    "container_xy": [[-0.013, 0.0], [0.0, 0.06]],  # x/y offsets from the container start, metres
+    "object_mass": [0.09, 0.11],  # kg
+    "sliding_friction": [0.9, 1.1],
+}
+
+
+def environment_fields(config):
+    """Supply the sampler's internal scene ranges and nominal physical properties."""
+    if "variation" not in config:
+        config = {**config, "variation": deepcopy(SCENE_SAMPLING_RANGES)}
+    scene = config["scene"]
+    if "object_mass" not in scene or "sliding_friction" not in scene:
+        config = {**config, "scene": {"object_mass": 0.10, "sliding_friction": 1.0, **scene}}
+    return config
 
 
 class UniqueLoader(yaml.SafeLoader):
@@ -27,10 +45,18 @@ UniqueLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _ma
 
 
 def load_yaml(path):
-    """Read one configuration, without legacy schemas or fallback settings."""
+    """Read one YAML configuration and resolve environment defaults."""
     result = yaml.load((ROOT / path).read_text(encoding="utf-8"), Loader=UniqueLoader)
     if not isinstance(result, dict):
         raise ValueError("Configuration must be a mapping")
+    if "scene" in result and "objects" in result:
+        require_keys(result["objects"], "types segments variation_percent")
+        if not isinstance(result["scene"], dict):
+            raise ValueError("scene must be a mapping")
+        if "variation" in result or {"object_mass", "sliding_friction"}.intersection(result["scene"]):
+            raise ValueError("Scene sampling ranges, object mass and sliding friction are internal; "
+                             "set object size variation in objects.variation_percent")
+        return environment_fields(result)
     return result
 
 

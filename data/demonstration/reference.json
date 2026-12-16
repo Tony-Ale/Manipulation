@@ -3,7 +3,7 @@
   "status": "frozen_simulation_reference",
   "metric_valid": false,
   "source_sha256": {
-    "trajectory": "42819d85eb028bcb3c964df0aacb66cc7dcb4b2a5f59932ca12de96be3e52c6c",
+    "trajectory": "a258d7dba2ef424af12ef6063d590ad114efe9c189409ced1a1d520103f77f68",
     "plan": "7868eed129fd938abfd70ca442197fa0198e2287800eda688804a0b7109fa38f",
     "texture": "14159e34c10eb43e2da5e6b6c3bd93aff7ffc372abe2aa6082472efbe36a4edb",
     "temporal": "fe78ca49431b0476c4695760033e8f9f9cb92a94368fcd14fbc2685a4695a0a9"

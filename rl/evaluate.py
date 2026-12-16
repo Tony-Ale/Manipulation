@@ -1,7 +1,6 @@
-"""Paired, deterministic PPO versus zero-residual baseline on identical scenes."""
+"""Evaluate one controller on the configured scenes."""
 
 import argparse
-from copy import deepcopy
 import hashlib
 from pathlib import Path
 
@@ -10,7 +9,8 @@ import numpy as np
 from environment.cases import prepare_sampling, validate_sampling_domain
 from environment.config import ROOT, load_yaml, write_json
 from environment.visualization.session import ViewerClosed
-from .splits import digest, prepare_validation_cases, prepare_test_cases, source_hashes
+from .splits import digest, native_provenance, prepare_cases, source_hashes
+from .checkpoint import policy_checkpoint
 from .records import record_episode, record_summary
 
 
@@ -62,28 +62,48 @@ def summarize(rows):
     return summary
 
 
-def rollout(make_env, case, predict=None, *, policy_outputs=True):
-    """Keep pre-action planning failures in the denominator; never call a policy on them."""
+def format_eval_result(summary, policy):
+    def scores(group):
+        return group["baseline"] if policy == "baseline" else group["policies"][policy]
+
+    total = scores(summary)
+    parts = [f"{total['successes']}/{total['count']} successes ({total['success_rate']:.0%})",
+             f"planning failures {total['planning_failures']}"]
+    for kind, group in summary.get("by_object_type", {}).items():
+        result = scores(group)
+        parts.append(f"{kind} {result['successes']}/{result['count']}")
+    return " | ".join(parts)
+
+
+def rollout(make_env, case, predict=None, *, policy_outputs=True, compute_reward=False):
+    """Score physical placement. Request reward terms explicitly for diagnostics."""
     if predict is not None and not policy_outputs:
         raise ValueError('Policy evaluation requires policy observations')
     env, plan_available, phase = None, False, "reset"
     try:
         env = make_env(case)
-        if hasattr(env, "policy_outputs"):
-            env.policy_outputs = policy_outputs
-        observation, info = env.reset(seed=int(case["seed"]))
+        env.policy_outputs = policy_outputs
+        observation, info = env.reset(seed=int(case["seed"]), compute_reward=compute_reward)
         plan_available = bool(info["plan_available"])
         phase = "execution"
         while True:
-            action = (np.zeros(env.action_space.shape, dtype=np.float32)
-                      if predict is None or not plan_available else predict(observation))
+            if predict is not None and plan_available:
+                phase = "prediction"
+                action = predict(observation)
+                phase = "execution"
+            else:
+                action = np.zeros(env.action_space.shape, dtype=np.float32)
             observation, _, terminated, truncated, info = env.step(action)
             if terminated or truncated:
                 return {**info, "plan_available": plan_available,
                         "terminated": bool(terminated), "truncated": bool(truncated)}
     except ViewerClosed:
         raise
-    except (ValueError, RuntimeError, FloatingPointError) as error:
+    except Exception as error:
+        if phase == "prediction":
+            raise RuntimeError(f"PPO prediction failed for seed {case['seed']}: {error}") from error
+        if not isinstance(error, (ValueError, RuntimeError, FloatingPointError)):
+            raise
         plan_available = bool(getattr(env, "plan_available", plan_available))
         status = "invalid_numerics" if isinstance(error, FloatingPointError) else "planning_or_solver_error"
         return {"completed": False, "success": False, "plan_available": plan_available,
@@ -93,110 +113,99 @@ def rollout(make_env, case, predict=None, *, policy_outputs=True):
             env.close()
 
 
-def evaluate_cases(make_env, cases, policies, output, manifest, *, policy_environments=None):
-    """Write each completed pair immediately, retaining every recorded case and failure."""
+def evaluate_cases(make_env, cases, output, manifest, *, policy="baseline", predict=None):
+    """Run the selected controller once per scene and record each outcome."""
     if not cases:
         raise ValueError("Provide at least one case")
+    baseline = policy == "baseline"
+    if baseline != (predict is None):
+        raise ValueError("Only checkpoint evaluation takes a policy predictor")
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
     write_json(output / "manifest.json", {**manifest, "case_sha256": digest(cases)})
-    # Short terminal labels; saved results retain the full policy identities.
-    labels = {name: "PPO" if len(policies) == 1 else f"PPO {index}"
-              for index, name in enumerate(policies, start=1)}
-    for name, label in labels.items():
-        print(f"{label} checkpoint: {name}", flush=True)
+    label = "baseline" if baseline else f"PPO ({policy})"
+    print(f"Evaluating {label} on {len(cases)} scenes", flush=True)
     rows = []
+    successes = 0
     for index, case in enumerate(cases, start=1):
-        row = {"case": case, "baseline": rollout(make_env, case, policy_outputs=False), "policies": {}}
-        for name, predict in policies.items():
-            factory = (policy_environments or {}).get(name, make_env)
-            row["policies"][name] = rollout(factory, case, predict)
+        outcome = rollout(make_env, case, predict, policy_outputs=not baseline)
+        row = {"case": case, "policies": {}}
+        if baseline:
+            row["baseline"] = outcome
+        else:
+            row["policies"][policy] = outcome
         rows.append(row)
         record_episode(output, manifest.get("training_steps", ""), row)
-        outcomes = [f"Baseline: {'SUCCESS' if row['baseline']['success'] else 'FAIL'}"]
-        outcomes.extend(f"{labels[name]}: {'SUCCESS' if result['success'] else 'FAIL'}"
-                        for name, result in row["policies"].items())
-        print(f"Evaluation {index}/{len(cases)} | seed {case['seed']} | "
-              + " | ".join(outcomes), flush=True)
+        successes += int(outcome["success"])
+        if index % 10 == 0 and index < len(cases):
+            print(f"Eval {index}/{len(cases)} scenes | {successes}/{index} successes", flush=True)
     result = {"status": "complete", **summarize(rows), "cases": rows}
     record_summary(output, manifest.get("training_steps", ""), result)
+    print(f"Eval complete | {format_eval_result(result, policy)}\nResults: {output}", flush=True)
     return result
 
 
 def main():
-    """Evaluate the configured test checkpoint; optionally select validation scenes."""
+    """Evaluate the selected controller on test or validation scenes."""
     from .config import load_config
-    from .env import ResidualEnv
-    from .training import load_agent, checkpoint_metadata
+    from .seated_env import SeatedFeedbackEnv
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--environment", default="configs/environment.yaml")
     parser.add_argument("--controller", default="configs/controller.yaml")
     parser.add_argument("--config", default="configs/rl.yaml")
     parser.add_argument("--split", choices=("validation", "test"), default="test")
-    parser.add_argument("--policy", action="append",
-                        help="Policy bundle directory; repeat to compare runs or checkpoints")
+    parser.add_argument("--policy", help="Override test.policy with 'baseline', a run folder or a checkpoint")
     parser.add_argument("--output")
-    parser.add_argument("--baseline-only", action="store_true", help="Benchmark without loading a PPO checkpoint")
     args = parser.parse_args()
     environment, controller, config = load_yaml(args.environment), load_yaml(args.controller), load_config(args.config)
-    environment = deepcopy(environment)
     environment["viewer"]["mode"] = "off"
     settings = config[args.split]
-    prepare = prepare_test_cases if args.split == "test" else prepare_validation_cases
     environment = prepare_sampling(environment)
     validate_sampling_domain(environment)
-    cases = prepare(environment, config)
-    case_source = {"method": "sequential_seeds" if args.split == "test" else "private_rng",
-                   "seed": settings["seed"], "count": settings["episodes"]}
+    cases = prepare_cases(environment, settings)
+    case_source = {"method": "object_balanced_seeds" if settings["balance_objects"] else "sequential_seeds",
+                   "seed": settings["seed"], "count": len(cases)}
 
-    def make_env(case):
-        return ResidualEnv(environment, controller, config, case=case, learned_force=False)
+    selected = config["test"]["policy"] if args.policy is None else args.policy
+    output = ROOT / (args.output or config["test"]["output"])
+    manifest = {"split": args.split, "case_source": case_source, "policy": selected,
+                "environment": environment, "controller": controller, "rl": config,
+                "source_sha256": source_hashes(), "native_helper": native_provenance(), "policies": {}}
+    if selected == "baseline":
+        def baseline_env(case):
+            return SeatedFeedbackEnv(environment, controller, config, case=case, learned_force=False)
 
-    policies, metadata, normalizers, factories = {}, {}, [], {}
+        manifest["policy_mode"] = "analytical baseline"
+        evaluate_cases(baseline_env, cases, output, manifest)
+        return
+
+    from .training import load_agent, checkpoint_metadata
+
+    path = policy_checkpoint(ROOT / selected)
+    saved_config, _ = checkpoint_metadata(path)
+    model, normalized = load_agent(
+        path, lambda: SeatedFeedbackEnv(environment, controller, config, case=cases[0]), device=config["device"])
     try:
-        for name in ([] if args.baseline_only else args.policy or [config["test"]["policy"]]):
-            path = (ROOT / name).resolve()
-            key = str(path)
-            if any(path == Path(existing) for existing in policies):
-                raise ValueError(f"Policy bundle supplied more than once: {path}")
-            saved_config, training = checkpoint_metadata(path)
-            if training["status"] != "complete":
-                raise ValueError(f"Policy bundle is incomplete: {path}")
-            # Evaluate the explicitly selected current settings. The output records
-            # them; historical checkpoint metadata is neither enforced nor rewritten.
-            model, normalized = load_agent(path, lambda: make_env(cases[0]), device=config["device"])
-            normalizers.append(normalized)
-            if args.split == "test" and model.num_timesteps == 0:
-                raise ValueError("Do not consume final tests with an untrained policy")
-            normalized.training, normalized.norm_reward = False, False
+        if args.split == "test" and model.num_timesteps == 0:
+            raise ValueError("Do not consume final tests with an untrained policy")
 
-            def predict(observation, model=model, normalized=normalized):
-                return model.predict(normalized.normalize_obs(observation), deterministic=True)[0]
+        def policy_env(case):
+            return SeatedFeedbackEnv(
+                environment, controller, config, case=case, learned_force=True)
 
-            policies[key] = predict
-            factories[key] = lambda case, model=model: ResidualEnv(
-                environment, controller, config, case=case,
-                grasp_network=getattr(model, 'grasp_generator', None),
-                learned_force=hasattr(model, 'grasp_generator'))
-            if hasattr(model, 'grasp_generator'):
-                teacher_key = key+' [analytical grasps]'
-                policies[teacher_key] = predict
-                factories[teacher_key] = lambda case: ResidualEnv(
-                    environment, controller, config, case=case)
-            metadata[key] = {"directory": str(path), "seed": saved_config["seed"],
-                             "timesteps": model.num_timesteps,
-                             "artifact_sha256": {file: hashlib.sha256((path / file).read_bytes()).hexdigest()
-                                                 for file in ("policy.zip", "normalization.pkl")}}
-        manifest = {"split": args.split, "case_source": case_source,
-                    "environment": environment, "controller": controller, "rl": config,
-                    "source_sha256": source_hashes(), "policies": metadata,
-                    "policy_mode": "deterministic; observation normalization frozen; reward normalization disabled"}
-        evaluate_cases(make_env, cases, policies, ROOT / (args.output or config["test"]["output"]), manifest,
-                       policy_environments=factories)
+        def predict(observation):
+            return model.predict(normalized.normalize_obs(observation), deterministic=True)[0]
+
+        artifacts = [path / "policy.zip", path / "normalization.pkl"]
+        manifest["policies"][str(path)] = {
+            "directory": str(path), "seed": saved_config["seed"], "timesteps": model.num_timesteps,
+            "artifact_sha256": {f.name: hashlib.sha256(f.read_bytes()).hexdigest()
+                                for f in artifacts}}
+        manifest["policy_mode"] = "deterministic; observation normalization frozen; reward normalization disabled"
+        evaluate_cases(policy_env, cases, output, manifest, policy=str(path), predict=predict)
     finally:
-        for normalized in normalizers:
-            normalized.close()
+        normalized.close()
 
 
 if __name__ == "__main__":

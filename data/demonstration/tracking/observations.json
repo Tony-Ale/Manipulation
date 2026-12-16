@@ -2,7 +2,7 @@
   "schema_version": 1,
   "coordinate_space": "original_image_pixels",
   "video_sha256": "f5a53343283cdf23cd99d8aefd342d9796101f1c9d87da7fb2032b7951f0416a",
-  "annotation_sha256": "19c10df73152f90dd82c0baf3860ec8eb67542ffee199f1a160f2e67502ab0fb",
+  "annotation_sha256": "e3cfd386a7633a8129c6f014d2fdeed4bf466a4a917016ce5fd651fafee00b27",
   "raw_tracks_sha256": "e9a8a83e4a29aa9adfa9b2f5860906965fd2298c28f6a3d17355606eb0daaed5",
   "backend": "lucas_kanade",
   "metric_reconstruction_accepted": false,

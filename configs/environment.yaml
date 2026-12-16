@@ -8,59 +8,37 @@ scene:  # Nominal geometry and physical properties.
   table_height: 0.77  # Tabletop height above ground, metres.
   table_xy: [0.48, -0.20]  # Table centre [world x, y], metres.
   table_size: [0.60, 0.80, 0.05]  # Full table [x size, y size, thickness], metres.
-  carton_xy: [0.25, -0.34]  # Initial carton centre [world x, y], metres.
-  carton_mass: 0.10  # Carton mass, kg; nominal assumption, not measured.
-  carton_yaw_deg: 90.0  # Initial carton rotation about world z, degrees.
+  object_xy: [0.25, -0.34]  # Initial object centre [world x, y], metres.
+  object_yaw_deg: 90.0  # Nominal scene angle; sampled episodes use the range below.
   container_xy: [0.30, -0.13]  # Container centre [world x, y], metres; 4 cm farther from the enlarged objects.
-  container_size: [0.207, 0.205, 0.052]  # Internal container [x, y, depth], metres.
+  container_size: [0.207, 0.205, 0.052]  # Maximum inner opening [x, y] and fixed depth, metres.
   wall_thickness: 0.0015  # Container wall and floor thickness, metres.
-  sliding_friction: 1.0  # Task-surface sliding coefficient; robot friction stays native.
-objects:  # One uniformly chosen enabled type per episode; dimensions are metres.
-  types: [carton, bottle, triangular_prism, mug, l_block]  # Active types; cup and ball remain available but disabled.
+scene_variation:  # Omit this section to use the nominal angle and fixed opening.
+  object_yaw_deg: [0, 360]  # Uniform initial rotation about the vertical axis, degrees.
+  minimum_opening_clearance: 0.005  # Per side when the object is centered, metres.
+  fit_demonstration: data/demonstration/reference.json  # Fit the planned orientation during descent.
+  # fit_all_yaws: true  # Also fit the upright object at every horizontal angle.
+objects:  # One enabled type per episode. Nominal dimensions are in environment/objects.py.
+  types: [bottle, triangular_prism, cup, l_block]  # Other supported types include carton, mug, ball, t_block, and hexagonal_prism.
   segments: 16  # Convex sectors for circular geometry; multiple of four >=8.
-  carton:
-    dimensions: {length: 0.128, width: 0.089, height: 0.040}  # Measured carton.
-    variation_percent: {min: -50, max: 50}  # Independent signed dimension percentages; capped once at startup.
-  bottle:
-    dimensions: {radius: 0.0375, height: 0.135, neck_radius: 0.018, neck_height: 0.0375}  # Synthetic geometry; all lengths increased 50% from the original sizes.
-    variation_percent: {min: -50, max: 50}  # Independent signed dimension percentages; capped once at startup.
-  cup:
-    dimensions: {radius: 0.0375, height: 0.090, wall: 0.0045, floor: 0.0045}  # Body diameter matches the bottle: 75 mm.
-    variation_percent: {min: -50, max: 50}  # Independent signed dimension percentages; capped once at startup.
-  mug:
-    dimensions: {radius: 0.0375, height: 0.090, wall: 0.0045, floor: 0.0045, handle_width: 0.027, handle_height: 0.045, handle_thickness: 0.009}  # Body diameter matches the bottle; handle width/height describe its opening.
-    variation_percent: {min: -50, max: 50}  # Independent signed dimension percentages; capped once at startup.
-  ball:
-    dimensions: {radius: 0.050}  # Synthetic rigid sphere, 10 cm nominal diameter; not a graspability limit.
-    variation_percent: {min: -50, max: 50}  # Independent signed dimension percentages; capped once at startup.
-  triangular_prism:
-    dimensions: {length: 0.100, width: 0.090, height: 0.090}  # Synthetic prism bounding dimensions; flat rectangular base, ridge along length.
-    variation_percent: {min: -50, max: 50}  # Independent signed dimension percentages; capped once at startup.
-  l_block:
-    dimensions: {length: 0.100, width: 0.090, height: 0.070, thickness: 0.035}  # Outer x/y spans, height and arm thickness, metres.
-    variation_percent: {min: -50, max: 50}  # Independent dimensions; invalid geometry is resampled.
-variation:  # Uniform proposals; reject overlapping/unsupported layouts; equal bounds fix a value.
-  carton_xy: [[0.0, 0.03], [-0.01, 0.04]]  # Object centre working region: world x=[0.25,0.28], y=[-0.35,-0.30] m.
-  container_xy: [[-0.013, 0.0], [0.0, 0.06]]  # Container centre working region: world x=[0.287,0.30], y=[-0.13,-0.07] m.
-  carton_mass: [0.09, 0.11]  # Absolute mass range [min, max], kg.
-  sliding_friction: [0.9, 1.1]  # Absolute sliding-coefficient range [min, max].
-evaluation:  # Physical success criteria and standalone-controller settling time.
+  variation_percent: 20  # Shared ± percentage around nominal dimensions, subject to physical size limits.
+evaluation:  # Physical success criteria.
   # Reporting criteria, not execution guards or physical robot limits.
-  upright_degrees: 10.0  # Maximum carton tilt for successful placement, degrees.
-  linear_speed: 0.01  # Maximum carton translational speed for placement, m/s.
-  angular_speed: 0.05  # Maximum carton angular speed for placement, rad/s.
-  settle_seconds: 1.0  # Extra time after demo in standalone execution; RL uses its episode config.
+  upright_degrees: 10.0  # Maximum object tilt for successful placement, degrees.
+  linear_speed: 0.01  # Maximum object translational speed for placement, m/s.
+  angular_speed: 0.05  # Maximum object angular speed for placement, rad/s.
   stable_seconds: 1.0  # Continuous successful-placement duration required, seconds.
 sampling:  # Scene-generation settings and startup opening-width check.
-  grasp_clearance: 0.005  # Total spare hand opening beyond object grasp width, metres; applied once at startup.
+  minimum_dimension: 0.040  # Physical lengths and diameters may shrink to 40 mm; smaller features start at nominal.
+  grasp_clearance: 0.020  # Total spare hand opening beyond object grasp width, metres; applied once at startup.
   minimum_clearance: 0.02  # Minimum starting gap between object/container footprint bounds, metres; experiment setting.
   max_attempts: 1000  # Maximum layout proposals per scene before reporting failure.
 output: outputs/baseline  # Recording root; ordinary live/headless runs create no files.
 run:  # Interactive/headless simulation; independent of held-out testing.
-  seed: 1480976704  # Viewer scene seed; selects from the enabled object types.
-  controller: baseline  # baseline or baseline_ppo; PPO uses the paired grasp generator.
+  seed: 14  # Viewer scene seed; selects from the enabled object types.
+  controller: baseline  # Select baseline_ppo to replay a trained policy.
   compare: false  # Run baseline then baseline+PPO on the same scene when true.
-  checkpoint: runs/production_fresh_staged_20261102d/checkpoints/final_step_000050176  # Validated fresh policy/generator pair; ignored for baseline.
+  checkpoint: runs/production  # Used by baseline_ppo and comparison mode.
 viewer:  # Shared live-viewer and video-recording settings.
   mode: "live"  # Options: off, live, record, both.
   lookat: [0.23, -0.22, 0.86]  # Camera target [world x, y, z], metres.
