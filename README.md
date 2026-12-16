@@ -1,14 +1,14 @@
-# Learning to pick up, hold and place objects
+# Learning to pick and place with a Unitree G1
 
-In [one demonstration](Humaniod%20project/pilot_compressed.mp4), a person places a carton in a container. An ORION-inspired baseline adapts that motion to a fixed-base Unitree G1 in MuJoCo. Through Proximal Policy Optimisation (PPO), the robot learns to adjust its reach, grip and placement for different objects.
+This project teaches a simulated Unitree G1 to pick up and place objects in MuJoCo. An ORION-inspired planner adapts the motion from [one video of a person placing a carton](Humaniod%20project/pilot_compressed.mp4). A policy trained with Proximal Policy Optimisation (PPO) corrects the robot’s reach, grip and placement as it moves.
 
-The [included PPO model](runs/production) placed **76 of 100 objects** in validation. You can replay it alongside the baseline, [train from scratch](#train-or-resume) or [rebuild the baseline](#how-to-reproduce-the-baseline).
+The [released controller](runs/production) placed **78 of 100 objects** in validation across four shapes, varied starting poses and different container openings.
 
-[Research story and papers](FROM_ORION_TO_LEARNED_MANIPULATION.md) · [Comparison with ORION](ORION_IMPLEMENTATION_COMPARISON.md)
+[Research story and papers](FROM_ORION_TO_LEARNED_MANIPULATION.md) · [ORION comparison](ORION_IMPLEMENTATION_COMPARISON.md) · [Controller diagram](#how-the-controller-works) · [Train or resume](#train-or-resume)
 
 ## Set up
 
-These commands use PowerShell and 64-bit Python 3.12.1. Run them from the repository root.
+The robot model, [demonstration reference](data/demonstration/reference.json) and trained policy are included. Run these commands from the repository root in PowerShell. The tested setup uses 64-bit Python 3.12.1 on Windows.
 
 ```powershell
 python -m venv .venv
@@ -18,106 +18,111 @@ python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch==2
 python -m pip install -e ".[rl,test]"
 ```
 
-Run `python -m pytest -q` to check the installation. For faster collision checks, optionally build the C helper with `python -m controller.build_native` (Clang and LLD on Windows).
+Run `python -m pytest -q` to check the installation. To speed up collision checks on Windows, install Clang and LLD and run `python -m controller.build_native`.
 
 ## Replay a controller
 
-Run `python -m environment.run` to watch the baseline. To change what plays, edit [configs/environment.yaml](configs/environment.yaml) and run the same command again.
+```powershell
+python -m environment.run
+```
 
-| What to watch | Setting |
-|---|---|
-| Baseline | Leave `run.controller` at `baseline`. |
-| Trained controller | Set `run.controller` to `baseline_ppo`. |
-| Both on the same scene | Set `run.compare` to `true` to play the baseline first, then PPO. |
+The viewer opens with the baseline. Edit [configs/environment.yaml](configs/environment.yaml) and rerun the command to change the replay. Try seed `97003` for a triangular prism.
 
-`run.checkpoint` already points to `runs/production`. To replay your own policy, use its run or checkpoint folder. Only load checkpoints you trust.
+| Replay | `run.controller` | `run.compare` |
+|---|---|---|
+| Baseline only | `baseline` | `false` |
+| Trained policy only | `baseline_ppo` | `false` |
+| Baseline, then PPO on the same scene | `baseline` | `true` |
 
-Set `run.seed` to `97003` to see the trained controller place a triangular prism. The [episode log](runs/production/evaluations/episodes.csv) lists every validation seed and outcome.
+`run.checkpoint` points to `runs/production`. To replay another policy, supply a trusted run or checkpoint folder. See the [viewer guide](environment/visualization/README.md) for playback controls and recording.
 
-## Reproduce the result
+## Validation results
 
-The released run reused 128 recorded baseline pickups to train the grip reference, then trained PPO from scratch for 50,176 steps. Its [validation results](runs/production/evaluations/summary.csv) include two planning failures, both counted as misses.
+The released run trained a fresh PPO policy for **50,176 steps** using the [frozen grip reference](runs/production/grip/reference.pt). The [validation log](runs/production/evaluations/episodes.csv) counts both planning failures as misses.
 
-| Bottle | Cup | Triangular prism | L-block | Total |
-|---|---|---|---|---|
-| 21/25 | 21/25 | 18/25 | 16/25 | **76/100** |
+| Bottle | Cup | Triangular prism | L-block | [Total](runs/production/evaluations/summary.csv) |
+|---:|---:|---:|---:|---:|
+| 21/25 | 19/25 | 21/25 | 17/25 | **78/100** |
 
-This command evaluates the included checkpoint on the same scenes.
+For the final second of a 22-second episode, the hand must leave the object resting inside the container, supported by its floor. The [success checks](configs/environment.yaml) require matching final contacts and limit tilt to 10°, linear speed to 0.01 m/s and angular speed to 0.05 rad/s.
+
+Each command evaluates one controller on the same 100 scenes. Use a new output folder each time.
 
 ```powershell
 python -m rl.evaluate --split validation --policy runs/production --output test_results/production
+python -m rl.evaluate --split validation --policy baseline --output test_results/validation_baseline
 ```
 
-Validation starts at seed `97001`. The separate test set starts at `96001`. Both use 100 scenes and skip seeds once an object type has 25 scenes. The sampler varies starting angles and object dimensions (up to ±20%). Each container opening allows at least 5 mm per side when the object is centred at the planned angle of descent.
+Validation starts at seed `97001`. Both splits use 25 scenes per object type. Dimensions vary by up to ±20% within the size limits. Each opening allows at least 5 mm per side when the object is centred at its planned descent angle.
 
-Run `python -m rl.evaluate` for the test set. It evaluates only `test.policy` in [configs/rl.yaml](configs/rl.yaml), which defaults to `baseline`. Use a fresh output directory for each evaluation.
-
-The [training manifest](runs/production/manifest.json) records the code and input hashes at the time of training. Some files have since been cleaned up. The score above belongs to the bundled checkpoint.
+`python -m rl.evaluate` alone runs the separate **test set** from seed `96001`. It uses `test.policy` in [configs/rl.yaml](configs/rl.yaml), which defaults to the baseline.
 
 ## How the controller works
 
-The baseline adapts the demonstrated path to the object's starting pose and the container's position. [Grasp search](controller/grasp_search.py) looks for opposing surfaces that support the finger pads. It favours grips that balance the object around its centre of mass and checks up to four approaches, taking the first feasible one.
+The baseline adapts the demonstrated path to the scene. [Grasp search](controller/grasp_search.py) finds opposing surfaces with room for the finger pads. The ranker favours a pinch close to the object’s centre of mass. The planner checks up to four approaches and takes the first feasible one.
 
-![The baseline supplies a plan and grip examples. One PPO actor learns corrections during execution.](docs/training-pipeline.svg)
+![The baseline supplies grip examples and a motion plan. One PPO actor adjusts the plan through five control heads.](docs/training-pipeline.svg)
 
-Every 50 ms, one PPO actor processes 205 robot and task measurements through two layers of 128 units. It sends 16 values to the controller. The seven finger outputs change roles as the task progresses.
+Every 50 ms, one neural network, the **actor**, processes 205 robot and task measurements. Its five heads share **16 outputs**. Seven control the arm, two shift the placement target and seven switch between finger position, grip effort and release effort.
 
-| Output | When | What PPO changes |
+| Head | When it acts | What it adjusts |
 |---|---|---|
-| Arm (7) | Throughout the motion | Arm and wrist joint positions relative to the plan. |
-| Fingers (7) | Acquisition | Finger positions as the hand closes. |
-| Same fingers | Grip | How much effort to add to or subtract from the frozen grip reference as the object shifts in the hand. |
-| Same fingers | Release | How much effort the fingers use to open at the scheduled release. |
-| Placement (2) | Carry and descent | The horizontal target along both axes, using predicted rim clearance at entry and release. |
+| Arm | Throughout the motion | Seven arm and wrist joint positions relative to the plan |
+| Acquisition | As the hand closes | Finger positions to bring the pads into contact |
+| Grip | When all three pads touch or the closing interval ends | Finger effort relative to the frozen grip reference |
+| Placement | From lift-off to release | The horizontal target along both axes |
+| Release | At the scheduled release | The effort used to open the fingers |
 
-The **grip reference** is a neural network trained to predict baseline finger effort. It reads 198 of the 205 measurements, excluding the previous seven finger corrections. PPO also sees how the object has moved in the hand since lift-off. The placement head gets 11 extra measurements. Inverse kinematics converts the adjusted target into arm motion while tracking the planned tilt.
+**Grip.** The frozen reference predicts seven joint efforts from 198 measurements, excluding the previous finger commands. The [grip correction network](rl/seated_policy.py) combines those efforts with 128 actor features and six measurements of how the object has shifted and rotated in the hand. It maps the 141 inputs through 64 hidden units to seven corrections. These start at zero and add to or subtract from the reference.
 
-All heads share one reward for progress through pickup, transport and placement. Lost contact, slips, rotation in the hand, collisions and overhang near the rim during descent reduce it. A critic estimates the expected return during training.
+**Placement.** The policy uses 11 extra measurements. It sees the four current rim gaps, four predicted limits based on entry and release, the height of the object’s base above the rim and two horizontal offsets. [Inverse kinematics](controller/planned_tilt.py) converts the corrected target into arm movements while tracking the planned tilt.
 
-For the **success bonus**, the final scene must match the demonstrated outcome. Throughout the last second of the 22-second episode, the object must be released, inside the container and supported by its floor. The [placement checks](configs/environment.yaml) allow up to 10° of tilt, 0.01 m/s of motion and 0.05 rad/s of rotation.
+**Learning.** All heads share one reward for progress through pickup, transport and placement. Lost contact, slipping, excessive rotation in the hand, collisions and overhang during descent reduce it. A critic estimates future reward during training.
 
 ## Train or resume
 
-Choose a starting point in [configs/rl.yaml](configs/rl.yaml), then run `python -m rl.training`. Each run writes its settings, checkpoints and results under `runs/`.
+Choose a starting point in [configs/rl.yaml](configs/rl.yaml), then run `python -m rl.training`. Each run writes its settings, logs, checkpoints and evaluations under `runs/`.
 
-| Starting point | Settings |
-|---|---|
-| From scratch (default) | Leave `resume` and `force_learning.reference` null. |
-| Fresh PPO with the included grip | Set `force_learning.reference` to `runs/production/grip/reference.pt` and leave `resume` null. This skips collection and grip training. |
-| Continue PPO | Set `resume` to a run or checkpoint folder, such as `runs/production`. Leave `force_learning.reference` null and raise `total_timesteps` to the new total, e.g. `100000`. |
+| Starting point | `resume` | `force_learning.reference` |
+|---|---|---|
+| Train everything from scratch (default) | `null` | `null` |
+| Train a fresh policy with the released grip reference | `null` | `runs/production/grip/reference.pt` |
+| Continue an existing policy | Run or checkpoint folder, e.g. `runs/production` | `null` |
 
-From scratch, training runs three stages.
+Training from scratch runs three steps automatically.
 
-1. **Collect grip effort.** The baseline records 128 pickups, 32 per object type, in `grip/effort.pt`. The object must lift at least 10 mm and stay in the hand at each 50 ms check until release begins. Collection stops before placement is scored.
-2. **Train the grip reference.** The trainer fits the network on 96 pickups and uses the other 32 to select the weights with the lowest torque error. It saves them in `grip/reference.pt` and freezes them.
-3. **Train PPO.** The default target and validation interval are both 50,000 steps. PPO finishes each 1,024-step rollout, so the first validation takes place at step 50,176. Resuming restores the policy, optimiser and scene sequence, then applies the current PPO settings.
+1. **Collect grip effort.** The baseline records 128 pickups, 32 per object type. Each object must rise at least 10 mm and remain in the hand at every 50 ms check until release.
+2. **Fit the grip reference.** The network learns from 96 pickups. The trainer selects the weights with the lowest torque error on the other 32, saves them in `grip/reference.pt` and freezes them.
+3. **Train PPO.** The default target and validation interval are 50,000 steps. PPO completes each 1,024-step rollout, so the first validation takes place at step 50,176.
 
-**Hand calibration.** Training checks [the supplied calibration](assets/hand_calibration.yaml) and generates it if missing. Run `python -m controller.hand_calibration` to check it independently. To measure new gains without replacing the file, run `python -m controller.hand_calibration --output outputs/hand_calibration.yaml` with an unused path. This uses the hand model and two baseline pickups per object type.
+Supplying a grip reference skips steps 1 and 2. To resume PPO, set `total_timesteps` to the new total. Training restores the policy, optimiser and scene sequence, then applies the current PPO settings.
 
-**Tuning.** `policy.mean_scale` controls the size of arm and finger corrections. The finger scale affects acquisition, grip and release. `policy.log_std_init` sets initial exploration and `ppo.sde_sample_freq` controls how often PPO redraws noise. Changing these settings leaves the measured gains unchanged.
+Training checks the [hand calibration](assets/hand_calibration.yaml) and creates it if missing. Run `python -m controller.hand_calibration` to check it separately. To measure new gains, add `--output outputs/hand_calibration.yaml` with an unused path.
+
+[Rollout metrics](runs/production/progress.csv) · [Training episodes](runs/production/grasp_episodes.csv) · [Run settings](runs/production/configuration.json) · [Training manifest](runs/production/manifest.json)
 
 ## How to reproduce the baseline
 
-The [saved reference](data/demonstration/reference.json) is ready for replay and training. To rebuild it **from a fresh clone, start at step 3**. The repository includes the reviewed labels, camera fit and tracks. Steps 1–2 require the original full-resolution `pilot.mp4`, `calibration.mp4` and `calibration_2.mp4` in `Humaniod project/`. The included silent video is compressed for viewing. Use fresh output paths throughout.
+**Start at step 3 on a fresh clone.** The camera fit and tracks are included. To repeat steps 1 and 2, place the original `pilot.mp4`, `calibration.mp4` and `calibration_2.mp4` in `Humaniod project/`. The compressed video is for viewing.
 
-1. **Calibrate the camera.** Measure the carton and pair its 3D corners with image pixels, following the [reviewed labels](data/annotations/calibration.json). Set `action` to `fit` in [configs/calibration.yaml](configs/calibration.yaml) and run `python -m controller.demonstration.calibration`. It writes `outputs/calibration/camera.json`. The pilot fit failed a depth check and returned exit code 2 after saving. Its measurements remain provisional. [Calibration guide](controller/demonstration/calibration/README.md)
+1. **[Calibrate the camera](controller/demonstration/calibration/README.md).** Pair measured carton corners with image pixels in the [calibration labels](data/annotations/calibration.json). With `action: fit` in [configs/calibration.yaml](configs/calibration.yaml), run `python -m controller.demonstration.calibration`. The [recorded fit](data/demonstration/calibration/REPORT.md) saved `camera.json` before returning exit code 2 for two depth checks above tolerance.
 
-2. **Track the carton.** Mark carton corners and rim points, then [label](data/annotations/tracking.json) occlusions, corrections and task events such as grasp and release. Optical flow follows those points. Exporting the reviewed tracks produces `observations.json` and `events.json`. [Tracking guide](controller/demonstration/tracking/README.md)
+2. **[Track the carton](controller/demonstration/tracking/README.md).** Mark carton corners and rim points. Review the tracks and [label](data/annotations/tracking.json) occlusions, corrections and events such as grasp and release.
 
    ```powershell
    python -m controller.demonstration.tracking.optical_flow --output outputs/tracks
    python -m controller.demonstration.tracking.export --run outputs/tracks --output outputs/tracking
    ```
 
-3. **Recover the 3D path.** Combine the camera fit and tracked corners with the [rim labels and opening dimensions](data/annotations/container.json). This writes the carton poses relative to the container in `trajectory.json`. [Reconstruction guide](controller/demonstration/reconstruction/README.md)
+3. **[Recover the 3D path](controller/demonstration/reconstruction/README.md).** Combine the camera fit and tracked corners with the [container measurements](data/annotations/container.json). The reconstruction estimates a carton pose in 324 of 451 frames.
 
    ```powershell
    python -m controller.demonstration.reconstruction.run --output outputs/reconstruction --no-render
    ```
 
-   To use your own results from steps 1–2, add `--camera outputs/calibration/camera.json --observations outputs/tracking/observations.json`.
+   To use fresh outputs from steps 1 and 2, add `--camera outputs/calibration/camera.json --observations outputs/tracking/observations.json`.
 
-4. **Export the reference.** The [keyframe labels](data/annotations/keyframes.json) mark the grasp, lift, placement and release, including the visible thumb position at grasp. Combine them with the trajectory and events. Review `plan.json` before exporting. The exporter uses [324 recovered poses](data/demonstration/reconstruction/REPORT.md) and interpolates the remaining 127 frames.
+4. **[Build the task plan](controller/demonstration/graphs/README.md) and export the reference.** The plan combines the trajectory, events and [keyframes](data/annotations/keyframes.json). Review `plan.json` before exporting. The exporter interpolates the 127 missing poses and expresses the motion relative to the container.
 
    ```powershell
    python -m controller.demonstration.graphs.run --reconstruction outputs/reconstruction --no-render --output outputs/graphs
@@ -126,6 +131,6 @@ The [saved reference](data/demonstration/reference.json) is ready for replay and
 
    If you repeated step 2, add `--tracking outputs/tracking` to the first command.
 
-5. **Replay the baseline.** Point both `demonstration` in [configs/controller.yaml](configs/controller.yaml) and `scene_variation.fit_demonstration` in the environment config to `outputs/reference.json`. This keeps the planner and the container sampler on the same trajectory. Select `baseline` with comparison off and run `python -m environment.run`.
+5. **Replay the baseline.** Set `demonstration` in [configs/controller.yaml](configs/controller.yaml) and `scene_variation.fit_demonstration` in [configs/environment.yaml](configs/environment.yaml) to `outputs/reference.json`. Select `baseline` with comparison off and run `python -m environment.run`.
 
-The Unitree G1 model comes from MuJoCo Menagerie revision `0059d4335f8156206f63a35662313385f7ad6d74`. Its [license](assets/menagerie/unitree_g1/LICENSE) is included.
+The Unitree G1 model comes from [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie/tree/0059d4335f8156206f63a35662313385f7ad6d74/unitree_g1). The repository includes its [licence](assets/menagerie/unitree_g1/LICENSE).

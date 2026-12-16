@@ -42,7 +42,7 @@ class ScaledMean(torch.nn.Module):
         self.register_buffer('scale', torch.as_tensor(scale, dtype=linear.weight.dtype, device=linear.weight.device))
 
     def forward(self, features):
-        return torch.nn.functional.linear(features, self.weight, self.bias)*self.scale
+        return torch.nn.functional.linear(features, self.weight, self.bias) * self.scale[:len(self.weight)]
 
 
 class PhaseNoise(StateDependentNoiseDistribution):
@@ -126,43 +126,40 @@ class ArmHandPolicy(MultiInputActorCriticPolicy):
         gain = torch.where(self.acquired & ~self.active_grip, self.release_gain, gain)
         self.action_dist.phase_gain = torch.cat((torch.ones_like(gain), gain), dim=1)
 
-    def native_action_mean(self, actor):
-        """One actor supplies arm, acquisition, grip and release corrections."""
+    def _get_action_dist_from_latent(self, latent_pi, *, grip_head=None, held_pose_delta=None):
+        """Choose the finger command for this phase before applying exploration noise."""
         head = self.action_net
-        arm = torch.nn.functional.linear(actor, head.weight[:7], head.bias[:7]) * head.scale[:7]
-        grip_correction = (torch.nn.functional.linear(actor, head.weight[7:], head.bias[7:])
-                           * head.scale[7:] * self.force_mean_gain)
-        release = self.release_head(actor) * self.release_gain * head.scale[7:]
-        effort = torch.where(self.active_grip, grip_correction, release)
-        acquisition = self.acquisition_head(actor) * self.position_scale
-        fingers = torch.where(self.acquired, effort, acquisition)
-        return arm, fingers
+        arm = head(latent_pi)[:, :7]
+        release = self.release_head(latent_pi) * self.release_gain * head.scale[7:]
+        acquisition = self.acquisition_head(latent_pi) * self.position_scale
+        fingers = torch.where(self.acquired, release, acquisition)
+        reference = self.grip_reference
+        if reference is not None:
+            grip = reference
+            if grip_head is not None:
+                correction = grip_head(torch.cat((latent_pi, reference, held_pose_delta), dim=1))
+                grip = reference + correction * head.scale[7:] * self.force_mean_gain
+            fingers = torch.where(self.active_grip, grip, fingers)
+        return self.action_dist.proba_distribution(torch.cat((arm, fingers), dim=1), self.log_std, latent_pi)
 
     def extract_features(self, observation, *args, phase_known=False, **kwargs):
         features = super().extract_features(observation, *args, **kwargs)
         with torch.no_grad():
-            self.force_latent = None
+            self.grip_reference = None
             if not phase_known or observation['state'].shape[0] != 1 or self.active_grip.item():
-                self.force_latent = self.force_net(features)
+                ref = torch.nn.functional.linear(self.force_net(features), self.reference_weight, self.reference_bias)
+                self.grip_reference = ref * self.action_net.scale[7:] * self.force_mean_gain
         return features
 
     @torch.no_grad()
     def store_grip_reference(self):
-        """Freeze the fitted effort readout and start PPO's grip corrections at zero."""
+        """Keep the teacher's grip readout frozen and retain only the arm rows for PPO."""
         self.reference_weight.copy_(self.action_net.weight[7:])
         self.reference_bias.copy_(self.action_net.bias[7:])
-        self.action_net.weight[7:].zero_()
-        self.action_net.bias[7:].zero_()
+        self.action_net.weight = torch.nn.Parameter(self.action_net.weight[:7].clone())
+        self.action_net.bias = torch.nn.Parameter(self.action_net.bias[:7].clone())
         # PPO creates one optimizer for the entire policy, including the placement head.
         del self.optimizer
-
-    def _get_action_dist_from_latent(self, latent_pi):
-        arm, fingers = self.native_action_mean(latent_pi)
-        if self.force_latent is not None:
-            grip_reference = torch.nn.functional.linear(self.force_latent, self.reference_weight, self.reference_bias)
-            grip_reference = grip_reference * self.action_net.scale[7:] * self.force_mean_gain
-            fingers = torch.where(self.active_grip, fingers + grip_reference, fingers)
-        return self.action_dist.proba_distribution(torch.cat((arm, fingers), dim=1), self.log_std, latent_pi)
 
     def forward(self, observation, deterministic=False):
         self.set_phase(observation)

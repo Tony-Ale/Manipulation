@@ -1,49 +1,30 @@
-# Stage 3: reviewed 2D tracking
+# Tracking results
 
-Backend: lucas_kanade. All 451 source frames processed.
-No accepted metric 3D pose or contact-force inference is produced.
+Lucas–Kanade optical flow tracked six carton corners and four points on the container rim across **451 frames**. In **324 frames**, at least four carton corners were visible and usable for [3D reconstruction](../reconstruction/REPORT.md).
 
-## Visibility coverage
+## When the task events occurred
 
-| Point | Usable fraction |
-| --- | ---: |
-| A | 90.5% |
-| B | 39.2% |
-| C | 38.6% |
-| D | 90.5% |
-| E | 58.1% |
-| F | 57.6% |
-| R0 | 57.9% |
-| R1 | 63.9% |
-| R2 | 38.6% |
-| R3 | 38.6% |
+The [event labels](events.json) use timestamps from the original recording. Each interval covers a visible change in the task.
 
-Frames with at least four carton observations: 324/451.
-Frames whose observed carton corners span three dimensions: 260/451.
-Four points alone do not establish a reliable 6D pose or noncoplanarity.
-Invalid observations are null, not interpolated. Raw backend predictions are retained separately.
-Manual correction frames are not used as check labels. Corrections in this exporter affect only
-the labelled frame; the LK backend additionally propagates its manually reseeded tracks.
+| Event | Frames | Time in seconds | Observation |
+|---|---:|---:|---|
+| Grasp | 113–132 | 3.858–4.492 | The hand closes around the carton. |
+| Lift-off | 192–207 | 6.491–6.991 | The carton leaves the floor. |
+| Transport | 207–297 | 6.991–9.991 | The carton moves over the opening and starts descending. |
+| Placement | 312–342 | 10.491–11.490 | The carton settles inside. The rim hides the contact with the floor. |
+| Release | 372–387 | 12.490–12.990 | The hand withdraws and the carton stays inside. |
 
-## Reserved development checks
+## How often each point was visible
 
-Usable: 20/20; RMS: 3.281947427439317 px; maximum: 6.51624835166202 px.
-These are approximate visual labels, not physical ground truth. Start/end checks alone do not
-validate the transport interval; inspect the overlay and retain motion-blur gaps.
+| Carton corner | Usable frames | Rim point | Usable frames |
+|---|---:|---|---:|
+| A | 90.5% | R0 | 57.9% |
+| B | 39.2% | R1 | 63.9% |
+| C | 38.6% | R2 | 38.6% |
+| D | 90.5% | R3 | 38.6% |
+| E | 58.1% | | |
+| F | 57.6% | | |
 
-## Event windows
+The [observations](observations.json) retain the frame numbers, timestamps and pixel positions. Missing points have a `null` position and a reason for exclusion.
 
-- grasp: 3.858–4.492 s. Hand closes around carton; exact force/contact onset is not measurable from RGB.
-- lift_off: 6.491–6.991 s. Carton leaves floor; blur limits onset precision.
-- transport: 6.991–9.991 s. Raised carton moves above the container and begins descent.
-- placement: 10.491–11.490 s. Carton settles inside container; bottom contact is occluded, so this is inferred.
-- release: 12.490–12.990 s. Hand withdraws; carton remains in container.
-
-## Reproduction and limits
-
-Source SHA-256: `f5a53343283cdf23cd99d8aefd342d9796101f1c9d87da7fb2032b7951f0416a`.
-The [tracking observations](observations.json) give the frame IDs and timestamps
-from the original recording. The compressed video is for viewing.
-Stage 2 calibration remains provisional and failed screening. These observations support
-2D analysis, not a claim of accurate metric reconstruction. Container references describe
-a deformable opening in image space, not exact measured 3D landmarks.
+[Tracking guide](../../../controller/demonstration/tracking/README.md) · [Review notes](REVIEW_NOTES.md)

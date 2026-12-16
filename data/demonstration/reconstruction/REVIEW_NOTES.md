@@ -1,44 +1,24 @@
-# Stage 4 final review
+# Reconstruction checks
 
-## Verification
+The review compared the projected carton edges with visible edges during pickup, transport, descent and release. Each of the four continuous segments ends where too few corners remain visible for a pose estimate.
 
-- All 80 project tests pass, including 14 Stage 4 cases. Tests cover known planar
-  and nonplanar poses, deterministic outlier rejection, distant planar ambiguity,
-  transform inversion, temporal gaps/jumps, smoothing gaps, camera validation,
-  source fingerprint rejection and complete synthetic video export.
-- The final movie was decoded completely: 451 frames at 1460 x 812 pixels.
-  The original 811-row crop is padded, not silently cropped by the encoder.
-- The full-clip contact sheet and 12 additional selected views in
-  `../motion_review/` were visually inspected across rest, lift, transport,
-  lowering and release. Yellow projected carton corners align with visible
-  edges in the reviewed valid frames. Predicted hidden edges are explicitly
-  labelled; no carton pose is drawn for missing/rejected frames.
-- The final isometric trajectory image was inspected. Four coloured segments
-  carry source-time labels; gaps are not connected. Camera-frame axis directions
-  and the model-scale bar are labelled. This is not a calibrated world view.
-- SHA-256 checks confirm that the final run matches its source video, verified
-  Stage 3 observations, annotations, selected camera and reference hypothesis.
-  Existing Stage 2/3 files and the original videos were not edited.
+## Image agreement
 
-## Results and limits
+The 20 [reserved labels](../tracking/REVIEW_NOTES.md) gave a root mean square projection error of **4.68 pixels** and a maximum of **9.60 pixels**. These figures measure agreement with the image. Two further checks examined how the estimated positions changed in 3D.
 
-324/451 frames have diagnostic poses, in four segments. The other 127 have fewer
-than four usable carton observations. No observed points were rejected as outliers
-in the selected pilot run. All 22 alternative cameras produced usable estimates
-for the nominally valid frames; no sensitivity failures were hidden.
+## Sensitivity to camera calibration
 
-Reserved image checks: 20/20 usable, projection RMS 4.68455 px, maximum 9.60286 px.
-This measures 2D agreement with approximate development labels, not 3D accuracy.
+The nominal camera and 22 alternative fits each produced poses for all 324 usable frames. The largest separation between estimates of the carton’s centre in the same frame was **83.36 mm**. This measures sensitivity to the [camera fit](../calibration/REPORT.md).
 
-Maximum camera-frame centre separation across the 23-camera ensemble is
-83.36 mm. It is a sensitivity span, not a confidence interval or measured error.
+## Support height
 
-The approximate container frame predicts median lowest-corner support offsets
-of +17.94 mm initially and +23.40 mm after placement. These inconsistencies were
-not corrected by forcing contact. Their cause is not isolated between camera,
-carton pose, container geometry and visually inferred support.
+The solver estimated the carton’s lowest corner without forcing it to the support surface. The table shows its median height above the expected surface when the carton appeared to be resting.
 
-The code and diagnostic run are complete. **Metric trajectory acceptance,
-continuous motion recovery through the gaps, a trustworthy container/world frame,
-and robot-ready execution remain unestablished.** Earlier `diagnostic_initial`
-and `review_initial` directories are development runs; use this `final` directory.
+| Moment | Surface | Median height |
+|---|---|---:|
+| Before pickup | Floor | 17.94 mm |
+| After placement | Container floor | 23.40 mm |
+
+These offsets explain why the controller uses the video for relative motion and checks physical support through contacts in simulation.
+
+[Reconstruction results](REPORT.md) · [Inputs and support checks](inputs.json)

@@ -1,129 +1,89 @@
-# Learning to pick up, hold and place an object
+# From ORION to learned manipulation
 
 *October–December 2026*
 
-I started with [one video](Humaniod%20project/pilot_compressed.mp4) of a person setting a carton upright inside a container. Could a simulated Unitree G1 repeat the placement if I moved the carton or the container? Once it could, I wanted to know how much of that demonstration would still work for a bottle, a mug or an L-shaped block.
+I started with [one video](Humaniod%20project/pilot_compressed.mp4) of a person lifting a carton and setting it upright inside a container. My first goal was to reproduce that placement with a simulated Unitree G1. Then I wanted to change the object, turn it to a new angle and vary the opening without recording another demonstration.
 
-## From the carton’s motion to the robot’s motion
+The G1’s three-fingered hand needed its own way to hold the carton. What it could copy was the motion of the carton itself.
 
-I borrowed an idea from [ORION](https://doi.org/10.1007/s10514-026-10253-8). I tracked how the carton moved relative to the container and marked when the person picked it up and let go. When I moved the container in simulation, the carton’s destination moved with it. The planner adapted the recorded path to connect the new start and finish.
+## Turning the demonstration into a baseline
 
-The video gave me the carton’s path, but the robot had three fingers and needed its own way to hold it. I built a **grasp search** that tried the thumb on one face and the other fingers on the opposite face. It checked whether the hand could span the carton and whether the arm could reach it without hitting the table. Once the planner chose a grip, it could work out where the wrist had to go. As the carton turned, for example, the wrist moved around it to keep the fingertips on the same faces. Inverse kinematics worked out the arm joint angles for each step.
+Following [ORION](https://doi.org/10.1007/s10514-026-10253-8), I described the carton’s motion relative to the container. I tracked the carton corners and the rim, then marked when the person grasped, lifted and released the carton. If I moved the container in simulation, the destination moved with it. I could then adapt the recorded path to connect the carton’s new starting position to that destination.
 
-This **carton baseline** could complete the carry and still leave the carton outside the container. Following [residual reinforcement learning](https://arxiv.org/abs/1812.03201), I trained a neural network to correct the baseline’s seven arm and seven finger joint targets. I used [Proximal Policy Optimization (PPO)](https://arxiv.org/abs/1707.06347) to learn those corrections from simulated attempts.
+I built a **grasp search** to find opposite faces that the thumb and fingers could reach without hitting the table. Once the planner chose a grasp, it calculated how the wrist had to move to keep the fingertips on those faces as the carton travelled and turned. Inverse kinematics converted that wrist motion into arm joint angles.
 
-A placement counted once the hand had let go and the carton stayed upright, supported inside the container and nearly still for a full second. On 500 held-out carton scenes, **joint-position PPO placed 445 cartons**. The baseline placed **235**.
+This **baseline controller** could carry the carton to the container and still miss the opening. I used [residual reinforcement learning](https://arxiv.org/abs/1812.03201) to let the robot correct the plan as it moved. I trained a neural network with [Proximal Policy Optimisation (PPO)](https://arxiv.org/abs/1707.06347) to adjust seven arm and seven finger joint positions. A successful placement required the robot to let go and leave the object upright, supported and nearly still inside the container for the final second.
 
-## Why objects slipped
+## Why the fingers needed control over effort
 
-A bottle has no flat faces to pinch, and a mug handle can obstruct the hand. I extended grasp search to sample the surface and find places where the thumb and fingers could press on opposite sides. I used a network based on [PointNet](https://arxiv.org/abs/1612.00593) to give PPO a description of that surface alongside the robot’s joint positions.
+Moving beyond cartons exposed a limit of the grasp search. A bottle has curved sides, and a mug handle can block the hand. I extended the search to find opposing contact points on the object’s surface. I also gave PPO a description of the shape using an encoder based on [PointNet](https://arxiv.org/abs/1612.00593).
 
-On a mixed set of 50 scenes, the baseline now placed **29 objects** and joint-position PPO placed **23**. In 23 of the 27 failures, the hand missed its grip, dropped the object or let it turn between the fingers.
+On 50 mixed scenes, the baseline placed **29 objects** and PPO placed **23**. In 23 of PPO’s 27 failures, the hand missed the grasp, dropped the object or let it turn between the fingers. I tried rewarding a steady hold, penalising lost contact and giving more weight to placement. None improved on the original reward in a 20-scene comparison.
 
-I first changed what joint-position PPO earned credit for. I tried rewarding a steady hold, penalising lost contact and putting more weight on the final placement. On the same 20 scenes, none beat the policy rewarded for following the demonstration. In one replay, the steady-hold policy brought a mug inside and left it upright. It stayed stable for only 0.57 seconds before the deadline.
+I traced the finger commands in the replays. When a finger touched the object before reaching its target angle, the motor kept pushing. PPO could change the pressure only by requesting a different angle.
 
-Watching the fingers close showed me how a grip could go wrong before the lift. The thumb and one finger could pinch the object while the third caught an edge, leaving the object free to pivot. I changed the search to fit the hand opening to the object’s width, then adjust the joints to seat the inner pads. [FRoGGeR](https://pculbertson.github.io/assets/pdf/li2023a.pdf) informed the reach and collision checks. [SpringGrasp](https://roboticsproceedings.org/rss20/p042.html) prompted me to check how contact formed as the fingers closed.
+I separated closing the hand from holding the object. The **acquisition head** adjusted finger positions until the pads made contact. PPO could then adjust motor effort directly. I drew on [FRoGGeR](https://pculbertson.github.io/assets/pdf/li2023a.pdf) to check reach and collisions, [SpringGrasp](https://roboticsproceedings.org/rss20/p042.html) to check contact as the fingers closed and [Grasp to Act](https://arxiv.org/abs/2602.20466) to reward a secure hold using fingertip loads.
 
-Even a well-placed finger could press too hard. If the motor aimed for 45° and the finger met the mug at 30°, the motor kept pushing to close the gap. PPO could change the pressure only by changing the angle. I gave it direct control over finger effort during the carry. Drawing on [Grasp to Act](https://arxiv.org/abs/2602.20466), I used the load on each pad to reward a secure hold and penalise lost contact.
+## Keeping a reliable grip as the arm learned
 
-## Learning where to grip and how hard to squeeze
+Drawing on [Rajeswaran and colleagues’ work on learning from demonstrations](https://www.roboticsproceedings.org/rss14/p49.html), I trained a network to predict finger effort from examples recorded by the baseline.
 
-Fitting a grasp before every pickup took time. Inspired by [UniDexGrasp](https://arxiv.org/abs/2303.00938), I trained a **grasp generator** on 76 verified examples. It predicted a wrist pose and finger positions from the object and scene geometry. On 50 scenes that grasp search had solved, the same controller placed **45/50** with generated grasps. Median preparation time fell from **16.4 to 2.6 seconds**.
+The robot lifted **50/50 objects** after grip training. When I trained the arm and grip together, pickups fell to **44/50**. I kept the arm movements from joint training and restored the grip network that had lifted all 50. The robot recovered every pickup, yet placed only **37/50** objects.
 
-I took a similar approach to effort. [Rajeswaran and colleagues](https://www.roboticsproceedings.org/rss14/p49.html) used demonstrations to initialise a dexterous hand policy. My examples came from the baseline. A small **force network** learned to predict the effort at each finger joint from the state of the hand and object.
+That result led to the **grip reference** I use today. I froze the network’s weights to preserve what it had learned. It still predicts the effort needed at each step from the current hand and object state. PPO learns how much to add or subtract at each joint.
 
-After training the grip alone, the robot lifted **50/50** objects. Training the arm and grip together reduced that to **44/50**. I kept the newly learned arm movements and restored the grip from the checkpoint that had lifted all 50. This **learned-force controller** recovered every pickup, yet placed only **37/50**.
+## Separating pickup from placement
 
-## Twelve mugs lifted, four placed
+Mugs made the gap between pickup and placement easy to see. The robot lifted all 12 mugs and placed four. Some tipped as the fingers opened, so I added a **release head** to adjust opening effort at the scheduled release. The robot placed five.
 
-Some mugs tipped as the hand opened. I added a **release head** so PPO could adjust the effort used to open the fingers at the scheduled release. The aim was to let go cleanly so the hand could pull away without dragging or tipping the mug. Placements rose from **4/12 to 5/12**.
+Other failures began before release. In one replay, the arm fell 7.4 cm short of the planned wrist position. The grasp worked at pickup but made the destination hard to reach. I kept the policy and grasps fixed and added **placement search** to find a reachable position and angle inside the container. Placements rose to **8/12**.
 
-Other failures began before the fingers opened. In one scene, the closest the arm could get to the planned wrist position was 7.4 cm away. The mug fit inside the container, but the chosen grip made that spot difficult to reach.
+The mug results gave me a reason to plan pickup and release together. To reduce the time spent fitting grasps, I had already trained a **grasp generator** inspired by [UniDexGrasp](https://arxiv.org/abs/2303.00938). I changed it from proposing one grasp to proposing four, each paired with a release pose. A learned ranker ordered the pairs, and the planner took the first one it could reach. On cartons, bottles, prisms and mugs with ±10% size variation, this controller placed **92/100** objects.
 
-I kept the policy and pickup grasps fixed and tried **placement search**. When the demonstrated destination was unusable, the planner looked for another position and angle where the arm could set down the mug and the hand had room to withdraw. It placed **8/12** mugs. That gave me a reason to train the generator to propose a grasp and a reachable release pose together.
+## Learning to clear the rim
 
-## How I reached 92 out of 100
+I widened the size range to ±20% and replaced cartons and mugs with cups and L-blocks. Five blocks barely left the table. PPO was asking the fingers to close while the motor controller was pulling unloaded fingers back. I fixed the opposing commands and replayed those five pickups. Four ended in successful placements.
 
-Before changing the generator, I checked how the open hand approached its chosen grasp. It could bump the object before the fingers closed. I made the planner check that path and look for another route to the same grasp if it found an obstruction. At 100k steps, PPO scored **74/100** with the baseline approach and **88/100** with the corrected approach on the same scenes.
+Prisms exposed a different problem. With placement search off, the robot relied on the generator’s release pose. It lifted all 25 prisms, but each touched a wall before release. Only **5/25** placements succeeded. When I repeated the same pickups and shifted the arm’s target towards the centre of the opening, the robot placed **16/25**.
 
-I then trained the generator to offer four grasp and release pairs. A neural **ranker** ordered them, and the planner used the first pair it could reach. One PPO policy corrected the arm throughout the motion. Its **acquisition head** adjusted finger positions as the hand closed, the force network controlled the squeeze, and the release head adjusted the opening effort.
+I gave PPO a **placement head** with two outputs so it could shift the target horizontally during the carry and descent. Following [Ng, Harada and Russell’s work on reward shaping](https://people.eecs.berkeley.edu/~russell/papers/icml99-shaping.pdf), I rewarded progress as the object moved inside, gained support and settled after release.
 
-The force network began by copying the baseline’s grip commands. After about 12k steps I froze the part that processed the hand and object state. At 50k I retrained the generator with successful PPO attempts alongside the baseline examples. With dimensions varied by **±10%**, the **92/100 controller** placed every carton (18/18), bottle (30/30) and prism (26/26), plus 18/26 mugs at 100k. Four mugs slipped during the carry and four failed at pickup or lift.
+The wrist could reach its target while a prism still caught the rim. I used the way the object sat in the hand at lift-off to guide the arm by the object’s centre and planned tilt. With a fixed starting angle and opening, the controller placed **90/100** objects, including **24/25 prisms**.
 
-A separate run kept the generator fixed and started training the arm earlier. It reached **91/100** at 25k. Refitting the generator once more with the 92/100 policy held fixed also gave **91/100**. I saw little reason to keep retraining the generator.
+## What changed when I rotated the objects
 
-## Why the hand missed L-block pickups
+Rotating a bottle barely changes where the fingers land. Rotating an L-block can leave a finger closing on empty space. When I varied both the starting angle and the opening, a generator trained on the new scenes placed **37/100** objects at 50k. I returned to analytical grasp search so the planner could check each pad against the actual surface.
 
-I replaced cartons and mugs with cups and L-blocks, kept bottles and prisms, and widened the size range to **±20%**. A fresh run with the same architecture and a fixed generator placed **78/100** objects at 100k, including just **14/25 L-blocks**.
+To isolate placement from the need to turn an object to fit, I sampled openings that left at least 5 mm on each side when the object was centred at its planned descent angle. The robot still had to align it.
 
-Five blocks barely left the table. PPO asked the fingers to close, but the motor controller pulled unloaded fingers back towards their earlier positions. I fixed the opposing commands so the fingers could keep closing until they made contact. The saved policy then placed four of those five blocks, raising the full score to **83/100**. A fresh run reached **88/100 at 100k**, including **22/25 L-blocks**.
+Even a small shift in the hand could use up that clearance. I measured how far the object moved and turned relative to the hand after lift-off. I used its current position in the hand to predict the gaps to all four walls at rim entry and release. PPO could now adjust the carry before the object reached the rim. During descent, overhang drew a larger penalty as the object approached the opening.
 
-The grip could still weaken as the rest of the policy learned. Restoring the baseline-trained force network in an earlier replay had rescued two L-block pickups. I used that result to build a **protected-force controller**. I froze the network as a **grip reference**. It still predicted effort at every step, and PPO learned how much to add or subtract. With those corrections it placed **31/50** objects, compared with **27/50** when I switched them off.
+By then, two branches of the policy were correcting the arm. I tested whether a single branch could handle all the corrections and measured the contribution of each placement and grip component in separate training runs.
 
-I combined that grip reference and correction with the arm, acquisition and release controls from the 92/100 controller. This gave me the **merged controller**.
+| Controller at 100,000 steps | Placements on the same 100 scenes |
+|---|---:|
+| Full controller | 79 |
+| Without predicted rim clearance | 54 |
+| Without the placement head | 44 |
+| Without the frozen grip reference | 46 |
+| With one actor branch instead of two | 75 |
 
-## Letting PPO steer the object into the opening
+I kept the grip reference, clearance estimates and placement head. I chose the single branch because it used about a third fewer trainable parameters at a cost of four placements in this comparison.
 
-I switched off placement search to see how well the merged controller could use the generator’s release pose. To speed up grasp fitting, I trained the generator on examples from level 1, which allows a quarter of the fitting steps used at level 4 in the earlier runs.
+The planner already checked surface geometry, so I tested whether the networks needed it too. At 50,000 steps, removing the actor’s surface encoder raised the score from **63 to 70**. Removing the grip reference’s encoder kept it at **70**.
 
-The robot lifted all 25 prisms, but every prism touched a wall before release. Only **5/25** placements succeeded. When I replayed the same pickups and shifted the arm’s target towards the centre of the opening, the robot placed **16/25**, including the original five.
+## Bringing the grip and the object’s motion together
 
-That was the reason for the **placement head**. Its two outputs let PPO shift the carry target left or right and forward or back. PPO could see the gap to each edge, including how far the object overhung it. I rewarded progress towards getting it inside, upright and supported, then letting go and allowing it to settle. I measured progress through changes in the placement score between steps, drawing on [Ng, Harada and Russell’s work on reward shaping](https://people.eecs.berkeley.edu/~russell/papers/icml99-shaping.pdf).
+That last controller placed just **13/25 L-blocks**. In one grasp the thumb lay flat against the block while an opposing finger barely caught an edge. Even a firm pinch at one end left the block free to pivot. I revised the search to check how much of each pad the surface supported. Among distinct grips with good support, the ranker favours a pinch that passes close to the object’s centre of mass.
 
-A bonus for first entering the opening reduced the 50k score from **82 to 78**. Requiring rim clearance for descent credit and penalising pressure on the wall reduced the 100k score from **84 to 78**. I kept the simpler reward.
+With the new grasps, I collected 128 baseline pickups in which the object stayed in the hand until release. I trained the grip reference on 96 and used 32 to select its weights. The resulting controller placed **76/100** objects.
 
-With a generator trained on 128 successful baseline examples and both the generator and grip reference frozen, PPO reached **89/100 at 250k**. The analytical baseline placed **50/100** on the same scenes. Trying other proposals from the generator rescued five of the 11 failures, all L-blocks.
+At that point, PPO made two separate corrections to the grip. One used the actor’s view of the task and the other used movement in the hand. Neither saw the effort the reference had already requested. I combined all three inputs in one **grip correction network**. It could now learn how much to change each finger’s effort given both the current squeeze and the object’s response.
 
-## What changed when I turned the objects
-
-Every object in that test started at 90°, with a 207 × 205 mm opening. Even then, the wrist could reach its target while a prism caught the rim. I changed the inverse kinematics to account for how the object sat in the hand at lift-off. The arm tracked the object’s planned centre and tilt while allowing it to turn about its own axis. A fresh run with this **planned-tilt controller** reached **90/100** at 50k, including **24/25 prisms**.
-
-I then varied the starting angle and the opening dimensions. Turning a bottle barely changes where the fingers land. Turning an L-block can leave a finger closing on empty space. A generator trained on the varied scenes gave **37/100** at 50k. A run with analytical grasp search and learned turning reached **69/100** on the same scenes. Both changes could have helped. I kept analytical search because I could inspect where each finger would land.
-
-Some objects fit through the opening at their pickup angle but would catch the rim at the angle shown in the demonstration. To study placement separately, I kept the random angles and opening sizes but required at least **5 mm per side** when the object was centred at the planned descent angle. The robot still had to line it up.
-
-## What the hand could tell PPO before release
-
-An L-block that shifted in the hand could now hit the rim even if the wrist followed the plan. I gave the grip correction six measurements of how far the object had shifted and turned relative to the hand since lift-off. I also penalised losing the grip or letting the object turn too far during the carry.
-
-From the way the object sat in the hand, I estimated the gaps to all four walls at rim entry and at release. The placement head could use those estimates before the object reached the rim. As it descended, the penalty for overhang increased. This controller placed **79/100 at 100k** and **81/100 at 200k**, including **19/25 L-blocks** at 200k.
-
-I then removed one component at a time. At 100k, removing the clearance estimates reduced the score from 79 to **54**. Removing the placement head gave **44**, and learning effort without the grip reference gave **46**. I kept all three.
-
-Two branches of the policy had been correcting the arm. A **single actor** scored **75/100** at 100k with about a third fewer trainable parameters. I chose it for the next experiments. With a revised grasp search, it scored **63/100** at 50k with the surface point encoder and **70/100** without it. Removing the grip reference’s own point encoder also gave **70/100**. I kept the surface geometry in the planner and used numerical measurements in both networks.
-
-## Where the fingers landed on an L-block
-
-That last run placed just **13/25 L-blocks**. Looking down on a block, I could see the thumb lying flat against one face while an opposing finger barely caught an edge. Even a firm pinch at one end left the other end free to tip.
-
-I changed the search to find opposing surfaces with room for the pads. The **grasp ranker** favours broad pad contact. To compare grips with similar support, it draws a line from the thumb to the opposing fingers as seen from above. A line closer to the object’s centre of mass scores better. The planner checks up to four approaches and takes the first feasible one. It uses the same geometry checks for every shape, without simulating a pickup to score it.
-
-## Training the released model
-
-Moving a finger changes how hard it needs to push. I had been reusing effort records from a fixed opening and starting angle, so I collected new examples with the current grasp search. At first I kept every episode that contained effort samples. That run placed **80/100** objects at 50k, but inspecting the records showed that I was teaching the hand to copy grips that later failed.
-
-I wanted examples of a sustained hold even when the baseline missed the placement. I now require a lift of at least **10 mm** clear of the table. I check hand contact every **50 ms** until release and discard the episode if the hand loses the object. Of the **128 accepted episodes**, I use 24 per shape to train the grip reference and eight per shape to check its predictions. I freeze the network at the epoch with the lowest error on those 32 held-out episodes.
-
-For the released model, I used the [hand calibration script](controller/hand_calibration.py) to set how strongly the finger motors respond to grip and release corrections. I also corrected the critic, the network that estimates future reward. It now uses the same measurements of movement in the hand when PPO collects experience and when it updates the policy.
-
-At **50,176 training steps**, the [released model](runs/production) placed **76 of 100 objects** in [validation](runs/production/evaluations/summary.csv). Two of the 24 failures occurred during planning. L-blocks remained the hardest to place. Since the effort records, calibration and critic all changed between runs, I can’t attribute the difference to any one of them.
+I kept the frozen reference and trained a fresh PPO policy. At **50,176 steps**, the [released controller](runs/production) placed **78/100** objects on the [same validation scenes](runs/production/evaluations/summary.csv).
 
 | Bottle | Cup | Triangular prism | L-block | Total |
 |---:|---:|---:|---:|---:|
-| 21/25 | 21/25 | 18/25 | 16/25 | **76/100** |
+| 21/25 | 19/25 | 21/25 | 17/25 | **78/100** |
 
-## How the controller works today
-
-The demonstration supplies the motion. The planner chooses a grasp and finds a path. One PPO actor learns corrections from a shared reward. The same seven finger commands change purpose as the hand closes, holds the object and lets go.
-
-| Component | Type | What it does |
-|---|---|---|
-| Grasp search and ranker | Geometry algorithms | Find supported grips and try balanced approaches first. |
-| Motion planner | Path planning and inverse kinematics | Plans the approach and tracks the object’s position and tilt during the carry. |
-| Single actor | Neural network | Processes 205 robot and task measurements for the control heads. |
-| Arm corrections | PPO outputs | Adjust seven arm joint targets. |
-| Acquisition head | PPO outputs | Adjusts finger positions until the hand takes hold. |
-| Grip reference | Frozen neural network | Predicts effort for seven finger joints from 198 measurements. |
-| Grip correction | PPO outputs | Adjusts the reference effort as the object shifts in the hand. |
-| Placement head | PPO outputs | Shifts the carry target horizontally to clear the rim. |
-| Release head | PPO outputs | Adjusts the effort used to open the fingers. |
+The [controller diagram](README.md#how-the-controller-works) shows how the plan, grip reference and learned corrections work together. [Replay both controllers](README.md#replay-a-controller) on seed `97003` to follow a prism from pickup to release.

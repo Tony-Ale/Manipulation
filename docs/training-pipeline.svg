@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="986" viewBox="0 0 1120 986" role="img" aria-labelledby="title desc">
   <title id="title">How the robot learns to pick and place</title>
-  <desc id="desc">The baseline ranks grasps, checks up to four approach paths and adapts the demonstration to the scene. Its grip effort records train a frozen reference. One PPO actor corrects the planned motion every 50 milliseconds. Acquisition, grip and release share seven finger outputs. Grip combines the frozen prediction with corrections from the actor and in-hand motion. Seven arm outputs and two placement outputs complete the action. From lift-off to release, the placement head adds a correction to each horizontal shift. The same network reads two opposing projected rim gaps per axis and maps them through 32 hidden units to one correction. One critic estimates the return for the whole task.</desc>
+  <desc id="desc">The baseline ranks grasps, checks up to four approach paths and adapts the demonstration to the scene. Its grip effort records train a frozen reference. One PPO actor corrects the planned motion every 50 milliseconds. Acquisition, grip and release share seven finger outputs. The grip correction network combines 128 actor features, seven frozen reference efforts and six measurements of in-hand motion. It passes these 141 inputs through 64 tanh units and adds its seven corrections to the reference efforts. Seven arm outputs and two placement outputs complete the action. From lift-off to release, the placement head adds a correction to each horizontal shift. The same network reads two opposing projected rim gaps per axis and maps them through 32 hidden units to one correction. One critic estimates the return for the whole task.</desc>
   <defs>
     <style>
       text { font-family: "Segoe UI", Arial, sans-serif; fill: #1c3449; text-anchor: middle }
@@ -115,23 +115,22 @@
     <text x="364.5" y="423" class="label">Grip reference</text>
     <text x="364.5" y="446" class="dims">198 → 128 → 128 → 7</text>
     <path d="M470 429H774V466" class="flow"/>
+    <circle cx="632.5" cy="429" r="3" fill="#42596a"/>
+    <path d="M632.5 429V443" class="flow"/>
 
-    <rect x="533" y="454" width="199" height="58" rx="6" class="learn"/>
-    <text x="632.5" y="478" class="label">Grip</text>
-    <text x="632.5" y="499" class="note">Effort correction</text>
+    <rect x="533" y="446" width="199" height="74" rx="6" class="learn"/>
+    <text x="632.5" y="468" class="label">Grip correction</text>
+    <text x="632.5" y="490" class="dims">141 → 64 → 7</text>
+    <text x="632.5" y="510" class="small">Tanh hidden layer</text>
     <path d="M732 483H757" class="flow"/>
     <circle cx="774" cy="483" r="14" fill="white" stroke="#42596a" stroke-width="1.8"/>
     <path d="M767 483H781 M774 476V490" class="line"/>
     <path d="M788 483H814" class="flow"/>
 
-    <rect x="24" y="504" width="198" height="64" rx="6" class="input"/>
-    <text x="123" y="530" class="label">In-hand motion</text>
-    <text x="123" y="553" class="small">Pose change since lift</text>
-    <path d="M222 536H256" class="flow"/>
-    <rect x="259" y="504" width="211" height="64" rx="6" class="learn"/>
-    <text x="364.5" y="530" class="label">Grip feedback</text>
-    <text x="364.5" y="553" class="dims">6 → 7</text>
-    <path d="M470 536H774V500" class="flow"/>
+    <rect x="24" y="504" width="446" height="64" rx="6" class="input"/>
+    <text x="247" y="530" class="label">6 in-hand motion measurements</text>
+    <text x="247" y="553" class="note">Object shift and rotation since lift-off</text>
+    <path d="M470 536H632.5V523" class="flow"/>
 
     <rect x="533" y="556" width="199" height="58" rx="6" class="learn"/>
     <text x="632.5" y="580" class="label">Release</text>

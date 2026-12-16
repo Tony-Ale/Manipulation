@@ -34,10 +34,14 @@ class SeatedFeedbackPolicy(BasePolicy):
         offset_value = torch.nn.Linear(12, 1)
         self.placement_head = PlacementReadout(width)
         self.offset_value = offset_value
-        self.grip_feedback = torch.nn.Linear(6, 7, bias=False)
+        self.grip_correction = torch.nn.Sequential(
+            torch.nn.Linear(self.native.mlp_extractor.latent_dim_pi + 7 + 6, 64),
+            torch.nn.Tanh(),
+            torch.nn.Linear(64, 7),
+        )
         self.feedback_value = torch.nn.Linear(6, 1, bias=False)
         for layer in (self.placement_head, self.placement_head.geometry[-1], self.offset_value,
-                      self.grip_feedback, self.feedback_value):
+                      self.grip_correction[-1], self.feedback_value):
             torch.nn.init.zeros_(layer.weight)
             if layer.bias is not None:
                 torch.nn.init.zeros_(layer.bias)
@@ -67,13 +71,9 @@ class SeatedFeedbackPolicy(BasePolicy):
         self.native.set_phase(native_obs)
         encoded = self.native.extract_features(native_obs, phase_known=True)
         actor = self.native.mlp_extractor.forward_actor(encoded)
-        native = self.native._get_action_dist_from_latent(actor)
         delta = obs['held_pose_delta']
-        normal = native.distribution
-        correction = (self.grip_feedback(delta) * self.native.action_net.scale[7:]
-                      * self.native.force_mean_gain * self.native.active_grip)
-        means = torch.cat((normal.mean[:, :7], normal.mean[:, 7:] + correction), dim=1)
-        native.distribution = torch.distributions.Normal(means, normal.stddev)
+        native = self.native._get_action_dist_from_latent(
+            actor, grip_head=self.grip_correction, held_pose_delta=delta)
 
         features = torch.cat((actor, placement), dim=1)
         noise = torch.nn.functional.normalize(torch.cat((features, torch.ones_like(features[:, :1])), dim=1))

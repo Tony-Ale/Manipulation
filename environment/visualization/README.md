@@ -1,16 +1,14 @@
-# Shared viewer
+# Replay and record a scene
 
-Set `viewer.mode` in `configs/environment.yaml` to `live`, `record`, `both`
-or `"off"`, then run `python -m environment.run`.
+Set `viewer.mode` in [configs/environment.yaml](../../configs/environment.yaml), then run `python -m environment.run` from the repository root. The [replay guide](../../README.md#replay-a-controller) explains how to choose a controller and seed.
 
-P pauses/resumes. N advances one controller tick. Native mouse controls orbit,
-pan and zoom. Closing the window records an interruption, not task success.
-A viewer slowdown never skips physics steps.
+| Mode | What happens |
+|---|---|
+| `live` | Watch the simulation in a window. |
+| `record` | Save a video without opening a window. |
+| `both` | Watch and record the same scene. |
+| `"off"` | Run without a window or recording. |
 
-The viewer uses isolated display copies. Camera controls and mouse perturbations
-cannot change the executing simulation. This is inspection, not teleoperation.
+Press **P** to pause or resume. Press **N** to advance one controller tick and pause. Use the mouse to orbit, pan or zoom. Camera controls affect only the display. Closing the window interrupts the episode.
 
-All camera, timing, recording and display settings are in the environment YAML.
-The run output directory contains the video and visualization metadata.
-Other consumers use the same `Visualizer(model, data, config, output)`,
-calling `before_step`, `update` and `close`; `frame` returns an RGB image.
+Recordings follow simulation time. The viewer saves `execution.mp4` and `visualization.json` in a timestamped folder under `outputs/baseline/`, with a subfolder for each controller. Change `output` to choose the root folder and `viewer.video_name` to rename the video.

@@ -1,8 +1,8 @@
 {
   "experiment": {
     "name": "single_actor",
-    "output_root": "runs",
-    "run_id": null
+    "output_root": ".",
+    "run_id": "train"
   },
   "resume": null,
   "seed": 43,
@@ -13,7 +13,7 @@
   },
   "total_timesteps": 50000,
   "force_learning": {
-    "reference": null,
+    "reference": "../production/grip/reference.pt",
     "episodes": 128,
     "learning_rate": 0.0003,
     "pretrain_epochs": 512,

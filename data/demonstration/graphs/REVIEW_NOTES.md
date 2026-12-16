@@ -1,26 +1,15 @@
-# Stage 5 verification
+# Contact and grasp review
 
-- Full regression suite: **105 passed** (`.venv/Scripts/python -m pytest -q`).
-- Stage 5 tests: **25 passed**, including a real synthetic-video encode/decode
-  round-trip and deterministic reconstruction using the saved pilot inputs.
-- Completed pilot: five graphs, nine phases, 451 frames; 324 provisional poses,
-  127 missing poses, four disconnected valid runs. No poses interpolated.
-- Review video: all 451 encoded frames decoded successfully at 1500 x 812.
-- Inspected `graph_sequence.png`, `keyframe_0357.jpg` and `grasp_annotation.png`.
-  Text is readable; frame 357 shows the held carton inside the container while
-  explicitly reporting its missing pose. The surface cue marks the thumb area,
-  not a falsely reconstructed fingertip contact.
-- Saved `plan.json` passes the final graph validator. All input file hashes in
-  its provenance still match their source files. No Stage 2/3/4 inputs changed.
-- Object-relative surface cue: approximately [93.43, 89.00, 16.66] mm in the
-  Stage 4 carton frame. All eight 15-pixel perturbations intersect the assumed
-  face; largest local displacement is 5.58 mm. **This is not measured accuracy**
-  and excludes camera, pose, face and hidden-contact uncertainty.
-- The first CLI attempt caught a relative video-path issue in the copied Stage 3
-  annotations before creating output. The builder now resolves the original
-  annotation file and verifies it against Stage 4's recorded hash.
+## How the hand held the carton
 
-Stage 5 representation is complete. Metric calibration remains unaccepted;
-support geometry, motion gaps, opposing finger contact, gripper orientation and
-robot-frame alignment remain unresolved. No Stage 6 retargeting or robot execution
-was performed, and none is implied by the successful graph validation.
+At frame 177, the visible thumb marks one side of the human grasp. Projecting the [labelled pixel](../../annotations/keyframes.json) onto the assumed front face places it at approximately **(93.43, 89.00, 16.66) mm** in carton coordinates.
+
+Moving the label by 15 pixels in eight directions kept every projection on that face. The largest shift was 5.58 mm. This check measures how sensitive the estimate is to the chosen pixel. The robot’s [grasp search](../../../controller/grasp_search.py) chooses its own finger contacts and wrist angle.
+
+## How placement was recorded
+
+At frame 357, the rim hides the bottom of the carton. The graph records support inside the container as an inference from the visible placement. Contacts between the hand and the floor or container remain unknown.
+
+The [reconstruction](../reconstruction/REPORT.md) has a gap from frame 305 to 386. The graph leaves the carton pose empty at frame 357. The [exported reference](../reference.json) fills that frame by interpolating between frames 304 and 387 and marks its origin as `pchip_slerp_inference`.
+
+[Task plan](REPORT.md) · [Graph and export guide](../../../controller/demonstration/graphs/README.md)

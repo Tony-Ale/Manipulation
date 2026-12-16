@@ -1,23 +1,36 @@
-# Track the pilot demonstration
+# Track the carton and container
 
-Lucas–Kanade optical flow follows six marked carton corners and four points on the container rim. Reviewed labels identify occlusions, correct tracks and mark when grasp, lift and release occurred. The published run processed all 451 frames. [Tracking report](../../../data/demonstration/tracking/REPORT.md)
+Lucas–Kanade optical flow follows six carton corners and four points on the container rim. Manual labels mark when a point disappears, where it reappears and when the hand grasps or releases the carton.
 
-## Reproduce the tracks
+The [saved observations](../../../data/demonstration/tracking/observations.json) and [event times](../../../data/demonstration/tracking/events.json) are ready for [3D reconstruction](../reconstruction/README.md) and [task graphs](../graphs/README.md).
 
-From the project root, use the original `Humaniod project/pilot.mp4` and the [reviewed tracking labels](../../../data/annotations/tracking.json). Each command takes a fresh output directory.
+## Repeat the tracking
 
-| Step | Command | Result |
-| --- | --- | --- |
-| Inspect frames when preparing labels (optional) | `python -m controller.demonstration.tracking.review --output outputs/tracking/crops --times 0 7.5 8.5 10 13 14` | Numbered crops for checking the labels against the source video. |
-| Track points | `python -m controller.demonstration.tracking.optical_flow --output outputs/tracks` | `raw_tracks.npz` with point coordinates, visibility and source timestamps, alongside the input labels and run metadata. |
-| Export reviewed observations | `python -m controller.demonstration.tracking.export --run outputs/tracks --output outputs/tracking/review` | `observations.json` for pose reconstruction and `events.json` for the task plan. The review video and report show coverage and errors on reserved manual checks. |
+Use the original `Humaniod project/pilot.mp4`. The tracker checks the recording against the hash in [tracking.json](../../../data/annotations/tracking.json). Run both commands from the repository root with new output folders.
 
-## Editing the labels
+```powershell
+python -m controller.demonstration.tracking.optical_flow --output outputs/tracks
+python -m controller.demonstration.tracking.export --run outputs/tracks --output outputs/tracking
+```
 
-In [tracking.json](../../../data/annotations/tracking.json), all points start at frame zero. Under `points`, enter each point's full-resolution pixel coordinates in `seed_uv_px`. Carton corners also have measured 3D coordinates in metres. The flexible container rim has only image coordinates.
+The first command saves `raw_tracks.npz`. The second exports `observations.json`, `events.json` and `tracking_review.mp4`. The [tracking report](../../../data/demonstration/tracking/REPORT.md) shows how often each corner stayed visible and how closely the tracks matched the reserved labels.
 
-Group labels from the same frame under one `frame` and `source_seconds` entry. Use `corrections` to restart lost tracks and `checks` to measure tracking error. In `invalid_intervals`, list all points hidden for the same reason from the start frame through the end frame. Their exported positions stay empty.
+## Review or edit the labels
 
-Rerun tracking if you change the video, crop, points, initial positions, corrections or occlusion intervals. Changes to event times or reserved checks only require a new export.
+For a closer look at selected times, extract numbered crops from the original recording.
 
-When reading the review movie, use the displayed frame ID and source timestamp to find the corresponding observation. The movie plays at a constant frame rate, while the source recording has variable timing.
+```powershell
+python -m controller.demonstration.tracking.review --output outputs/crops --times 0 7.5 8.5 10 13 14
+```
+
+Use the frame IDs and source timestamps in `manifest.json`. Frame numbering starts at zero. Add each crop’s top-left offset to its local pixel coordinates before entering them in `tracking.json`.
+
+| Field | What to enter |
+|---|---|
+| `points` | Frame-zero pixels in `seed_uv_px`. Include 3D coordinates in metres for carton corners. |
+| `invalid_intervals` | Hidden points, the first and last affected frames and the reason. Their exported coordinates stay empty. |
+| `corrections` | A visible point’s position to restart a lost track. |
+| `checks` | Labels for measuring tracking error. Each point and frame pair can serve as a check or a correction, never both. |
+| `events` | Frame ranges for grasp, lift-off, transport, placement and release. |
+
+If you change only `checks` or `events`, repeat the export. For changes to the recording, crop, points, corrections or visibility, rerun both commands.
