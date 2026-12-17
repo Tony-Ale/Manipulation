@@ -17,9 +17,7 @@ The robot model, [demonstration reference](data/demonstration/reference.json) an
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements-lock.txt
-python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.14.1+cpu"
-python -m pip install -e ".[rl,test]"
+pip install -r requirements.txt
 ```
 
 Run `python -m pytest -q` to check the installation. To speed up collision checks on Windows, install Clang and LLD and run `python -m controller.build_native`.
