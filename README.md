@@ -20,7 +20,9 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-Run `python -m pytest -q` to check the installation. To speed up collision checks on Windows, install Clang and LLD and run `python -m controller.build_native`.
+Run `python -m pytest -q` to check the installation.
+
+**Clang and LLD are optional.** For faster collision checks on Windows, install both and run `python -m controller.build_native`.
 
 ## Replay a controller
 
