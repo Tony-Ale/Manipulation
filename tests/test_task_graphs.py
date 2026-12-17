@@ -13,20 +13,17 @@ from controller.demonstration.reference import prepare_demonstration
 from controller.demonstration.tracking import data as tracking_data
 
 
-@pytest.mark.parametrize("rebuild_poses", [False, True], ids=["published-poses", "numerical-reconstruction"])
-def test_reviewed_inputs_rebuild_the_simulation_reference(tmp_path, monkeypatch, rebuild_poses):
+def test_reviewed_inputs_rebuild_the_simulation_reference(tmp_path, monkeypatch):
     data = Path(__file__).resolve().parents[1] / "data"
     pilot = data / "demonstration"
     def require_no_video(path):
         pytest.fail(f"Rebuilding from recorded observations tried to read {path}")
     monkeypatch.setattr(tracking_data, "sha256", require_no_video)
-    poses = pilot / "reconstruction"
-    if rebuild_poses:
-        poses = tmp_path / "reconstruction"
-        summary = reconstruct(pilot / "tracking/observations.json", pilot / "calibration/camera.json",
-                              data / "annotations/tracking.json", data / "annotations/container.json",
-                              poses, render=False)
-        assert summary["diagnostic_valid_frames"] == 324
+    poses = tmp_path / "reconstruction"
+    summary = reconstruct(pilot / "tracking/observations.json", pilot / "calibration/camera.json",
+                          data / "annotations/tracking.json", data / "annotations/container.json",
+                          poses, render=False)
+    assert summary["diagnostic_valid_frames"] == 324
     output = tmp_path / "graphs"
     run(pilot / "tracking", poses, data / "annotations/keyframes.json",
         output, render=False, source_annotations=data / "annotations/tracking.json")

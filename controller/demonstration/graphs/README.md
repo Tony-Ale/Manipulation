@@ -1,16 +1,26 @@
 # Build the task graphs and simulation reference
 
-The [3D path](../reconstruction/README.md) describes how the carton moved. The [event times](../../../data/demonstration/tracking/events.json) identify when the hand took hold and let go. The task graphs connect these events to the motion and record the contacts inferred from the video.
+The [3D path](../reconstruction/README.md) describes how the carton moved. The builder reads the [event labels](../../../data/annotations/tracking.json) and looks up the timestamp of each event’s first and last frame. The task graphs connect these events to the motion and record the contacts inferred from the video.
 
 ## Build the plan
 
-Run this command from the repository root with a new output folder. It uses the included tracking and reconstruction data.
+First [rebuild the trajectory](../reconstruction/README.md#rebuild-from-the-included-data). Then run this command from the repository root with a new output folder.
 
 ```powershell
 python -m controller.demonstration.graphs.run --output outputs/graphs --no-render
 ```
 
-If you rebuilt the trajectory, append `--reconstruction outputs/reconstruction`. If you also repeated tracking, append `--tracking outputs/tracking`. The builder checks that the labels, observations, poses and timestamps agree. Omit `--no-render` to generate a visual review from the original `pilot.mp4`.
+The builder reads `trajectory.json` and `inputs.json` from `outputs/reconstruction` by default. Supply the same inputs you used for reconstruction. The builder checks their hashes and frame times before writing the plan.
+
+| If you changed | Add |
+|---|---|
+| Reconstruction folder | `--reconstruction path/to/reconstruction` |
+| Camera fit | `--camera outputs/calibration/camera.json` |
+| Tracks | `--tracking outputs/tracking` |
+| Tracking labels | `--source-annotations path/to/tracking.json` |
+| Container measurements | `--reference path/to/container.json` |
+
+Omit `--no-render` to generate a visual review from the original `pilot.mp4`.
 
 ## Review the five keyframes
 
@@ -26,7 +36,7 @@ Each [labelled keyframe](../../../data/annotations/keyframes.json) produces one 
 
 Each graph links the carton, container, floor and grasp to a shared trajectory. Contact values are `true`, `false` or `null` for unknown. The plan assumes the container stays on the floor throughout.
 
-The thumb label at frame 177 gives an approximate contact point. The robot’s [grasp search](../../grasp_search.py) chooses the finger positions. The [graph report](../../../data/demonstration/graphs/REPORT.md) explains why frame 357 records placement even though too few corners are visible to estimate a pose.
+The thumb label at frame 177 gives an approximate contact point. The robot’s [grasp search](../../grasp_search.py) chooses the finger positions. At frame 357, the rim hides too many corners to estimate the carton’s pose. The graph records the visible placement and leaves the pose empty until export.
 
 ## Export the reference
 

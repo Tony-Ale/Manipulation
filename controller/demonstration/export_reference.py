@@ -36,21 +36,21 @@ def build_reference(plan, plan_hash):
     rows = plan["trajectory"]
     validate_trajectory(rows)
     validate_plan(plan)
-    observed = np.array([row["pose_valid_for_diagnostics"] for row in rows])
+    observed = np.array([row["T_camera_carton"] is not None for row in rows])
     if not (observed[0] and observed[-1]):
         raise ValueError("The first and last poses must be observed to fill gaps without extrapolation")
 
     times = np.array([row["timestamp_seconds"] for row in rows])
     poses = np.empty((len(rows), 4, 4))
-    poses[observed] = [row["T_camera_carton"]["matrix"] for row in rows if row["pose_valid_for_diagnostics"]]
+    poses[observed] = [row["T_camera_carton"] for row in rows if row["T_camera_carton"] is not None]
     if not observed.all():
         poses[~observed] = _interpolate_poses(times[observed], poses[observed], times[~observed])
 
-    # Interpolate in camera coordinates, then express the motion relative to the fixed container.
-    first_in_container = rows[0]["T_container_carton_approximate"]
-    if first_in_container is None:
-        raise ValueError("The first pose must locate the carton relative to the container")
-    camera_from_container = poses[0] @ np.linalg.inv(check_transform(first_in_container["matrix"]))
+    # Keep the reference anchored to the first observed carton pose.
+    if plan["T_container_camera"] is None:
+        raise ValueError("A fitted container transform is required to export the reference")
+    first_in_container = check_transform(plan["T_container_camera"]) @ poses[0]
+    camera_from_container = poses[0] @ np.linalg.inv(first_in_container)
     relative_poses = np.linalg.inv(camera_from_container) @ poses
     objects = {node["id"]: node for node in plan["graphs"][0]["nodes"]}
     return {
@@ -62,10 +62,10 @@ def build_reference(plan, plan_hash):
         "container_dimensions_m": objects["container"]["inside_dimensions_m"],
         "wall_floor_thickness_m": objects["container"]["wall_floor_thickness_m"],
         "frames": [
-            {"frame": row["frame"], "timestamp_seconds": row["timestamp_seconds"],
+            {"frame": index, "timestamp_seconds": row["timestamp_seconds"],
              "T_reference_carton": pose.tolist(), "metric_valid": False,
              "origin": "raw_image_pose_estimate" if valid else "pchip_slerp_inference"}
-            for row, pose, valid in zip(rows, relative_poses, observed, strict=True)
+            for index, (row, pose, valid) in enumerate(zip(rows, relative_poses, observed, strict=True))
         ],
     }
 

@@ -4,7 +4,7 @@ The solver estimates the carton’s position and orientation from its measured d
 
 ## Rebuild from the included data
 
-Run this command from the repository root with a new output folder. The `--no-render` option lets you use the saved measurements without the original video.
+Run this command from the repository root to create `outputs/reconstruction`, the folder the [graph builder](../graphs/README.md) reads by default. Choose a new folder for each run. The `--no-render` option lets you use the saved measurements without the original video.
 
 ```powershell
 python -m controller.demonstration.reconstruction.run --output outputs/reconstruction --no-render
@@ -22,13 +22,13 @@ If you repeated [camera calibration](../calibration/README.md) and [tracking](..
 
 The [pose solver](pose.py) uses [OpenCV’s perspective-n-point methods](https://docs.opencv.org/4.12.0/d5/d1f/calib3d_solvePnP.html). It checks how closely projected corners match the tracks, rejects ambiguous poses and screens sudden jumps between consecutive frames. It smooths each continuous segment separately.
 
-In the [pilot reconstruction](../../../data/demonstration/reconstruction/REPORT.md), **324 of 451 frames** had enough visible corners for a pose estimate. The remaining 127 stay empty until [reference export](../graphs/README.md).
+In the pilot recording, **324 of 451 frames** had enough visible corners for a pose estimate. The remaining 127 stay empty until [reference export](../graphs/README.md).
 
-- `trajectory.json` stores raw and smoothed poses. `T_camera_carton` maps the carton into camera coordinates. `T_container_carton_approximate` gives its pose relative to the container.
-- `inputs.json` records the camera, dimensions, thresholds and input hashes. Keep it with `trajectory.json` for the next stage.
-- `pose_checks.json` compares projections with reserved manual labels. `support_checks.json` compares the carton’s lowest corner with the estimated floor height.
+- `trajectory.json` stores a timestamp and a carton pose (`T_camera_carton`) for each frame. A `null` pose marks a gap. The container stays fixed, so the file stores its transform once. Multiply `T_container_camera` by `T_camera_carton` to express a pose relative to the container.
+- `inputs.json` records the source hashes, OpenCV version and reconstruction thresholds. Keep it with `trajectory.json` and use the same source files to build the task graphs.
+- `pose_checks.json` records camera sensitivity, smoothed poses, rejected candidates and projection errors against reserved labels. `support_checks.json` compares the carton’s lowest corner with the estimated floor height.
 
-Translations use metres and quaternions use XYZW order. The carton origin is corner A on the top face. The container origin lies on the inside floor below the back rim corner. Treat depth as approximate given the [camera calibration results](../../../data/demonstration/calibration/REPORT.md).
+Translations use metres. The carton origin is corner A on the top face. The container origin lies on the inside floor below the back rim corner. Treat depth as approximate given the [camera calibration results](../calibration/README.md#repeat-the-camera-fit).
 
 With the original `pilot.mp4`, omit `--no-render` to inspect the raw pose overlays in `reprojection.mp4` and the path in `trajectory_3d.png`.
 

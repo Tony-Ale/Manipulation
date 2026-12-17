@@ -2,7 +2,11 @@
 
 This project teaches a simulated Unitree G1 to pick up and place objects in MuJoCo. An ORION-inspired planner adapts the motion from [one video of a person placing a carton](Humaniod%20project/pilot_compressed.mp4). A policy trained with Proximal Policy Optimisation (PPO) corrects the robot’s reach, grip and placement as it moves.
 
-The [released controller](runs/production) placed **78 of 100 objects** in validation across four shapes, varied starting poses and different container openings.
+The [PPO controller](runs/production) placed **86/100** objects, double the analytical baseline’s **43/100**. Validation covered four object types, varied starting poses and different container openings.
+
+![The Unitree G1 picks up a bottle, cup, triangular prism and L-block and places each in a container.](docs/pick-and-place.gif)
+
+[Watch at normal speed (1080p MP4, 22 seconds)](docs/pick-and-place.mp4) · The preview plays at 2× speed.
 
 [Research story and papers](FROM_ORION_TO_LEARNED_MANIPULATION.md) · [ORION comparison](ORION_IMPLEMENTATION_COMPARISON.md) · [Controller diagram](#how-the-controller-works) · [Train or resume](#train-or-resume)
 
@@ -26,7 +30,7 @@ Run `python -m pytest -q` to check the installation. To speed up collision check
 python -m environment.run
 ```
 
-The viewer opens with the baseline. Edit [configs/environment.yaml](configs/environment.yaml) and rerun the command to change the replay. Try seed `97003` for a triangular prism.
+The viewer opens with the baseline. Edit [configs/environment.yaml](configs/environment.yaml) and rerun the command to change the replay.
 
 | Replay | `run.controller` | `run.compare` |
 |---|---|---|
@@ -34,15 +38,19 @@ The viewer opens with the baseline. Edit [configs/environment.yaml](configs/envi
 | Trained policy only | `baseline_ppo` | `false` |
 | Baseline, then PPO on the same scene | `baseline` | `true` |
 
-`run.checkpoint` points to `runs/production`. To replay another policy, supply a trusted run or checkpoint folder. See the [viewer guide](environment/visualization/README.md) for playback controls and recording.
+To reproduce the demo, select `baseline_ppo` and set `run.seed` to `97021` (bottle), `97023` (cup), `97003` (triangular prism) or `97008` (L-block).
+
+`run.checkpoint` points to `runs/production`, which loads the [300,032-step checkpoint](runs/production/checkpoints/step_000300032). To replay another policy, supply a trusted run or checkpoint folder. See the [viewer guide](environment/visualization/README.md) for playback controls and recording.
 
 ## Validation results
 
-The released run trained a fresh PPO policy for **50,176 steps** using the [frozen grip reference](runs/production/grip/reference.pt). The [validation log](runs/production/evaluations/episodes.csv) counts both planning failures as misses.
+The analytical baseline achieved **43/100**. PPO reached **78/100** at 50,176 steps and peaked at **86/100** at 300,032 steps.
+
+We trained for 500,736 steps with the same [frozen grip reference](runs/production/grip/reference.pt) and evaluated PPO every 50,000 steps on the same 100 scenes. The [validation log](runs/production/evaluations/episodes.csv) counts both planning failures as misses.
 
 | Bottle | Cup | Triangular prism | L-block | [Total](runs/production/evaluations/summary.csv) |
 |---:|---:|---:|---:|---:|
-| 21/25 | 19/25 | 21/25 | 17/25 | **78/100** |
+| 19/25 | 25/25 | 21/25 | 21/25 | **86/100** |
 
 For the final second of a 22-second episode, the hand must leave the object resting inside the container, supported by its floor. The [success checks](configs/environment.yaml) require matching final contacts and limit tilt to 10°, linear speed to 0.01 m/s and angular speed to 0.05 rad/s.
 
@@ -95,7 +103,7 @@ Training from scratch runs three steps automatically.
 2. **Fit the grip reference.** The network learns from 96 pickups. The trainer selects the weights with the lowest torque error on the other 32, saves them in `grip/reference.pt` and freezes them.
 3. **Train PPO.** The default target and validation interval are 50,000 steps. PPO completes each 1,024-step rollout, so the first validation takes place at step 50,176.
 
-Supplying a grip reference skips steps 1 and 2. To resume PPO, set `total_timesteps` to the new total. Training restores the policy, optimiser and scene sequence, then applies the current PPO settings.
+Supplying a grip reference skips steps 1 and 2. To resume PPO, set `total_timesteps` to a total above the saved step. For example, use `resume: runs/production` and `total_timesteps: 500000` to continue from 300,032 steps. Training restores the policy, optimiser and scene sequence, then applies the current PPO settings.
 
 Training checks the [hand calibration](assets/hand_calibration.yaml) and creates it if missing. Run `python -m controller.hand_calibration` to check it separately. To measure new gains, add `--output outputs/hand_calibration.yaml` with an unused path.
 
@@ -103,9 +111,9 @@ Training checks the [hand calibration](assets/hand_calibration.yaml) and creates
 
 ## How to reproduce the baseline
 
-**Start at step 3 on a fresh clone.** The camera fit and tracks are included. To repeat steps 1 and 2, place the original `pilot.mp4`, `calibration.mp4` and `calibration_2.mp4` in `Humaniod project/`. The compressed video is for viewing.
+**Start at step 3 on a fresh clone.** The included [camera fit](data/demonstration/calibration/camera.json) and [carton tracks](data/demonstration/tracking/observations.json) let you rebuild the trajectory without the original videos. To repeat steps 1 and 2, place the original `pilot.mp4`, `calibration.mp4` and `calibration_2.mp4` in `Humaniod project/`. The compressed video is for viewing.
 
-1. **[Calibrate the camera](controller/demonstration/calibration/README.md).** Pair measured carton corners with image pixels in the [calibration labels](data/annotations/calibration.json). With `action: fit` in [configs/calibration.yaml](configs/calibration.yaml), run `python -m controller.demonstration.calibration`. The [recorded fit](data/demonstration/calibration/REPORT.md) saved `camera.json` before returning exit code 2 for two depth checks above tolerance.
+1. **[Calibrate the camera](controller/demonstration/calibration/README.md).** Pair measured carton corners with image pixels in the [calibration labels](data/annotations/calibration.json). With `action: fit` in [configs/calibration.yaml](configs/calibration.yaml), run `python -m controller.demonstration.calibration`. On the original recordings, the command saved `camera.json` before returning exit code 2 because two depth checks exceeded tolerance.
 
 2. **[Track the carton](controller/demonstration/tracking/README.md).** Mark carton corners and rim points. Review the tracks and [label](data/annotations/tracking.json) occlusions, corrections and events such as grasp and release.
 
@@ -122,14 +130,14 @@ Training checks the [hand calibration](assets/hand_calibration.yaml) and creates
 
    To use fresh outputs from steps 1 and 2, add `--camera outputs/calibration/camera.json --observations outputs/tracking/observations.json`.
 
-4. **[Build the task plan](controller/demonstration/graphs/README.md) and export the reference.** The plan combines the trajectory, events and [keyframes](data/annotations/keyframes.json). Review `plan.json` before exporting. The exporter interpolates the 127 missing poses and expresses the motion relative to the container.
+4. **[Build the task plan](controller/demonstration/graphs/README.md) and export the reference.** The builder matches the [event labels](data/annotations/tracking.json) to frame timestamps and combines them with the trajectory and [keyframes](data/annotations/keyframes.json). Review `plan.json` before exporting. The exporter interpolates the 127 missing poses and expresses the motion relative to the container.
 
    ```powershell
-   python -m controller.demonstration.graphs.run --reconstruction outputs/reconstruction --no-render --output outputs/graphs
+   python -m controller.demonstration.graphs.run --output outputs/graphs --no-render
    python -m controller.demonstration.export_reference --plan outputs/graphs/plan.json --output outputs/reference.json
    ```
 
-   If you repeated step 2, add `--tracking outputs/tracking` to the first command.
+   Use the same inputs as in step 3. For a fresh camera fit, add `--camera outputs/calibration/camera.json` to the first command. For fresh tracks, add `--tracking outputs/tracking`.
 
 5. **Replay the baseline.** Set `demonstration` in [configs/controller.yaml](configs/controller.yaml) and `scene_variation.fit_demonstration` in [configs/environment.yaml](configs/environment.yaml) to `outputs/reference.json`. Select `baseline` with comparison off and run `python -m environment.run`.
 

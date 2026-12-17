@@ -40,20 +40,10 @@ run:  # Interactive/headless simulation; independent of held-out testing.
   compare: false  # Run baseline then baseline+PPO on the same scene when true.
   checkpoint: runs/production  # Used by baseline_ppo and comparison mode.
 viewer:  # Shared live-viewer and video-recording settings.
-  mode: "live"  # Options: off, live, record, both.
-  lookat: [0.23, -0.22, 0.86]  # Camera target [world x, y, z], metres.
-  distance: 1.45  # Camera distance from target, metres.
-  azimuth: 135.0  # Horizontal camera angle, degrees.
-  elevation: -30.0  # Vertical camera angle, degrees.
-  refresh_hz: 30.0  # Maximum live-view refreshes per wall-clock second.
-  speed: 1.0  # Live playback multiplier when realtime is true; 1 = real time.
-  realtime: true  # Pace live simulation to wall time (true/false).
-  start_paused: false  # Open live viewer paused (true/false).
+  mode: "live"  # "off", "live", "record" or "both".
+  speed: 1.0  # Live playback speed (1 = real time).
   width: 960  # Recorded image width, pixels; even integer >=64.
   height: 720  # Recorded image height, pixels; even integer >=64.
   fps: 25.0  # Video frames per simulated second.
-  video_name: execution.mp4  # Recording filename; .mp4 only, no directory.
   show_status: true  # Show execution-status overlay (true/false).
   show_contacts: false  # Draw contact points (true/false).
-  show_frames: false  # Draw body coordinate axes (true/false).
-  hide_collision_meshes: true  # Hide collision-mesh visuals, not physics (true/false).

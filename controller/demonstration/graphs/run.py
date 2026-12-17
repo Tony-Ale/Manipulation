@@ -8,8 +8,14 @@ from pathlib import Path
 import numpy as np
 
 from controller.demonstration.calibration.extract import sha256
-from controller.demonstration.tracking.data import load_annotations, save_json
+from controller.demonstration.reconstruction.pose import pose_segments, serial_pose
+from controller.demonstration.tracking.data import load_annotations, save_json, timed_events
+from controller.warp import check_transform
 from .model import STATES, contact_edges, motion_runs, surface_point, timeline, validate_plan
+
+
+DEFAULT_CAMERA = Path("data/demonstration/calibration/camera.json")
+DEFAULT_REFERENCE = Path("data/annotations/container.json")
 
 
 def read_json(path):
@@ -21,24 +27,13 @@ def validate_trajectory(rows):
     previous_time = -1.
     if len(rows) < 2:
         raise ValueError("Need at least two source frames")
-    for index, row in enumerate(rows):
+    for row in rows:
         timestamp = row["timestamp_seconds"]
-        if row["frame"] != index or not np.isfinite(timestamp) or timestamp <= previous_time:
-            raise ValueError("Source frame indices and timestamps must strictly increase")
+        if not np.isfinite(timestamp) or timestamp < 0 or timestamp <= previous_time:
+            raise ValueError("Source timestamps must strictly increase")
         previous_time = timestamp
-        valid, pose = row["pose_valid_for_diagnostics"], row["T_camera_carton"]
-        if type(valid) is not bool or valid != (pose is not None):
-            raise ValueError("Pose availability disagrees with diagnostic validity")
-        if valid:
-            matrix = np.asarray(pose["matrix"], float)
-            if (matrix.shape != (4, 4) or not np.isfinite(matrix).all()
-                    or not np.allclose(matrix[3], [0, 0, 0, 1])
-                    or not np.allclose(matrix[:3, :3].T @ matrix[:3, :3], np.eye(3), atol=1e-6)
-                    or not np.isclose(np.linalg.det(matrix[:3, :3]), 1)
-                    or type(row["segment"]) is not int):
-                raise ValueError("Invalid rigid transform or missing segment")
-        elif row["segment"] is not None or row["T_container_carton_approximate"] is not None:
-            raise ValueError("Missing poses must not retain fabricated geometry")
+        if row["T_camera_carton"] is not None:
+            check_transform(row["T_camera_carton"])
 
 
 def grasp_cue(label, rows, camera, dimensions):
@@ -58,10 +53,10 @@ def grasp_cue(label, rows, camera, dimensions):
               "position_m": None, "opposing_contact_m": None, "T_carton_gripper": None,
               "metric_valid": False, "status": "unavailable", "pixel_sensitivity": None,
               "interpretation": "Single hypothesised surface cue; not a force-closure or robot-ready grasp."}
-    if not row["pose_valid_for_diagnostics"]:
+    if row["T_camera_carton"] is None:
         result["reason"] = "No diagnostic pose at the annotated frame"
         return result
-    args = (row["T_camera_carton"]["matrix"], camera, dimensions, label["face_axis"], label["face_side"])
+    args = (row["T_camera_carton"], camera, dimensions, label["face_axis"], label["face_side"])
     try:
         point = surface_point(uv, *args)
     except ValueError as error:
@@ -81,11 +76,15 @@ def grasp_cue(label, rows, camera, dimensions):
     return result
 
 
-def build_plan(trajectory, inputs, events, annotations, provenance):
+def build_plan(trajectory, camera, reference, source, annotations, provenance):
     """Keep shared trajectory samples once; motion nodes reference inclusive ranges."""
     rows = trajectory["frames"]
     validate_trajectory(rows)
-    phases = timeline(events["events"], rows)
+    if trajectory["T_container_camera"] is not None:
+        check_transform(trajectory["T_container_camera"])
+    segments = pose_segments(rows)
+    events = timed_events(source, [row["timestamp_seconds"] for row in rows])
+    phases = timeline(events, rows)
     if annotations.get("schema_version") != 1:
         raise ValueError("Unsupported keyframe annotation schema")
     keys = annotations["keyframes"]
@@ -96,16 +95,11 @@ def build_plan(trajectory, inputs, events, annotations, provenance):
             raise ValueError("Keyframe does not belong to its annotated stable state")
     if keys[0]["frame"] != 0 or keys[-1]["frame"] != len(rows)-1:
         raise ValueError("First and last keyframes must cover the full demonstration")
-    camera, reference = inputs["camera"], inputs["container_reference"]
     cue = grasp_cue(annotations["grasp_cue"], rows, camera, camera["carton_dimensions_m"])
     cue_frame = annotations["grasp_cue"]["frame"]
     cue_phase = next(p for p in phases if p["start_frame"] <= cue_frame <= p["end_frame"])
     if cue_phase["state"] not in ("grasped_on_floor", "held", "placed_held"):
         raise ValueError("Surface cue must be annotated during a stable grasp")
-    # Copy only accepted diagnostic poses. Rejected candidate matrices are excluded.
-    fields = ("frame", "timestamp_seconds", "pose_valid_for_diagnostics", "metric_valid", "segment",
-              "T_camera_carton", "T_container_carton_approximate", "camera_sensitivity")
-    samples = [{field: deepcopy(row[field]) for field in fields} for row in rows]
     graphs = []
     for index, key in enumerate(keys):
         frame, state = key["frame"], key["state"]
@@ -114,7 +108,7 @@ def build_plan(trajectory, inputs, events, annotations, provenance):
         nodes = [
             {"id": "carton", "type": "object", "geometry": "measured_cuboid",
              "dimensions_m": camera["carton_dimensions_m"], "mass_kg": None,
-             "T_camera_object": samples[frame]["T_camera_carton"], "metric_valid": False},
+             "T_camera_object": serial_pose(rows[frame]["T_camera_carton"]), "metric_valid": False},
             {"id": "container", "type": "object", "geometry": "open_box_hypothesis",
              "inside_dimensions_m": reference["inside_dimensions_m"],
              "wall_floor_thickness_m": reference["wall_floor_thickness_m"],
@@ -128,7 +122,7 @@ def build_plan(trajectory, inputs, events, annotations, provenance):
             {"id": "motion", "type": "point", "object": "carton",
              "feature": "6DoF_carton_trajectory", "trajectory_source": "plan.trajectory",
              "frame_interval_inclusive": [frame, end], "terminal": index == len(keys)-1,
-             "runs": motion_runs(samples[frame:end+1]), "interpolation": "none"},
+             "runs": motion_runs(segments, frame, end), "interpolation": "none"},
         ]
         graphs.append({"id": f"g{index}", "state": state, "frame": frame,
                        "timestamp_seconds": rows[frame]["timestamp_seconds"], "nodes": nodes,
@@ -137,69 +131,70 @@ def build_plan(trajectory, inputs, events, annotations, provenance):
                        "carton_inside_container": {"value": state in ("placed_held", "released"),
                                                    "evidence_kind": "visual_inference"}})
     plan = {
-        "schema_version": 1, "contact_evidence_version": 2,
+        "schema_version": 2, "contact_evidence_version": 2,
         "status": "complete_semantic_representation_provisional_geometry",
         "ready_for_robot_execution": False, "provenance": provenance,
         "representation": "ORION-inspired RGB OOG with measured primitives and tri-state contacts",
         "transform_convention": trajectory["transform_convention"],
-        "carton_axes": trajectory["carton_axes"], "camera_axes": trajectory["camera_axes"],
+        "carton_axes": source["coordinate_convention"], "camera_axes": trajectory["camera_axes"],
+        "T_container_camera": trajectory["T_container_camera"],
         "contact_policy": "Undirected true/false/null. All non-null contacts are visual inferences, not force measurements.",
         "motion_policy": "Inclusive source-frame ranges share endpoints. Terminal node has one sample and no outgoing motion. Never interpolate gaps.",
         "scene_assumptions": annotations["scene_assumptions"],
         "execution_blockers": ["Metric calibration remains unaccepted", "Missing 6DoF trajectory samples",
                                "Container/support geometry is approximate", "Gripper pose and opposing contact unknown",
                                "No robot-frame transform, retargeting or collision validation"],
-        "events": deepcopy(events["events"]), "timeline": phases,
-        "grasp_cues": {"carton_surface_cue": cue}, "graphs": graphs, "trajectory": samples,
+        "events": events, "timeline": phases,
+        "grasp_cues": {"carton_surface_cue": cue}, "graphs": graphs, "trajectory": rows,
     }
     validate_plan(plan)
     return plan
 
 
-def run(tracking, reconstruction, labels, output, render=True, source_annotations=Path("data/annotations/tracking.json")):
+def run(tracking, reconstruction, labels, output, render=True, source_annotations=Path("data/annotations/tracking.json"),
+        camera_path=DEFAULT_CAMERA, reference_path=DEFAULT_REFERENCE):
     """Validate all inputs before making a new output directory; never overwrite a run."""
     if output.exists():
         raise FileExistsError(f"Use a fresh output directory: {output}")
     paths = {"trajectory": reconstruction / "trajectory.json", "inputs": reconstruction / "inputs.json",
-             "events": tracking / "events.json", "annotations": labels,
+             "camera": camera_path, "reference": reference_path, "annotations": labels,
              "source_annotations": source_annotations, "observations": tracking / "observations.json"}
     documents = {key: read_json(path) for key, path in paths.items() if key != "source_annotations"}
     source, video = load_annotations(paths["source_annotations"], verify_video=render)
-    trajectory, inputs = documents["trajectory"], documents["inputs"]
+    trajectory, provenance = documents["trajectory"], documents["inputs"]["provenance"]
+    camera, reference = documents["camera"], documents["reference"]
     fingerprint = source["video_sha256"]
     hashes = {key + "_sha256": sha256(path) for key, path in paths.items()}
-    if (trajectory.get("schema_version") != 1 or trajectory["provenance"] != inputs["provenance"]
-            or trajectory["provenance"]["video_sha256"] != fingerprint
+    if trajectory.get("schema_version") != 3 or trajectory["inputs_sha256"] != hashes["inputs_sha256"]:
+        raise ValueError("Trajectory does not match the reconstruction inputs")
+    for name in ("camera", "reference", "observations"):
+        if provenance[name + "_sha256"] != hashes[name + "_sha256"]:
+            raise ValueError(f"Reconstruction used a different {name} file")
+    if (provenance["video_sha256"] != fingerprint
             or documents["annotations"]["video_sha256"] != fingerprint
-            or trajectory["provenance"]["observations_sha256"] != hashes["observations_sha256"]
-            or trajectory["provenance"]["annotations_sha256"] != hashes["source_annotations_sha256"]):
+            or provenance["annotations_sha256"] != hashes["source_annotations_sha256"]):
         raise ValueError("Tracking labels, observations and reconstructed poses must share the same source")
-    if (inputs["camera"]["image_size"] != source["image_size"]
-            or inputs["camera"]["carton_dimensions_m"] != source["carton_dimensions_m"]
-            or inputs["container_reference"]["video_sha256"] != fingerprint):
-        raise ValueError("Frozen geometry does not match the source annotations")
+    if (camera["image_size"] != source["image_size"] or camera["carton_dimensions_m"] != source["carton_dimensions_m"]
+            or camera["provenance"]["pilot_sha256"] != fingerprint or reference["video_sha256"] != fingerprint):
+        raise ValueError("Camera or container geometry does not match the source annotations")
     observed = documents["observations"]["frames"]
     if (len(observed) != len(trajectory["frames"])
-            or any(a["frame"] != b["frame"] or a["timestamp_seconds"] != b["timestamp_seconds"]
-                   for a, b in zip(observed, trajectory["frames"]))):
+            or any(obs["timestamp_seconds"] != pose["timestamp_seconds"]
+                   for obs, pose in zip(observed, trajectory["frames"]))):
         raise ValueError("Reconstructed poses and tracked points have different timestamps")
-    # Event files add timestamps, but must retain the original reviewed labels.
-    reviewed = [{key: event[key] for key in ("name", "start_frame", "end_frame", "evidence")}
-                for event in documents["events"]["events"]]
-    if reviewed != source["events"]:
-        raise ValueError("Event file differs from reviewed source annotations")
-    plan = build_plan(trajectory, inputs, documents["events"], documents["annotations"],
+    plan = build_plan(trajectory, camera, reference, source, documents["annotations"],
                       {**hashes, "video_sha256": fingerprint,
                        "source_paths": {key: str(path.resolve()) for key, path in paths.items()},
-                       "reconstruction": trajectory["provenance"]})
+                       "reconstruction": provenance})
     output.mkdir(parents=True)
     save_json(output / "plan.json", plan)
     save_json(output / "annotations.json", documents["annotations"])
-    summary = {"status": "incomplete", "frames": len(plan["trajectory"]),
+    segments = pose_segments(plan["trajectory"])
+    missing = segments.count(None)
+    summary = {"status": "incomplete", "frames": len(segments),
                "graphs": len(plan["graphs"]), "timeline_phases": len(plan["timeline"]),
-               "valid_pose_frames": sum(row["pose_valid_for_diagnostics"] for row in plan["trajectory"]),
-               "missing_pose_frames": sum(not row["pose_valid_for_diagnostics"] for row in plan["trajectory"]),
-               "source_valid_runs": sum(run["pose_available"] for run in motion_runs(plan["trajectory"])),
+               "valid_pose_frames": len(segments) - missing, "missing_pose_frames": missing,
+               "source_valid_runs": len(set(segments) - {None}),
                "grasp_cue_status": plan["grasp_cues"]["carton_surface_cue"]["status"],
                "ready_for_robot_execution": False}
     save_json(output / "summary.json", summary)
@@ -230,7 +225,9 @@ def run(tracking, reconstruction, labels, output, render=True, source_annotation
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tracking", type=Path, default=Path("data/demonstration/tracking"))
-    parser.add_argument("--reconstruction", type=Path, default=Path("data/demonstration/reconstruction"))
+    parser.add_argument("--reconstruction", type=Path, default=Path("outputs/reconstruction"))
+    parser.add_argument("--camera", type=Path, default=DEFAULT_CAMERA)
+    parser.add_argument("--reference", type=Path, default=DEFAULT_REFERENCE)
     parser.add_argument("--annotations", type=Path, default=Path("data/annotations/keyframes.json"))
     parser.add_argument("--source-annotations", type=Path, default=Path("data/annotations/tracking.json"),
                         help="Source tracking annotations, whose video path is relative to their location")
@@ -238,7 +235,7 @@ def main():
     parser.add_argument("--no-render", action="store_true", help="Build JSON/report only; skip images/video")
     args = parser.parse_args()
     print(json.dumps(run(args.tracking, args.reconstruction, args.annotations, args.output,
-                         not args.no_render, args.source_annotations), indent=2))
+                         not args.no_render, args.source_annotations, args.camera, args.reference), indent=2))
 
 
 if __name__ == "__main__":

@@ -7,11 +7,11 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from scipy.spatial.transform import Rotation
 
 from controller.demonstration.calibration.extract import sha256
 from controller.demonstration.tracking.data import load_annotations, save_json
-from .pose import Gates, apply, cuboid, inverse, project, rotation_distance, screen_motion, smooth, solve
+from .pose import (Gates, apply, cuboid, inverse, pose_segments, project, rotation_distance,
+                   screen_motion, serial_pose, smooth, solve)
 
 
 def read_json(path):
@@ -34,42 +34,37 @@ def load_inputs(observations, camera_path, annotations, reference_path, *, verif
     annotation, video = load_annotations(annotations, verify_video=verify_video)
     tracks, camera, reference = map(read_json, (observations, camera_path, reference_path))
     fingerprint = annotation["video_sha256"]
-    if (tracks.get("schema_version") != 1 or tracks["coordinate_space"] != "original_image_pixels"
+    if (tracks.get("schema_version") != 4 or tracks["coordinate_space"] != "original_image_pixels"
             or tracks["video_sha256"] != fingerprint or reference["video_sha256"] != fingerprint
             or camera["provenance"]["pilot_sha256"] != fingerprint):
         raise ValueError("Inputs must use the same original pilot and coordinate space")
-    if tracks["annotation_sha256"] != sha256(annotations) or tracks["points"] != annotation["points"]:
+    points = [p for p in annotation["points"] if p["object"] == "carton"]
+    if tracks["annotation_sha256"] != sha256(annotations) or tracks["point_ids"] != [p["id"] for p in points]:
         raise ValueError("Tracked points do not match the supplied annotations")
     if (camera["image_size"] != annotation["image_size"] or reference["image_size"] != annotation["image_size"]
             or not np.allclose(camera["carton_dimensions_m"], annotation["carton_dimensions_m"])):
         raise ValueError("Image sizes or measured carton dimensions disagree")
     calibrated = validate_camera(camera["camera_matrix"], camera["distortion_coefficients"])
-    definitions = {p["id"]: p for p in tracks["points"]}
     times, xyz_rows, uv_rows, id_rows = [], [], [], []
-    for index, row in enumerate(tracks["frames"]):
+    missing = [None] * len(points)
+    for row in tracks["frames"]:
         time = row["timestamp_seconds"]
-        if row["frame"] != index or not np.isfinite(time) or time < 0 or (times and time <= times[-1]):
-            raise ValueError("Frame indices and source timestamps must increase in sequence")
-        ids = [point["id"] for point in row["points"]]
-        if len(ids) != len(set(ids)) or set(ids) != set(definitions):
-            raise ValueError("Missing or duplicate point identities")
+        if not np.isfinite(time) or time < 0 or (times and time <= times[-1]):
+            raise ValueError("Source timestamps must increase in sequence")
+        positions = row.get("uv_px", missing)
+        if len(positions) != len(points):
+            raise ValueError("Expected one pixel position or null for each carton corner")
         xyz, uv, selected = [], [], []
-        for point in row["points"]:
-            if type(point["valid"]) is not bool:
-                raise ValueError("Validity must be boolean")
-            if not point["valid"]:
-                if point["uv_px"] is not None:
-                    raise ValueError("Rejected observations must have null coordinates")
+        for point, position in zip(points, positions):
+            if position is None:
                 continue
-            pixel = np.asarray(point["uv_px"], dtype=float)
+            pixel = np.asarray(position, dtype=float)
             if (pixel.shape != (2,) or not np.isfinite(pixel).all() or np.any(pixel < 0)
                     or np.any(pixel >= annotation["image_size"])):
                 raise ValueError("Invalid image point")
-            definition = definitions[point["id"]]
-            if definition["object"] == "carton":
-                selected.append(point["id"])
-                xyz.append(definition["xyz_m"])
-                uv.append(pixel)
+            selected.append(point["id"])
+            xyz.append(point["xyz_m"])
+            uv.append(pixel)
         times.append(time)
         xyz_rows.append(np.asarray(xyz, dtype=float).reshape(-1,3))
         uv_rows.append(np.asarray(uv, dtype=float).reshape(-1,2))
@@ -100,7 +95,7 @@ def load_inputs(observations, camera_path, annotations, reference_path, *, verif
                 or not 0 <= check["start_frame"] <= check["end_frame"] < len(times)
                 or not np.isfinite(check["expected_lowest_z_m"]) or not check["evidence"]):
             raise ValueError("Invalid support-check interval")
-    return (annotation, video, tracks, camera, calibrated, reference,
+    return (annotation, video, camera, calibrated, reference,
             np.array(times), xyz_rows, uv_rows, id_rows)
 
 
@@ -116,13 +111,6 @@ def camera_variants(document):
         fx, fy, cx, cy = values
         result.append(validate_camera([[fx,0,cx],[0,fy,cy],[0,0,1]], distortion))
     return result
-
-
-def serial_pose(matrix):
-    if matrix is None:
-        return None
-    return {"matrix": matrix.tolist(), "translation_m": matrix[:3,3].tolist(),
-            "quaternion_xyzw": Rotation.from_matrix(matrix[:3,:3]).as_quat().tolist()}
 
 
 def sensitivity_rows(results, xyz_rows, uv_rows, centre, cameras, reference, inverse_reference, gates):
@@ -170,7 +158,7 @@ def sensitivity_rows(results, xyz_rows, uv_rows, centre, cameras, reference, inv
 def run(observations, camera_path, annotations, reference_path, output, render=True):
     if output.exists():
         raise FileExistsError(f"Refusing to overwrite {output}")
-    (annotation, video, tracks, camera_document, camera, reference,
+    (annotation, video, camera_document, camera, reference,
      times, xyz_rows, uv_rows, id_rows) = load_inputs(
          observations, camera_path, annotations, reference_path, verify_video=render)
     gates = Gates()
@@ -182,8 +170,7 @@ def run(observations, camera_path, annotations, reference_path, output, render=T
     provenance = {"observations_sha256": sha256(observations), "camera_sha256": sha256(camera_path),
                   "annotations_sha256": sha256(annotations), "reference_sha256": sha256(reference_path),
                   "video_sha256": annotation["video_sha256"], "opencv_version": cv2.__version__}
-    save_json(output / "inputs.json", {"provenance": provenance, "gates": gates.as_dict(),
-              "camera": camera_document, "container_reference": reference})
+    save_json(output / "inputs.json", {"provenance": provenance, "gates": gates.as_dict()})
     results = [solve(xyz, uv, camera, gates) for xyz, uv in zip(xyz_rows, uv_rows)]
     screen_motion(results, times, centre, gates)
     smoothed = smooth(results, xyz_rows, uv_rows, camera, gates)
@@ -193,40 +180,37 @@ def run(observations, camera_path, annotations, reference_path, output, render=T
     variants = camera_variants(camera_document)
     inverse_reference = inverse(reference_pose["matrix"]) if reference_pose["valid"] else None
     sensitivity = sensitivity_rows(results, xyz_rows, uv_rows, centre, variants, reference, inverse_reference, gates)
-    rows = []
-    segment = -1
-    previous_valid = False
+    rows, diagnostics = [], []
     for index, (result, smoothed_pose) in enumerate(zip(results, smoothed)):
         valid = result["valid"]
-        if valid and not previous_valid:
-            segment += 1
-        previous_valid = valid
         diagnostic = {key:value for key,value in result.items() if key != "matrix"}
-        relative = inverse_reference @ result["matrix"] if valid and inverse_reference is not None else None
-        rows.append({"frame": index, "timestamp_seconds": float(times[index]),
-                     "pose_valid_for_diagnostics": valid, "metric_valid": False,
-                     "segment": segment if valid else None, "observed_point_ids": id_rows[index],
-                     "inlier_point_ids": [id_rows[index][p] for p in result["inliers"]],
-                     "T_camera_carton": serial_pose(result["matrix"]) if valid else None,
-                     "T_camera_carton_smoothed": serial_pose(smoothed_pose),
-                     "T_container_carton_approximate": serial_pose(relative),
-                     "candidate_T_camera_carton": serial_pose(result["matrix"]) if not valid else None,
-                     "centre_camera_m": apply(result["matrix"], centre).tolist() if valid else None,
-                     "diagnostics": diagnostic, "camera_sensitivity": sensitivity[index]})
+        rows.append({"timestamp_seconds": float(times[index]),
+                     "T_camera_carton": result["matrix"].tolist() if valid else None})
+        diagnostics.append({
+            "frame": index, "observed_point_ids": id_rows[index],
+            "camera_sensitivity": sensitivity[index],
+            "inlier_point_ids": [id_rows[index][p] for p in result["inliers"]],
+            "T_camera_carton_smoothed": smoothed_pose.tolist() if smoothed_pose is not None else None,
+            "candidate_T_camera_carton": result["matrix"].tolist() if not valid and result["matrix"] is not None else None,
+            "centre_camera_m": apply(result["matrix"], centre).tolist() if valid else None,
+            "diagnostics": diagnostic,
+        })
+    segments = pose_segments(rows)
+    segment_count = len(set(segments) - {None})
     support_checks = []
     for check in reference.get("support_checks", []):
         heights = []
-        for row in rows[check["start_frame"]:check["end_frame"]+1]:
-            relative = row["T_container_carton_approximate"]
-            if relative is not None:
-                corners = apply(np.array(relative["matrix"]), cuboid(annotation["carton_dimensions_m"]))
+        for result in results[check["start_frame"]:check["end_frame"]+1]:
+            if result["valid"] and inverse_reference is not None:
+                relative = inverse_reference @ result["matrix"]
+                corners = apply(relative, cuboid(annotation["carton_dimensions_m"]))
                 heights.append(float(corners[:,2].min()))
         support_checks.append({**check, "usable_frames": len(heights),
             "median_lowest_corner_z_m": float(np.median(heights)) if heights else None,
             "median_offset_from_inferred_support_m": float(np.median(heights)-check["expected_lowest_z_m"]) if heights else None,
             "interpretation": "Diagnostic consistency only: neither the reference plane nor hidden contact is ground truth. No support constraint was used to fit poses."})
     # Manual check labels never participate in fitting or candidate selection.
-    geometry = {p["id"]: p["xyz_m"] for p in tracks["points"] if p["object"] == "carton"}
+    geometry = {p["id"]: p["xyz_m"] for p in annotation["points"] if p["object"] == "carton"}
     checks = []
     for check in annotation["checks"]:
         if check["point"] not in geometry:
@@ -242,16 +226,13 @@ def run(observations, camera_path, annotations, reference_path, output, render=T
     ref_result.update(T_camera_container=serial_pose(reference_pose["matrix"]),
                       metric_reference_accepted=False, hypothesis=reference)
     save_json(output / "container_reference.json", ref_result)
-    save_json(output / "trajectory.json", {"schema_version": 1, "provenance": provenance,
+    save_json(output / "trajectory.json", {"schema_version": 3, "inputs_sha256": sha256(output / "inputs.json"),
               "status": "provisional_not_metric_validated", "ready_for_robot_execution": False,
-              "transform_convention": "T_destination_source maps source column vectors into destination. Metres; rotations right handed; quaternion XYZW.",
+              "transform_convention": "T_destination_source maps source column vectors into destination. Metres, right-handed rotations.",
               "camera_axes": "X right, Y down, Z forward",
-              "carton_axes": annotation["coordinate_convention"],
-              "container_axes": reference["axis_convention"],
-              "support_plane": "Approximate container floor z=0; external floor z=-0.0015 m. Not calibrated ground truth.",
-              "robot_transform": None, "gap_policy": "No interpolation. Smoothing only within consecutive valid segments.",
+              "T_container_camera": inverse_reference.tolist() if inverse_reference is not None else None,
               "frames": rows})
-    save_json(output / "pose_checks.json", {"checks": checks,
+    save_json(output / "pose_checks.json", {"checks": checks, "frames": diagnostics,
               "policy": "Reserved manual development labels, not independent 3D ground truth; never used for fitting."})
     save_json(output / "support_checks.json", {"checks": support_checks})
     good = [row for row in results if row["valid"]]
@@ -259,7 +240,7 @@ def run(observations, camera_path, annotations, reference_path, output, render=T
              if value is not None and value["maximum_pairwise_centre_separation_m"] is not None]
     summary = {"frames": len(rows), "diagnostic_valid_frames": len(good),
                "rejection_reasons": dict(Counter(row["reason"] for row in results if not row["valid"])),
-               "segments": segment+1, "camera_variants": len(variants)+1,
+               "segments": segment_count, "camera_variants": len(variants)+1,
                "median_fit_rms_px": float(np.median([row["rms_px"] for row in good])) if good else None,
                "reserved_checks": len(checks), "usable_reserved_checks": len(values),
                "reserved_projection_rms_px": float(np.sqrt(np.mean(np.square(values)))) if values else None,
@@ -271,7 +252,9 @@ def run(observations, camera_path, annotations, reference_path, output, render=T
     summary["support_checks"] = support_checks
     if render:
         from .visualize import render_outputs
-        summary["visualization"] = render_outputs(video, output, annotation, camera, rows, reference_pose, reference)
+        review = [{**row, **detail, "segment": segment, "pose_valid_for_diagnostics": segment is not None}
+                  for row, detail, segment in zip(rows, diagnostics, segments)]
+        summary["visualization"] = render_outputs(video, output, annotation, camera, review, reference_pose, reference)
     else:
         summary["visualization"] = {"status": "not_requested"}
     save_json(output / "summary.json", summary)
@@ -280,7 +263,7 @@ def run(observations, camera_path, annotations, reference_path, output, render=T
 The implementation has processed all {len(rows)} source frames. This is a diagnostic
 reconstruction, **not an accepted metric or robot-ready trajectory**.
 
-- Poses passing image/ambiguity/motion gates: {len(good)}/{len(rows)}, in {segment+1} separate segments.
+- Poses passing image/ambiguity/motion gates: {len(good)}/{len(rows)}, in {segment_count} separate segments.
 - Rejected frames: {summary['rejection_reasons']}.
 - Median inlier reprojection RMS: {summary['median_fit_rms_px']} px.
 - Reserved manual checks usable: {len(values)}/{len(checks)}; projection RMS {summary['reserved_projection_rms_px']} px,
@@ -315,11 +298,11 @@ not newly observed corners. Synthetic tests validate algorithms, not this record
 
 ## Files
 
-- `trajectory.json`: raw/smoothed poses, XYZW quaternions, inlier IDs, validity, segments and sensitivity.
+- `trajectory.json` stores the fixed camera-to-container transform and a timestamp and pose or gap for each frame.
 - `container_reference.json`: approximate reference fit and the full geometric assumption.
-- `pose_checks.json`: reserved-label projection errors, including unavailable checks.
+- `pose_checks.json` contains camera sensitivity, smoothed poses, rejected candidates, inliers and projection errors.
 - `reprojection.mp4`, `contact_sheet.jpg`, `trajectory_3d.png`: visual review outputs when rendering is enabled.
-- `inputs.json`: frozen camera, reference, source hashes and fixed diagnostic gates.
+- `inputs.json` records input hashes, the OpenCV version and diagnostic thresholds.
 
 Pose candidate generation follows the [OpenCV PnP documentation](https://docs.opencv.org/4.12.0/d5/d1f/calib3d_solvePnP.html).
 Four-point planar and nonplanar ambiguity is checked explicitly; geometric gating is not

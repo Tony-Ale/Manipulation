@@ -1,0 +1,7 @@
+{
+  "kind": "post_update",
+  "status": "complete",
+  "actual_timesteps": 300032,
+  "ppo_epochs": 586,
+  "ppo_optimizer_steps": 2344
+}

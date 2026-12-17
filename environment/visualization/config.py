@@ -1,30 +1,30 @@
-"""Small strict YAML configuration shared by all simulation entry points."""
+"""Viewer settings shared by live playback and recording."""
 
 from dataclasses import dataclass
 import math
 from pathlib import Path
 
 
-
 @dataclass(frozen=True)
 class VisualizationConfig:
     mode: str
-    lookat: tuple
-    distance: float
-    azimuth: float
-    elevation: float
-    refresh_hz: float
     speed: float
-    realtime: bool
-    start_paused: bool
     width: int
     height: int
     fps: float
-    video_name: str
     show_status: bool
     show_contacts: bool
-    show_frames: bool
-    hide_collision_meshes: bool
+
+    lookat: tuple[float, float, float] = (0.23, -0.22, 0.86)
+    distance: float = 1.45
+    azimuth: float = 135.0
+    elevation: float = -30.0
+    refresh_hz: float = 30.0
+    realtime: bool = True
+    start_paused: bool = False
+    video_name: str = "execution.mp4"
+    show_frames: bool = False
+    hide_collision_meshes: bool = True
 
     def __post_init__(self):
         if self.mode not in ("off", "live", "record", "both"):

@@ -53,7 +53,7 @@ def run(annotations: Path, pilot: Path, output: Path, model: str = "pinhole",
     for focal in (.5 * size[0], .8 * size[0], 1.1 * size[0]):
         print(f"Joint fit, initial focal length {focal:.0f}px...", flush=True)
         camera, details = fit_joint(training, size, focal, model, aspect)
-        starts.append((camera, details))
+        starts.append((camera, {"initial_focal_px": focal, **details}))
     camera, fit_details = min(starts, key=lambda entry: entry[1]["robust_cost"])
     start_values = np.array([parameters(entry[0]) for entry in starts])
     sensitivity = {"parameters_fx_fy_cx_cy": [], "distortion_coefficients": [],
@@ -72,9 +72,6 @@ def run(annotations: Path, pilot: Path, output: Path, model: str = "pinhole",
             sensitivity["omitted_views"].append(held.name)
         except (ValueError, cv2.error) as error:
             sensitivity["failures"].append({"id": held.name, "error": str(error)})
-    values = np.asarray(sensitivity["parameters_fx_fy_cx_cy"])
-    sensitivity["parameter_min"] = values.min(axis=0).tolist() if len(values) else None
-    sensitivity["parameter_max"] = values.max(axis=0).tolist() if len(values) else None
     evaluations = [evaluate_multiface(view, camera) for view in views]
     # Reuse the original thresholds, not relaxed thresholds chosen after seeing data.
     quality = quality_checks(camera, size, evaluations, sensitivity)
@@ -91,8 +88,12 @@ def run(annotations: Path, pilot: Path, output: Path, model: str = "pinhole",
         "distortion_order": ["k1", "k2", "p1", "p2", "k3"],
         "model": camera.model, "carton_dimensions_m": document["carton_dimensions_m"],
         "camera_settings": document["camera"], "quality": quality,
-        "fit": fit_details, "initialisations": [
-            {"parameters_fx_fy_cx_cy": parameters(c), **info} for c, info in starts],
+        "fit": fit_details,
+        "other_initialisations": [
+            {"parameters_fx_fy_cx_cy": parameters(c),
+             **{key: value for key, value in info.items() if key != "poses"}}
+            for c, info in starts if info is not fit_details
+        ],
         "sensitivity": sensitivity, "views": evaluations,
         "coordinates": "Original landscape pixels. Camera X right, Y down, Z forward. Per-view local cuboid axes in metres; not a common trajectory frame.",
         "validation_policy": document["policy"],

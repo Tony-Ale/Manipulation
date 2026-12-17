@@ -1,19 +1,19 @@
 {
   "experiment": {
     "name": "single_actor",
-    "output_root": ".",
+    "output_root": "runs/production_500k",
     "run_id": "train"
   },
-  "resume": null,
+  "resume": "runs/production/checkpoints/step_000050176",
   "seed": 43,
   "device": "cpu",
   "episode": {
     "episode_length": 440,
     "time_step": 0.05
   },
-  "total_timesteps": 50000,
+  "total_timesteps": 500000,
   "force_learning": {
-    "reference": "../production/grip/reference.pt",
+    "reference": null,
     "episodes": 128,
     "learning_rate": 0.0003,
     "pretrain_epochs": 512,

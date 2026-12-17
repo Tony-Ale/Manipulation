@@ -11,4 +11,4 @@ Set `viewer.mode` in [configs/environment.yaml](../../configs/environment.yaml),
 
 Press **P** to pause or resume. Press **N** to advance one controller tick and pause. Use the mouse to orbit, pan or zoom. Camera controls affect only the display. Closing the window interrupts the episode.
 
-Recordings follow simulation time. The viewer saves `execution.mp4` and `visualization.json` in a timestamped folder under `outputs/baseline/`, with a subfolder for each controller. Change `output` to choose the root folder and `viewer.video_name` to rename the video.
+Recordings follow simulation time. The viewer saves `execution.mp4` and `visualization.json` in a timestamped folder under `outputs/baseline/`, with a subfolder for each controller. Change `output` to choose the root folder.

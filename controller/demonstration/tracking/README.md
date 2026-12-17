@@ -2,7 +2,7 @@
 
 Lucas–Kanade optical flow follows six carton corners and four points on the container rim. Manual labels mark when a point disappears, where it reappears and when the hand grasps or releases the carton.
 
-The [saved observations](../../../data/demonstration/tracking/observations.json) and [event times](../../../data/demonstration/tracking/events.json) are ready for [3D reconstruction](../reconstruction/README.md) and [task graphs](../graphs/README.md).
+The [saved observations](../../../data/demonstration/tracking/observations.json) are ready for [3D reconstruction](../reconstruction/README.md). The [task graphs](../graphs/README.md) use the frame timestamps to turn the [event labels](../../../data/annotations/tracking.json) into time intervals.
 
 ## Repeat the tracking
 
@@ -13,7 +13,9 @@ python -m controller.demonstration.tracking.optical_flow --output outputs/tracks
 python -m controller.demonstration.tracking.export --run outputs/tracks --output outputs/tracking
 ```
 
-The first command saves `raw_tracks.npz`. The second exports `observations.json`, `events.json` and `tracking_review.mp4`. The [tracking report](../../../data/demonstration/tracking/REPORT.md) shows how often each corner stayed visible and how closely the tracks matched the reserved labels.
+The raw tracks in `raw_tracks.npz` and the review video in `tracking_review.mp4` cover both the carton and the rim. The generated `outputs/tracking/REPORT.md` shows how often each point stayed visible and when each event occurred.
+
+In `observations.json`, the frame number is the zero-based index in `frames`. Every frame has a `timestamp_seconds` value. The `point_ids` list contains only carton corners. Frames with at least four usable corners include their original image coordinates in `uv_px`, in the same order as `point_ids`. A `null` marks a lost or excluded corner. Other frames contain only the timestamp.
 
 ## Review or edit the labels
 

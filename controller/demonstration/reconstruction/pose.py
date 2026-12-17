@@ -28,6 +28,31 @@ class Gates:
         return asdict(self)
 
 
+def pose_segments(frames):
+    """Number consecutive runs of observed poses, leaving gaps unassigned."""
+    segments = []
+    index = -1
+    for frame in frames:
+        if frame["T_camera_carton"] is None:
+            segments.append(None)
+            continue
+        if not segments or segments[-1] is None:
+            index += 1
+        segments.append(index)
+    return segments
+
+
+def serial_pose(matrix):
+    """Expand a transform for the task graph and calibration report."""
+    if matrix is None:
+        return None
+    matrix = np.asarray(matrix, dtype=float)
+    if matrix.shape != (4, 4) or not np.isfinite(matrix).all():
+        raise ValueError("Expected a finite 4x4 pose matrix")
+    return {"matrix": matrix.tolist(), "translation_m": matrix[:3, 3].tolist(),
+            "quaternion_xyzw": Rotation.from_matrix(matrix[:3, :3]).as_quat().tolist()}
+
+
 def transform(rvec, tvec):
     result = np.eye(4)
     result[:3, :3] = cv2.Rodrigues(np.asarray(rvec, dtype=float))[0]

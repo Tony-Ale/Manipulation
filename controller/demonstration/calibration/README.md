@@ -16,7 +16,7 @@ python -m controller.demonstration.calibration
 
 The default fit uses a pinhole camera with separate horizontal and vertical focal lengths. It writes `camera.json`, image overlays and `REPORT.md` under `outputs/calibration/`.
 
-In the [pilot fit](../../../data/demonstration/calibration/REPORT.md), prediction errors for two reserved corners exceeded the 20-pixel limit. The command saves the fit before returning exit code `2`. Reconstruction uses this fit to estimate motion relative to the container. Absolute depth remains unverified.
+In the pilot fit, prediction errors for two of eight reserved corners exceeded the 20-pixel limit. The command saves the fit before returning exit code `2`. Reconstruction uses this fit to estimate motion relative to the container. Absolute depth remains unverified.
 
 ## Prepare new labels
 

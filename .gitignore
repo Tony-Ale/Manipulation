@@ -32,6 +32,7 @@ Thumbs.db
 Desktop.ini
 *.mjb
 *.mp4
+!/docs/pick-and-place.mp4
 *.avi
 *.mov
 *.webm

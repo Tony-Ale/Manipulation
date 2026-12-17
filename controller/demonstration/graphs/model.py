@@ -5,6 +5,8 @@ from itertools import combinations
 import cv2
 import numpy as np
 
+from controller.demonstration.reconstruction.pose import pose_segments, serial_pose
+
 
 STATES = ("floor_rest", "grasped_on_floor", "held", "placed_held", "released")
 TRANSITIONS = ("grasp", "lift_off", "placement", "release")
@@ -103,23 +105,23 @@ def surface_point(uv, matrix, camera, dimensions, axis, side):
     return point
 
 
-def motion_runs(rows):
-    """Split on every missing pose or upstream segment boundary, without bridging."""
+def motion_runs(segments, start, end):
+    """Group consecutive poses and gaps, keeping segment IDs across keyframes."""
     runs = []
-    for row in rows:
-        valid = row["pose_valid_for_diagnostics"]
-        key = (valid, row["segment"] if valid else None)
-        if not runs or key != (runs[-1]["pose_available"], runs[-1]["source_segment"]):
-            runs.append({"start_frame": row["frame"], "end_frame": row["frame"],
-                         "pose_available": valid, "source_segment": key[1]})
+    for frame in range(start, end + 1):
+        segment = segments[frame]
+        if not runs or segment != runs[-1]["source_segment"]:
+            runs.append({"start_frame": frame, "end_frame": frame,
+                         "pose_available": segment is not None, "source_segment": segment})
         else:
-            runs[-1]["end_frame"] = row["frame"]
+            runs[-1]["end_frame"] = frame
     return runs
 
 
 def validate_plan(plan):
     """Check graph connectivity, temporal coverage and explicit geometry gaps."""
     rows, graphs = plan["trajectory"], plan["graphs"]
+    segments = pose_segments(rows)
     if plan.get("contact_evidence_version") != 2:
         raise ValueError("Unsupported contact evidence version")
     if plan["ready_for_robot_execution"] is not False:
@@ -152,11 +154,11 @@ def validate_plan(plan):
         if belonging != [{"source": "motion", "target": "carton", "type": "belongs_to"}]:
             raise ValueError("Motion must belong to the carton")
         row = rows[graph["frame"]]
-        if nodes["carton"]["T_camera_object"] != row["T_camera_carton"]:
+        if nodes["carton"]["T_camera_object"] != serial_pose(row["T_camera_carton"]):
             raise ValueError("Keyframe pose must remain the source pose, including null")
         motion = nodes["motion"]
         end = graphs[index+1]["frame"] if index+1 < len(graphs) else graph["frame"]
         if motion["frame_interval_inclusive"] != [graph["frame"], end]:
             raise ValueError("Motion interval does not join consecutive keyframes")
-        if motion["runs"] != motion_runs(rows[graph["frame"]:end+1]):
+        if motion["runs"] != motion_runs(segments, graph["frame"], end):
             raise ValueError("Motion run partition differs from source availability")

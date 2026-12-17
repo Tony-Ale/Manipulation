@@ -1,4 +1,4 @@
-"""Export reviewed 2D observations, event intervals and an auditable overlay.
+"""Export reviewed 2D observations and an overlay with event intervals.
 
 An invalid observation has no accepted coordinates. Raw predictions remain in
 the backend's NPZ file; hiding a point is never treated as measuring it.
@@ -13,7 +13,7 @@ import cv2
 import numpy as np
 
 from controller.demonstration.calibration.extract import sha256
-from .data import frames, load_annotations, save_json, to_local
+from .data import frames, load_annotations, save_json, timed_events, to_local
 
 
 def reviewed_tracks(document, raw, snapshot):
@@ -29,12 +29,9 @@ def reviewed_tracks(document, raw, snapshot):
             or count < 2 or not np.isfinite(times).all() or np.any(np.diff(times) <= 0)):
         raise ValueError("Invalid track dimensions or timestamps")
     ids = [point["id"] for point in document["points"]]
-    reasons = np.full(valid.shape, "model_or_flow_rejected", dtype=object)
-    reasons[valid] = "tracked"
-    inside = (np.isfinite(xy).all(axis=2) & (xy >= 0).all(axis=2)
-              & (xy < np.asarray(document["image_size"])).all(axis=2))
-    valid &= inside
-    reasons[~inside] = "outside_image_or_nonfinite"
+    outside = (~np.isfinite(xy).all(axis=2) | (xy < 0).any(axis=2)
+               | (xy >= np.asarray(document["image_size"])).any(axis=2))
+    valid &= ~outside
     for field in ("corrections", "checks"):
         if any(item["frame"] >= count for item in document[field]):
             raise ValueError(f"{field} reference a missing frame")
@@ -45,21 +42,15 @@ def reviewed_tracks(document, raw, snapshot):
         frame, point = item["frame"], ids.index(item["point"])
         xy[frame, point] = item["uv_px"]
         valid[frame, point] = True
-        reasons[frame, point] = "manual_correction"
+        outside[frame, point] = False
     for item in document["invalid_intervals"]:
         if item["end_frame"] >= count:
             raise ValueError("Visibility interval references a missing frame")
         interval = slice(item["start_frame"], item["end_frame"] + 1)
         point = ids.index(item["point"])
         valid[interval, point] = False
-        reasons[interval, point] = item["reason"]
-    events = []
-    for item in document["events"]:
-        if item["end_frame"] >= count:
-            raise ValueError("Event references a missing frame")
-        events.append({**item, "start_seconds": float(times[item["start_frame"]]),
-                       "end_seconds": float(times[item["end_frame"]])})
-    return xy, valid, reasons, times, events
+        outside[interval, point] = False
+    return xy, valid, outside, times, timed_events(document, times)
 
 
 def check_errors(document, xy, valid):
@@ -158,35 +149,38 @@ def export(annotations: Path, run: Path, output: Path):
             if snapshot[field] != document[field]:
                 raise ValueError(f"LK {field} changed: rerun tracking to propagate the new validity/seeds")
     with np.load(run / "raw_tracks.npz", allow_pickle=False) as raw:
-        xy, valid, reasons, times, events = reviewed_tracks(document, raw, snapshot)
-    if metadata["frame_count"] != len(times) or metadata["point_ids"] != [p["id"] for p in document["points"]]:
+        xy, valid, outside, times, events = reviewed_tracks(document, raw, snapshot)
+    point_ids = [p["id"] for p in document["points"]]
+    if metadata["frame_count"] != len(times) or metadata["point_ids"] != point_ids:
         raise ValueError("Run metadata does not match tracks")
     output.mkdir(parents=True)
     copyfile(annotations, output / "annotations.json")
-    observations = []
-    for frame, seconds in enumerate(times):
-        observations.append({"frame": frame, "timestamp_seconds": float(seconds), "points": [
-            {"id": point["id"], "valid": bool(valid[frame, p]),
-             "uv_px": xy[frame, p].tolist() if valid[frame, p] else None,
-             "status": reasons[frame, p]} for p, point in enumerate(document["points"])]})
-    save_json(output / "observations.json", {"schema_version": 1, "coordinate_space": "original_image_pixels",
-              "video_sha256": document["video_sha256"], "annotation_sha256": sha256(annotations),
-              "raw_tracks_sha256": sha256(run / "raw_tracks.npz"), "backend": metadata["backend"],
-              "metric_reconstruction_accepted": False, "points": document["points"], "frames": observations})
-    save_json(output / "events.json", {"events": events, "policy": "Intervals reflect visual timing uncertainty; contact is not force-measured."})
-    checks = check_errors(document, xy, valid)
+    # Reconstruction needs four carton corners. Keep the full tracks for review below.
     carton = [i for i, point in enumerate(document["points"]) if point["object"] == "carton"]
-    coverage = {point["id"]: float(valid[:, p].mean()) for p, point in enumerate(document["points"])}
     geometry = np.array([document["points"][p]["xyz_m"] for p in carton])
+    observations = []
     noncoplanar = 0
-    for row in valid[:, carton]:
-        selected = geometry[row]
-        if len(selected) >= 4 and np.linalg.matrix_rank(selected[1:] - selected[0]) == 3:
-            noncoplanar += 1
+    for frame, seconds in enumerate(times):
+        row = {"timestamp_seconds": float(seconds)}
+        visible = valid[frame, carton]
+        if visible.sum() >= 4:
+            row["uv_px"] = [xy[frame, i].tolist() if valid[frame, i] else None for i in carton]
+            selected = geometry[visible]
+            if np.linalg.matrix_rank(selected[1:] - selected[0]) == 3:
+                noncoplanar += 1
+        observations.append(row)
+    save_json(output / "observations.json", {"schema_version": 4, "coordinate_space": "original_image_pixels",
+              "video_sha256": document["video_sha256"], "annotation_sha256": sha256(annotations),
+              "point_ids": [point_ids[i] for i in carton], "frames": observations})
+    checks = check_errors(document, xy, valid)
+    coverage = {point["id"]: float(valid[:, p].mean()) for p, point in enumerate(document["points"])}
     summary = {"frame_count": len(times), "backend": metadata["backend"], "valid_fraction": coverage,
-               "frames_with_four_carton_points": int((valid[:, carton].sum(axis=1) >= 4).sum()),
+               "frames_with_four_carton_points": sum("uv_px" in row for row in observations),
                "frames_with_noncoplanar_carton_points": noncoplanar,
                "checks": checks, "metric_reconstruction_accepted": False}
+    if outside.any():
+        summary["rejections"] = [{"frame": int(frame), "point": point_ids[i], "reason": "outside_image_or_nonfinite"}
+                                 for frame, i in zip(*np.nonzero(outside))]
     summary["review_video"] = render(video, output, document, xy, valid, times, events)
     save_json(output / "summary.json", summary)
     rows = "\n".join(f"| {key} | {value:.1%} |" for key, value in coverage.items())
@@ -205,7 +199,8 @@ No accepted metric 3D pose or contact-force inference is produced.
 Frames with at least four carton observations: {summary['frames_with_four_carton_points']}/{len(times)}.
 Frames whose observed carton corners span three dimensions: {noncoplanar}/{len(times)}.
 Four points alone do not establish a reliable 6D pose or noncoplanarity.
-Invalid observations are null, not interpolated. Raw backend predictions are retained separately.
+Frames with fewer than four visible carton corners retain only their timestamps.
+In other frames, null marks a missing corner. Raw tracks remain available separately.
 Manual correction frames are not used as check labels. Corrections in this exporter affect only
 the labelled frame; the LK backend additionally propagates its manually reseeded tracks.
 
@@ -223,8 +218,8 @@ validate the transport interval; inspect the overlay and retain motion-blur gaps
 
 Source SHA-256: `{document['video_sha256']}`.
 Backend provenance and runtime: `{run.as_posix()}/run.json`.
-The movie is a cropped, constant-frame-rate review copy; frame IDs and source timestamps
-in observations.json remain authoritative. The original recording is unchanged.
+The review movie plays at a constant frame rate. Each entry in observations.json
+keeps its source timestamp, starting with frame zero.
 Camera calibration remains provisional and failed screening. These observations support
 2D analysis, not a claim of accurate metric reconstruction. Container references describe
 a deformable opening in image space, not exact measured 3D landmarks.

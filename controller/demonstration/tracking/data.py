@@ -98,6 +98,17 @@ def load_annotations(path: Path, *, verify_video: bool = True) -> tuple[dict, Pa
     return document, video
 
 
+def timed_events(document, times):
+    """Use the recording's timestamps for each annotated event interval."""
+    events = []
+    for event in document["events"]:
+        start, end = event["start_frame"], event["end_frame"]
+        if not 0 <= start <= end < len(times):
+            raise ValueError("Event references a missing frame")
+        events.append({**event, "start_seconds": float(times[start]), "end_seconds": float(times[end])})
+    return events
+
+
 def to_local(points: np.ndarray, roi: list[int], size: tuple[int, int]) -> np.ndarray:
     """Map native pixel centres through an OpenCV resize (half-pixel convention)."""
     offset = np.asarray(roi[:2])

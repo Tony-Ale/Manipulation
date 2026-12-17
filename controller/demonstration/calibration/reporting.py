@@ -21,8 +21,8 @@ def quality_checks(camera: Camera, size: tuple[int, int], evaluations: list[dict
     checks = [e for v in held for e in v["check_errors_px"]]
     face_rms = float(np.sqrt(np.mean([v["fit_rms_px"] ** 2 for v in held])))
     nominal = np.array([camera.matrix[0, 0], camera.matrix[1, 1]])
-    low, high = sensitivity["parameter_min"], sensitivity["parameter_max"]
-    span = None if low is None else ((np.array(high[:2]) - low[:2]) / nominal).tolist()
+    values = np.asarray(sensitivity["parameters_fx_fy_cx_cy"])
+    span = (np.ptp(values[:, :2], axis=0) / nominal).tolist() if len(values) else None
     gates = {
         "monotonic_radial_mapping": radial_is_monotonic(camera, size),
         "held_out_face_rms_at_most_10px": face_rms <= 10,

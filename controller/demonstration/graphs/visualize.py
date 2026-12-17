@@ -65,7 +65,7 @@ def render_plan(plan, video, roi, output):
     for graph in plan["graphs"]:
         phase = next(p for p in phases if p["start_frame"] <= graph["frame"] <= p["end_frame"])
         cards.append(panel(phase, graph["frame"], graph["timestamp_seconds"],
-                           rows[graph["frame"]]["pose_valid_for_diagnostics"]))
+                           rows[graph["frame"]]["T_camera_carton"] is not None))
     write_image(output / "graph_sequence.png", np.concatenate(cards, axis=1))
     width = 960
     crop_height = round((roi[3]-roi[1])*width/(roi[2]-roi[0]))
@@ -96,7 +96,7 @@ def render_plan(plan, video, roi, output):
             canvas = np.full((height, 1500, 3), 25, np.uint8)
             canvas[:crop_height, :width] = crop
             canvas[:, width:] = panel(phases[phase_index], index, seconds,
-                                       rows[index]["pose_valid_for_diagnostics"], (540, height))
+                                       rows[index]["T_camera_carton"] is not None, (540, height))
             writer.write(canvas)
             if index in keys:
                 write_image(output / f"keyframe_{index:04d}.jpg", canvas)

@@ -18,7 +18,7 @@ class TrajectoryView:
         self.rows, self.box, self.size = rows, cuboid(dimensions), size
         self.basis = np.array([[1,0,-1], [1,-2,1]], dtype=float)
         self.basis /= np.linalg.norm(self.basis, axis=1)[:,None]
-        coordinates = [apply(np.array(row["T_camera_carton"]["matrix"]), self.box)
+        coordinates = [apply(np.array(row["T_camera_carton"]), self.box)
                        for row in rows if row["pose_valid_for_diagnostics"]]
         if coordinates:
             projected = np.concatenate(coordinates) @ self.basis.T
@@ -85,7 +85,7 @@ class TrajectoryView:
         if not row["pose_valid_for_diagnostics"]:
             text(image, "POSE MISSING / REJECTED",140,(90,90,255))
             return image
-        matrix = np.array(row["T_camera_carton"]["matrix"])
+        matrix = np.array(row["T_camera_carton"])
         points = self.pixels(apply(matrix,self.box))
         for first, second in EDGES:
             cv2.line(image,tuple(points[first]),tuple(points[second]),(90,255,140),2,cv2.LINE_AA)
@@ -133,7 +133,7 @@ def render_outputs(video, output, annotation, camera, rows, reference_pose, refe
                 uv = project(reference_pose["matrix"],reference_box,camera)
                 draw_box(image,to_local(uv,roi,size),(190,130,70))
             if row["pose_valid_for_diagnostics"]:
-                matrix = np.array(row["T_camera_carton"]["matrix"])
+                matrix = np.array(row["T_camera_carton"])
                 draw_box(image,to_local(project(matrix,box,camera),roi,size),(40,220,255))
                 for point_id in row["inlier_point_ids"]:
                     uv = project(matrix,[labels[point_id]["xyz_m"]],camera)[0]
