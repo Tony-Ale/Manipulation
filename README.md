@@ -1,6 +1,6 @@
 # Learning to pick and place with a Unitree G1
 
-This project teaches a simulated Unitree G1 to pick up and place objects in MuJoCo. An ORION-inspired planner adapts the motion from [one video of a person placing a carton](Humaniod%20project/pilot_compressed.mp4). A policy trained with Proximal Policy Optimisation (PPO) corrects the robot’s reach, grip and placement as it moves.
+This project teaches a simulated Unitree G1 to pick up and place objects in MuJoCo. An [ORION](https://arxiv.org/abs/2405.20321)-inspired planner adapts the motion from [one video of a person placing a carton](Humaniod%20project/pilot_compressed.mp4). A policy trained with Proximal Policy Optimisation (PPO) corrects the robot’s reach, grip and placement as it moves.
 
 The [PPO controller](runs/production) placed **86/100** objects, double the analytical baseline’s **43/100**. Validation covered four object types, varied starting poses and different container openings.
 

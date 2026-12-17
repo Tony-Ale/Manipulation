@@ -8,7 +8,7 @@ I started with [one video](Humaniod%20project/pilot_compressed.mp4) of a person 
 
 The G1 needed a grasp suited to its three-fingered hand. What it could copy from the video was the motion of the carton itself.
 
-I tracked the carton’s corners and marked the grasp, lift and release. Following [ORION](https://doi.org/10.1007/s10514-026-10253-8), I defined the destination relative to the container. When I moved the container in simulation, the [planner](controller/warp.py) adapted the recorded path to reach it.
+I tracked the carton’s corners and marked the grasp, lift and release. Following [ORION](https://arxiv.org/abs/2405.20321), I defined the destination relative to the container. When I moved the container in simulation, the [planner](controller/warp.py) adapted the recorded path to reach it.
 
 I built an **analytical grasp search** to find opposing surfaces the fingers could reach without hitting the table. The grasp determined where the hand had to be as the carton moved. Inverse kinematics converted that motion into arm joint angles. The **baseline controller** calculated grip effort from fingertip contact and the load on the hand.
 
@@ -91,5 +91,3 @@ The policy placed **78/100** objects at 50,176 steps. I continued training to 50
 | Bottle | Cup | Triangular prism | L-block | Total |
 |---:|---:|---:|---:|---:|
 | 19/25 | 25/25 | 21/25 | 21/25 | **86/100** |
-
-[Replay both controllers](README.md#replay-a-controller) on seed `97003` to follow the same prism from pickup to release.
