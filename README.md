@@ -8,7 +8,7 @@ The [PPO controller](runs/production) placed **86/100** objects, double the anal
 
 [Watch at normal speed (1080p MP4, 22 seconds)](docs/pick-and-place.mp4) · The preview plays at 2× speed.
 
-[Research story and papers](FROM_ORION_TO_LEARNED_MANIPULATION.md) · [ORION comparison](ORION_IMPLEMENTATION_COMPARISON.md) · [Controller diagram](#how-the-controller-works) · [Train or resume](#train-or-resume)
+[Research story and papers](FROM_ORION_TO_LEARNED_MANIPULATION.md) · [ORION comparison](ORION_IMPLEMENTATION_COMPARISON.md) · [How the controller works](#how-the-controller-works) · [Train or resume](#train-or-resume)
 
 ## Set up
 
@@ -69,8 +69,6 @@ Validation starts at seed `97001`. Both splits use 25 scenes per object type. Di
 
 The baseline adapts the demonstrated path to the scene. [Grasp search](controller/grasp_search.py) finds opposing surfaces with room for the finger pads. The ranker favours a pinch close to the object’s centre of mass. The planner checks up to four approaches and takes the first feasible one.
 
-![The baseline supplies grip examples and a motion plan. One PPO actor adjusts the plan through five control heads.](docs/training-pipeline.svg)
-
 Every 50 ms, one neural network, the **actor**, processes 205 robot and task measurements. Its five heads share **16 outputs**. Seven control the arm, two shift the placement target and seven switch between finger position, grip effort and release effort.
 
 | Head | When it acts | What it adjusts |
@@ -83,7 +81,7 @@ Every 50 ms, one neural network, the **actor**, processes 205 robot and task mea
 
 **Grip.** The frozen reference predicts seven joint efforts from 198 measurements, excluding the previous finger commands. The [grip correction network](rl/seated_policy.py) combines those efforts with 128 actor features and six measurements of how the object has shifted and rotated in the hand. It maps the 141 inputs through 64 hidden units to seven corrections. These start at zero and add to or subtract from the reference.
 
-**Placement.** The policy uses 11 extra measurements. It sees the four current rim gaps, four predicted limits based on entry and release, the height of the object’s base above the rim and two horizontal offsets. [Inverse kinematics](controller/planned_tilt.py) converts the corrected target into arm movements while tracking the planned tilt.
+**Placement.** A linear layer uses 128 actor features and all 11 placement measurements to predict a horizontal shift. A shared network reads just the four predicted rim limits, one opposing pair per axis. The [placement head](rl/placement_policy.py) adds the X correction to the X shift and the Y correction to the Y shift. [Inverse kinematics](controller/planned_tilt.py) converts the corrected target into arm movements while tracking the planned tilt.
 
 **Learning.** All heads share one reward for progress through pickup, transport and placement. Lost contact, slipping, excessive rotation in the hand, collisions and overhang during descent reduce it. A critic estimates future reward during training.
 

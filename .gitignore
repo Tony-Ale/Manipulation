@@ -33,6 +33,7 @@ Desktop.ini
 *.mjb
 *.mp4
 !/docs/pick-and-place.mp4
+/docs/training-pipeline.svg
 *.avi
 *.mov
 *.webm
